@@ -17,6 +17,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'stat', name: 'stat', component: () => import('@/views/Statistics.vue') },
       { path: 'exam-analysis', name: 'exam-analysis', component: () => import('@/views/ExamAnalysis.vue') },
       { path: 'schools', name: 'schools', component: () => import('@/views/SchoolList.vue') },
+      { path: 'schools/score-compare', name: 'school-score-compare', component: () => import('@/views/SchoolScoreCompare.vue') },
       { path: 'school-recommendations', name: 'school-recommendations', component: () => import('@/views/SchoolRecommendations.vue') },
       { path: 'tasks', name: 'tasks', component: () => import('@/views/TaskList.vue') },
       { path: 'tasks/history', name: 'task-history', component: () => import('@/views/TaskHistory.vue') },

@@ -1,6 +1,7 @@
 <template>
   <div class="page">
     <LearningProfilePanel />
+    <LearningEstimateCard />
     <div class="page-head">
       <h2 class="page-title">学习统计</h2>
       <ExportButton :source="{ source: 'LEARNING_REPORT' }" label="导出学情报告" />
@@ -23,6 +24,7 @@
 <script setup lang="ts">
 import ExportButton from '@/components/ExportButton.vue'
 import LearningProfilePanel from '@/components/LearningProfilePanel.vue'
+import LearningEstimateCard from '@/components/LearningEstimateCard.vue'
 import ExamPriorityCard from '@/components/ExamPriorityCard.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import echarts, { type EChartsInstance } from '@/lib/echarts'

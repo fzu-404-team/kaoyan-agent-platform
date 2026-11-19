@@ -69,6 +69,8 @@ knife4j:
     language: zh_cn
 
 kaoyan:
+  estimate:
+    enabled: ${KAOYAN_ESTIMATE_ENABLED:false}
   auth:
     registration-enabled: ${REGISTRATION_ENABLED:true}
   agent:

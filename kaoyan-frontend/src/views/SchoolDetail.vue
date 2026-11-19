@@ -45,6 +45,9 @@
     <template v-if="detail.scoreStatistics">
       <div class="score-title">
         <h3 class="sec-title">往年录取分数统计</h3>
+        <el-button v-if="estimateEnabled" size="small" @click="router.push({
+          name: 'school-score-compare', query: { schoolId: detail.school.id }
+        })">分数对比</el-button>
       </div>
       <el-empty v-if="!detail.scoreStatistics.length" description="该院校暂无录取分数统计" />
       <div v-else class="card score-card"><SchoolScoreTable :rows="detail.scoreStatistics" /></div>
@@ -61,6 +64,7 @@ import { getSchoolDetail } from '@/api/school'
 import type { SchoolDetailVO } from '@/api/school'
 import SchoolMetric from '@/components/SchoolMetric.vue'
 import SchoolScoreTable from '@/components/SchoolScoreTable.vue'
+import { useEstimateAvailability } from '@/composables/estimate-availability'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -70,6 +74,7 @@ const detail = ref<SchoolDetailVO | null>(null)
 const error = ref('')
 const notFound = ref(false)
 const user = useUserStore()
+const { enabled: estimateEnabled } = useEstimateAvailability()
 let active: AbortController | undefined
 let sequence = 0
 const warningMessages = computed(() => [...new Set(detail.value?.warnings?.map(item => item.message) ?? [])])

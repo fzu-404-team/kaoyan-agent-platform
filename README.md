@@ -6,14 +6,18 @@
 
 2026-11-19 按分数择校：在择校页填写模考总分，或者在输入框和主对话里写“估分320，英一数一，推荐哪些学校”，系统按往年录取最低分／中位分把候选分为冲、稳、保（冲2稳2保1，依次补位），低于往年范围或缺分数参考的学校只报数量。分层和回答全部由规则完成，不增加模型调用，分层不代表录取概率。规则见[按分数择校契约](考研Agent平台搭建文档.md#按分数择校契约2026-11-19)，验证见[验证记录](docs/score-match-verification-2026-11-19.md)；日常服务尚未重启加载。
 
+## 实验性408估分与历史总分对比
+
+默认关闭。课堂演示环境在已有 V13 的 Java 运行配置中设置 `KAOYAN_ESTIMATE_ENABLED=true`，由配套前端显示学习统计的「408 估分情景」、院校列表的「分数对比」及院校详情的本校快捷入口。历史试算读取已有 V16 统计，缺 V16 时页面显示数据暂不可用。本功能无新增迁移，也无需配置模型。规则和接口见[搭建文档](考研Agent平台搭建文档.md#实验性408估分与历史总分对比)。
+
 ## 院校录取分数统计导入（2026-11-18）
 
 用户提供的2024—2026年录取分数CSV按“用户提供、经用户审核批准”接入（非官方），规则见[搭建文档契约](考研Agent平台搭建文档.md#院校录取分数统计导入契约2026-11-18)，本轮结果见[验证记录](docs/school-scores-verification-2026-11-18.md)。
 
-2026-11-19 已在本机应用 V17，将 1,169 条分数统计的登记状态统一为 `verified`，并切换到 本机新版知识库 `school-score-corpus-a90ca0d3d45795e0.json`。新版本 2,018 条记录均为 `verified`，原始证据等级和待核提示继续生效。加载新版语料前须使用兼容版 Agent 并构建对应向量索引。现有库如需更新须先加载兼容版 Java，并按备份和隔离验证流程显式执行 V17。见[本机切换记录](docs/school-scores-verification-2026-11-18.md#本机统一-verified-状态2026-11-19)。
+2026-11-19 已在本机应用 V17，将 1,169 条分数统计的登记状态统一为 `verified`，并切换到 [新版知识库](kaoyan-agent/knowledge/school-score-corpus-a90ca0d3d45795e0.json)。新版本 2,018 条记录均为 `verified`，原始证据等级和待核提示继续生效。加载新版语料前须使用兼容版 Agent 并构建对应向量索引。现有库如需更新须先加载兼容版 Java，并按备份和隔离验证流程显式执行 V17。见[本机切换记录](docs/school-scores-verification-2026-11-18.md#本机统一-verified-状态2026-11-19)。
 
 ```bash
-.cache/mcp-pdf-venv/bin/python -I scripts/build-school-score-stats.py --csv-dir /path/to/csv-dir --base /path/to/active-corpus.json
+.cache/mcp-pdf-venv/bin/python -I scripts/build-school-score-stats.py --csv-dir /path/to/csv-dir --base kaoyan-agent/knowledge/school-catalog-corpus-d9c0a0a34c0c4e94.json
 ```
 
 ```bash
@@ -25,6 +29,22 @@
 ## 从线上院校目录构建 RAG 副本
 
 使用锁定依赖环境运行 `python scripts/build-school-catalog-corpus.py --snapshot /path/to/public-catalog.ndjson --base /path/to/active-corpus.json --output-dir /path/to/releases`。输入是从公开院校、专业详情及指标范围导出的只读 NDJSON 快照，脚本写入按内容哈希命名的新语料文件。导入规则、审批语义与上线核对见 [RAG 契约](docs/rag.md#线上院校目录副本)。
+
+## 408真题分析展示与考情资料（2026-11-18）
+
+新增登录后可见的「真题分析」页（侧栏“复习·真题分析”，路径 `/exam-analysis`），交互参考408os.cn，分大盘总览、知识点、章节、科目专项、大纲5个标签。数据为该站登录后统计模块中的数值（2009—2026，[`config/exam-analysis-408.json`](config/exam-analysis-408.json)），口径未公开、各层合计不一致（按用户决定，提醒只写在前端代码注释中，页面不显示）；**不含任何题目、答案或解析**，经用户决定免审、仅用于非商用课堂演示。只改前端；Java和Python代码、数据库均不改。
+
+同一份统计另生成36条知识库资料，追加到新语料 `kaoyan-agent/knowledge/real-corpus-20261118-e92bb1489403b84e.json`，旧语料保留。需在 `.env` 中切换语料并重启Agent后生效（使用qdrant／hybrid后端时先运行 `ingest.py`）：
+
+```bash
+.cache/mcp-pdf-venv/bin/python scripts/build-exam-analysis-corpus.py --base kaoyan-agent/knowledge/real-corpus-20261024-a476bf509577d904.json --date 20261118
+```
+
+上面的命令用于重新生成，结果确定，重复运行得到同一文件。生效时修改的是 `RAG_DATA=<项目绝对路径>/kaoyan-agent/knowledge/real-corpus-20261118-e92bb1489403b84e.json`。共享来源白名单新增 `www.408os.cn`，Java需重新打包才会带上新清单。契约见[搭建文档](考研Agent平台搭建文档.md#真题分析展示与考情资料契约2026-11-18)，验证见[记录](docs/exam-analysis-verification-2026-11-18.md)。
+
+## 学情分析结合真题考情（2026-11-18）
+
+学情分析、复习建议和复习计划在错题／区间作答之外，再按408真题章节累计分调整复习顺序（规则 `exam-priority-rules-v1`）：错题证据为主，考频只在0.5—1倍间加权；没有错题的章节不会进入复习优先，另列“真题高频、本区间未练到”的章节。题库知识点按 [`config/exam-408-chapter-map.json`](config/exam-408-chapter-map.json) 对应到27个章节，当前题库261个知识点名称全部可对应。学习统计页新增同规则卡片。不增加模型调用、不改Java、数据库、画像或估分；改动Python后需重启Agent。契约见[搭建文档](考研Agent平台搭建文档.md#学情分析结合真题考情契约2026-11-18)，验证见[记录](docs/exam-analysis-verification-2026-11-18.md#学情分析结合真题考情2026-11-18)。
 
 ## Agent审查修复（2026-11-13）
 
@@ -50,6 +70,8 @@
 
 2026-11-19 择校候选分级扩充（用户批准，不另行逐条核实，仅本机）：普通计划且来源为白名单 https 的目录记录，以及无质量标记的往年分数统计，都作为正式候选，按 `evidenceLevel`（官方复核／已核对目录／批量入库／仅往年统计）标注；证据等级只决定同校代表和展示顺序，不参与入选抽样。来源白名单新增79个院校域名。Python pytest 1061项、Java verify 263项（2项跳过）、前端生产构建通过；按实际资料在隔离进程内模拟30次081200推荐，出现102所学校。日常服务尚未重启，浏览器效果未检查。契约见[目录分级候选契约](考研Agent平台搭建文档.md#目录记录分级纳入正式候选契约2026-11-19)，记录见[验证记录](docs/school-evidence-levels-verification-2026-11-19.md)。
 
+2026-11-19 学情样本门槛演示下调（用户要求，仅为课堂演示）：画像、导出报告、估分章节覆盖、Agent学情规则与补样建议、考情复习优先及前端画像图表的“样本不足”门槛由5统一改为1，有1条独立作答即给出掌握结论；接口、数据库与模型调用次数不变。已保存的画像在本人下一次作答等学情事件后才按新门槛重算。Python pytest 1088项、Java verify 271项（2项跳过）、前端生产构建及相关Playwright用例（2个spec共18项）通过；全量Playwright、真实模型与日常服务未运行，日常服务尚未重启。契约与恢复方法见[样本门槛契约](考研Agent平台搭建文档.md#学情样本门槛演示下调契约2026-11-19)。
+
 2026-11-19 刷题随机抽题：开始练习未指定题目时（普通、错题本、收藏夹），先在本人没做过的题中随机抽取，不足再按最久没做的题补齐；批次创建后题序固定。指定题目的批次、`GET /api/questions/practice` 及学习助手内部抽题仍按 stable_order。Java verify 271项（2项跳过）通过，新增排序单元测试3项与 H2 接口集成测试2项；日常 Java 服务未重启，页面未检查。契约见[搭建文档4.4节](考研Agent平台搭建文档.md#44-刷题中心的完整建设规则)，记录见[验证记录](docs/practice-random-draw-verification-2026-11-19.md)。
 
 ## 线上DeepSeek模型已启用（2026-11-03）
@@ -62,15 +84,18 @@
 
 Java验证239项（2项跳过）、运维pytest103项、独立发布包启动、真实OSS上传／归属／匿名读取及公网浏览器显示和刷新均通过，测试对象已清理、test1原头像已恢复。配置／回退入口与实际证据见[本轮记录](docs/server-oss-verification-2026-11-03.md)。本机新增可选 `OSS_KEY_PREFIX` 默认空；修改配置后须重新加载Java。
 
+
 ## 线上测试账号与暂停注册（2026-11-03）
 
 服务器已部署注册开关：`REGISTRATION_ENABLED=false`，已有账号可登录；匿名 `GET /api/auth/config` 只返回注册开关。页面未确认开启时不展示注册入口或表单，后端关闭时拒绝直接注册请求。其他环境默认true；恢复注册只需受控调整服务器开关并重新加载Java。
 
 本轮已新增test1至test10学生账号，每人400次近28天模拟作答、20个结束批次、16个收藏及不同薄弱科目；不代表真实学习效果，未开启模型或额度豁免。凭证不写入仓库；一次性工具默认只读预览，正式创建／续做只认私密执行日志。分布、命令入口、备份及实际验收见[线上测试账号记录](docs/server-test-accounts-2026-11-03.md)。
 
+
 ## 已部署服务器的V15增量升级（2026-11-03）
 
 `scripts/upgrade-server-release.py` 是本次Ubuntu实例的增量入口，保留首次切换工具。默认只读；需要当前／新版目录、可信运行文件清单及哈希、已通过的恢复预演与计划哈希，只有显式 `--activate` 执行维护、备份恢复预演、V15和程序切换。使用已有服务配置的精确备份回退，不重复公共资料导入；已提交V15不自动撤销。运行约定和实际结果见[增量上线记录](docs/server-release-activation-2026-11-03.md#v15增量上线2026-11-03)。 本轮已直接完成V15及新版三端切换，原字段指纹保持、公网TLS／新版首页与静态资源哈希、未认证API边界检查通过；模型仍关闭。登录后业务与真实模型未运行。
+
 
 ## 学情精简与档案学位类型（2026-11-03）
 
@@ -228,6 +253,8 @@ Vue 3 / TypeScript → Spring Boot 3.5 / MyBatis-Plus / MySQL → FastAPI RAG。
 已有V12的库需先备份并核对迁移记录，在明确授权的维护窗口执行一次`kaoyan-B/src/main/resources/db/V13__learning_loop.sql`。脚本只新增表，不重跑V1；旧作答不回填提示或诊断依据。随后配置Java环境变量`KAOYAN_LEARNING_ENABLED=true`，一起更新Java、Python和前端。启用时缺少V13表会拒绝启动。关闭开关可保留已有数据回退；`L-`批次需重新启用功能后继续或结束，不能由旧提交逻辑绕过状态检查。
 
 本机已于2026-10-25按用户后续授权完成`kaoyan_dev`的V13迁移：整库备份恢复及独立迁移预演通过，原17张表数据、字段和索引保持一致，新增10张表。根`.env`已保存`KAOYAN_LEARNING_ENABLED=true`；MySQL、Redis及三端已启动，访问[本机平台](http://127.0.0.1:5173/)。这只是本机当前状态，其他环境仍需自行核对迁移；本机不要重复执行V13。备份位置、验证及回退边界见[启用记录](docs/learning-loop-verification-2026-10-25.md#本机v13迁移与启用后续授权)。
+
+2026-11-19：本机 `kaoyan_dev` 已发布首份四科408估分蓝图 `bp-408-v1-20261119`（20格，科目按大纲 45:45:35:25，科内按第三方章节考频），诊断改为按蓝图抽题，20格都有独立作答后输出实验性参考分。蓝图由 [`scripts/build-learning-blueprint.py`](scripts/build-learning-blueprint.py) 生成，规则见[蓝图契约](考研Agent平台搭建文档.md#四科408估分蓝图发布契约2026-11-19)，发布与回读见[发布记录](docs/learning-blueprint-publish-2026-11-19.md)。
 
 首页及刷题页提供诊断入口，学习统计展示画像，独立择校页的「自动更新」可保存推荐条件；自动推荐默认未开启，由本人保存开关。模型授权仍默认关闭，自动规则推荐不调用外部模型，沿用任务额度。局部诊断与完整408分数的口径分开，缺少资料时页面显示对应提示。
 
@@ -405,6 +432,7 @@ LLM_MODEL_ROUTER=deepseek-flash
 
 填写后只测Python链路可从项目根目录运行`cd kaoyan-agent`，再运行`../.cache/mcp-pdf-venv/bin/python -m uvicorn main:create_app --factory --host 127.0.0.1 --port 8001`（此路径为本机当前装全依赖的环境；其他机器使用自行安装requirements的虚拟环境）。`GET /health`的`modelEnabled=true`仅代表配置开启，不代表供应商调用成功。整站`/tasks`测试还需要新版Java、Redis和已应用V10/V11/V12的数据库；不可通过重跑V1准备已有业务库。2026-10-22已完成两轮Python链路的DeepSeek真实请求，范围和整站待办见[接入验证记录](docs/deepseek-verification-2026-10-22.md)。
 
+
 ### 可选招生官网链接 MCP
 
 当前登记范围已从10校扩展到院校库全部**121校**（新增111校，包含北京大学、清华大学），逐校入口和核对限制见[官网登记清单](docs/admission-source-catalog-2026-11-01.md)。其中浙江大学、武汉理工大学、云南大学提供已核对的学校HTTPS主页导航，需进入研究生招生栏目；南京师范大学采用官方迁站提示的新入口。只补充链接，不代表121校年度招生数据已审核。2026-11-01按用户后续明确授权重启本机三端并加载新版登记表，北大、清华、矿大北京的内部规则查询及前端121校清单检查通过；随后按用户关闭指令，已正常停止三端、项目MCP、MySQL及Redis，相关端口均已释放，需重新启动后访问。旧回答不自动重新生成；登录后的日常页面操作尚未实际验收。
@@ -464,6 +492,8 @@ Java测试在独立H2库启动真实Python子进程，不读日常MySQL，也不
 
 浏览器也可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定本机Chrome或Edge；不读取日常浏览器资料。CI运行系统固定为 `ubuntu-24.04`，与当前锁定的 Playwright 1.58.2 兼容，避免 `ubuntu-latest` 切换至 Ubuntu 26.04 后无法安装 Chromium。CI已按三个新目录执行Python、Java真实链路、前端构建与浏览器测试。实际验证结果见 [本轮验证记录](docs/validation-rag.md)；本次运行系统修复后的远端CI尚未运行。
 
+脚本测试使用 `python -m pytest -q scripts/tests`，与 CI 的收集方式一致。刷题、学情门槛、择校与检索的审查修复结果见[验证记录](docs/当前框架适配.md#2026-11-19-未提交改动审查修复验证)。
+
 ## 隔离HTTP与真实后端浏览器检查
 
 保留并更新上游的链路脚本，使用随机端口、临时H2、Redis／模型替身，不读取日常业务数据。浏览器检查使用生产构建产物及Vite preview，避免开发依赖首次优化刷新打断登录；`/api`代理仍指向本次临时Java端口。先在kaoyan-frontend执行 `npm ci`、`npm run build`，再在kaoyan-B生成测试类路径：
@@ -491,6 +521,7 @@ python scripts/smoke-question-admin.py --output .cache/new-question-admin-browse
 
 使用已安装项目依赖的Python（macOS／Linux可使用`.venv/bin/python`），浏览器按前述Playwright安装方式准备，或通过`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`指定本机Chrome。
 脚本使用随机回环端口、专用内存H2、Redis替身和独立浏览器上下文，自动创建测试账号；测试夹具拒绝写入其他数据库。检查1280与390宽度下的录题、过期编辑、审核、停用／恢复、学生权限和历史快照，完成后关闭临时进程。报告路径已存在时拒绝覆盖；不读取日常数据库、不调用模型，也不代表真实MySQL或手机实机验收。
+
 
 ## 本地题目语义检索
 

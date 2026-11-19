@@ -11,6 +11,7 @@
           <el-option v-for="major in options.majorNames" :key="major" :label="major" :value="major" />
         </el-select>
         <el-button @click="load">搜索院校库</el-button>
+        <el-button v-if="estimateEnabled" @click="router.push({ name: 'school-score-compare' })">分数对比</el-button>
       </div>
       <div v-if="optionsError" class="options-error" role="alert">
         筛选选项加载失败 <el-button size="small" :loading="optionsLoading" @click="loadOptions">重试</el-button>
@@ -27,10 +28,14 @@
 </template>
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useEstimateAvailability } from '@/composables/estimate-availability'
 import { getSchoolOptions, searchSchools, type SchoolOptions } from '@/api/school'
 import { useUserStore } from '@/stores/user'
 import type { School } from '@/types/api'
 const user = useUserStore()
+const router = useRouter()
+const { enabled: estimateEnabled } = useEstimateAvailability()
 const q = reactive({ province: '', level: '', majorName: '' })
 const options = ref<SchoolOptions>({ provinces: [], majorNames: [] })
 const optionsLoading = ref(false), optionsError = ref(false)

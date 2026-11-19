@@ -66,6 +66,6 @@
 ## 本机统一 verified 状态（2026-11-19）
 
 - 用户确认本机数据库和版本知识库更新并允许重启两端。先备份 `school_score_statistic`，在隔离 MySQL 8.4.11 恢复该表并验证 V17、显式回滚、提交及恢复原值。兼容版 Java 启动后在本机执行 V17 和数据事务，回读 1,169 条均为 `verified`，逐行对比其余列摘要一致。
-- 本机新版语料 `school-score-corpus-a90ca0d3d45795e0.json`的 2,018 条记录均为 `verified`。其中 782 条保留 `originalReviewStatus=catalog_approved`，1,169 条保留 `originalReviewStatus=user_approved`，逐条核对原来源内容及证据等级。使用本机缓存权重构建 1,274 个 Qdrant 检索块，验证向量召回及科目过滤。
+- [新版语料](../kaoyan-agent/knowledge/school-score-corpus-a90ca0d3d45795e0.json)的 2,018 条记录均为 `verified`。其中 782 条保留 `originalReviewStatus=catalog_approved`，1,169 条保留 `originalReviewStatus=user_approved`，逐条核对原来源内容及证据等级。使用本机缓存权重构建 1,274 个 Qdrant 检索块，验证向量召回及科目过滤。
 - Python 共 1,207 项通过，另有 7 个子测试通过。Java Maven verify 共 271 项，269 项通过，2 项跳过。真实本机 Java 与 Agent 已重启。Agent 健康检查返回 `rag-v1-a90ca0d3d45795e0`、`hybrid`，无模型规则择校返回 `SCORE_HISTORY` 和 `USER_APPROVED` 候选。Java 已认证院校详情回读清华大学 1 条、南京大学 13 条、深圳大学 17 条分数统计，切换前后结果一致。
 - 本机私有备份在 `.cache/verified-status-20261119.Pd7yO7DW/`，含表备份、状态恢复 SQL、切换前配置与旧 Java 包。旧知识库和索引保留，可在恢复配置后重启 Agent 使用。真实模型、浏览器和公网检查未运行。

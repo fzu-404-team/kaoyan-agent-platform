@@ -56,6 +56,7 @@ declare module 'vue' {
     EvidenceScatter: typeof import('./src/components/learning-profile/EvidenceScatter.vue')['default']
     ExamPriorityCard: typeof import('./src/components/ExamPriorityCard.vue')['default']
     ExportButton: typeof import('./src/components/ExportButton.vue')['default']
+    LearningEstimateCard: typeof import('./src/components/LearningEstimateCard.vue')['default']
     LearningProfilePanel: typeof import('./src/components/LearningProfilePanel.vue')['default']
     LearningRecommendationPanel: typeof import('./src/components/LearningRecommendationPanel.vue')['default']
     MasteryHeatmap: typeof import('./src/components/learning-profile/MasteryHeatmap.vue')['default']
