@@ -30,6 +30,7 @@
           <el-menu-item :index="navigationPath('WRONG')"><el-icon><Notebook /></el-icon><span>错题本</span></el-menu-item>
           <el-menu-item :index="navigationPath('FAVORITE')"><el-icon><Star /></el-icon><span>我的收藏</span></el-menu-item>
           <el-menu-item :index="navigationPath('STATS')"><el-icon><TrendCharts /></el-icon><span>学习统计</span></el-menu-item>
+          <el-menu-item :index="navigationPath('EXAM_ANALYSIS')"><el-icon><DataAnalysis /></el-icon><span>真题分析</span></el-menu-item>
         </div>
         <div class="menu-group">
           <div class="group-label">资源</div>
@@ -85,7 +86,7 @@ import { useUserStore } from '@/stores/user'
 import { ElMessage } from 'element-plus'
 import {
   HomeFilled, EditPen, Notebook, Star, TrendCharts,
-  School, Folder, Setting, Document, ChatDotRound, Compass
+  School, Folder, Setting, Document, ChatDotRound, DataAnalysis, Compass
 } from '@element-plus/icons-vue'
 
 const assistant = useAssistantStore()
@@ -102,7 +103,7 @@ const activeMenu = computed(() => route.path.startsWith('/admin/')
   : '/' + (route.path.split('/')[1] || ''))
 const crumbMap: Record<string, string> = {
   '': '首页', practice: '刷题', wrong: '错题本', favorite: '收藏',
-  stat: '学习统计', schools: '院校库', documents: '备考资料', notes: '个人笔记',
+  stat: '学习统计', 'exam-analysis': '真题分析', schools: '院校库', documents: '备考资料', notes: '个人笔记',
   'school-recommendations': '择校推荐',
   profile: '个人中心', tasks: 'Agent 助手',
   'admin/questions': '题目录入与审核', 'admin/documents': '资料管理'

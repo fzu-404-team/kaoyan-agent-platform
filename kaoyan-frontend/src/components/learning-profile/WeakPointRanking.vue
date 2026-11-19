@@ -9,7 +9,7 @@
     <p v-if="weak.length === 0" class="weak-empty">
       {{ allSufficient.length
         ? '当前样本充足的知识点均已达到 80% 以上；可尝试进阶题，或继续补充新知识点样本。'
-        : '暂无独立样本达到 5 条的知识点；先完成诊断或练习，再生成补强顺序。' }}
+        : `暂无独立样本达到 ${SAMPLE_THRESHOLD} 条的知识点；先完成诊断或练习，再生成补强顺序。` }}
     </p>
     <ol v-else class="weak-list">
       <li v-for="(group, index) in weak" :key="group.knowledgePointId + group.difficulty">
@@ -75,6 +75,7 @@ import {
   masteryBand,
   masteryPercent,
   pendingPoints,
+  SAMPLE_THRESHOLD,
   subjectColor,
   topWeakPoints,
 } from './profile-data'

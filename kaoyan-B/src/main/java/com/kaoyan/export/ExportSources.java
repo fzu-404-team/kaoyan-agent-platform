@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kaoyan.common.ApiException;
 import com.kaoyan.entity.Task;
+import com.kaoyan.learning.LearningProfileEngine;
 import com.kaoyan.learning.LearningProfiles;
 import com.kaoyan.service.AdmissionLinksValidator;
 import com.kaoyan.service.PersonalDocumentService;
@@ -222,7 +223,7 @@ public class ExportSources {
     }
 
     private static String advice(JsonNode group) {
-        if (group.path("samples").asInt() < 5 || !group.path("masteryIndex").isNumber()) return "样本不足，先补充独立练习";
+        if (group.path("samples").asInt() < LearningProfileEngine.MIN_SAMPLES || !group.path("masteryIndex").isNumber()) return "样本不足，先补充独立练习";
         if (group.path("anomaly").asBoolean()) return "证据异常，先核对作答记录";
         return group.path("masteryIndex").asDouble() < 0.6 ? "优先复习概念并独立练习" : "间隔复习并继续验证";
     }

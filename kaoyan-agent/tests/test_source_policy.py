@@ -20,7 +20,8 @@ def write_policy(tmp_path, value):
     return path
 
 
-@pytest.mark.parametrize("filename", ["corpus.json", "real-corpus-20261024-a476bf509577d904.json"])
+@pytest.mark.parametrize("filename", ["corpus.json", "real-corpus-20261024-a476bf509577d904.json",
+                                      "real-corpus-20261118-e92bb1489403b84e.json"])
 def test_entire_corpus_uses_shared_allowlist_without_changing_release(filename):
     path = ROOT / "knowledge" / filename
     corpus = Corpus(path)

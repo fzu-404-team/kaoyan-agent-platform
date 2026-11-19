@@ -16,7 +16,9 @@ CASES = json.loads(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("case", CASES, ids=lambda value: value["case"]["name"])
-async def test_frozen_legacy_behavior(case):
+async def test_frozen_legacy_behavior(case: dict, request: pytest.FixtureRequest) -> None:
+    if case["case"]["name"] == "learning_True":
+        request.getfixturevalue("legacy_sample_threshold")
     actual = await execute(case["case"])
     # P0 adds provenance to model-visible sources. The historical fixtures stay
     # unchanged; compare their original logical fields and full public results.
@@ -73,6 +75,9 @@ async def test_frozen_legacy_behavior(case):
     if case["case"]["name"] == "learning_True":
         expected["calls"][0]["instruction"] = get("learning_expert_0")
         expected["calls"][0]["payload"]["learningContext"]["statistics"]["wrongAttempts"] = 2
+    # 2026-11-19: the note prompt uses the server's small-sample judgment.
+    if case["case"]["name"] == "document_ai":
+        expected["calls"][0]["instruction"] = get("note_expert_0")
     # Trust repair keeps historical fixtures intact, but rejects their legacy
     # free-form learning answer and exposes code-authored wrong-attempt facts.
     for call in expected["calls"]:

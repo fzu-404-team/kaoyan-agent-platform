@@ -17,7 +17,9 @@ class LearningProfileEngineTest {
  @Test void repeatedQuestionInsideSevenDaysIsNotNewEvidence() {
   var rows=List.of(evidence(1,10,0,1,0,"EASY"),evidence(2,10,1,1,0,"EASY"),evidence(3,10,7,0,0,"EASY"));
   var result=engine.calculate(rows,List.of(cell("EASY",1)),"test-v1",1,at.plusDays(8));
-  assertEquals(2,result.independentSamples());assertEquals(0.5,result.groups().get(0).masteryIndex());assertEquals(75,result.referenceScore());assertFalse(result.sufficient());
+  assertEquals(2,result.independentSamples());assertEquals(0.5,result.groups().get(0).masteryIndex());assertEquals(75,result.referenceScore());
+  // 演示门槛为1（2026-11-19）；恢复为5时这里应改为 assertFalse。
+  assertTrue(result.sufficient());
  }
  @Test void assistanceUnknownAndWithdrawnCannotInflateMastery() {
   var withdrawn=evidence(4,4,0,1,0,"EASY");withdrawn.record().setGradingStatus("withdrawn");

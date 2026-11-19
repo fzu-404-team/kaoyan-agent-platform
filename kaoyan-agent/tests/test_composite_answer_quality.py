@@ -35,6 +35,7 @@ def rule_text() -> str:
     return rule_learning_answer({"statistics": stats}, plan)
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_rule_text_lists_judgeable_points_first_and_merges_small_samples():
     lines = rule_text().splitlines()
     assert "薄弱知识点（按区间错误率，前2个）：" in lines
@@ -47,6 +48,7 @@ def test_rule_text_lists_judgeable_points_first_and_merges_small_samples():
     assert not any(line.startswith("调度时机：") for line in lines)
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_rule_text_has_no_conflicting_independent_line_or_raw_difficulty():
     text = rule_text()
     assert "学习时长与提示辅助未记录。" in text
@@ -57,6 +59,7 @@ def test_rule_text_has_no_conflicting_independent_line_or_raw_difficulty():
     assert "以下画像分组独立样本不足5条，建议补充独立样本：调度时机（中等，1条）。" in text
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_merged_line_states_omitted_names():
     points = [{"knowledgePoint": f"知识点{i:02d}", "questionCount": 1, "correctCount": 0} for i in range(40)]
     plan = ConversationResolution(action="LEARNING_ANALYSIS", standaloneQuery="分析")
@@ -64,6 +67,7 @@ def test_merged_line_states_omitted_names():
     assert "等40个，其余30个未在文字中展示" in text
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_many_points_show_only_the_weakest_and_skip_perfect_ones():
     """2026-11-03: 80 judgeable points render as a short list instead of 160 lines."""
     points = [{"knowledgePoint": f"弱{i:02d}", "questionCount": 5, "correctCount": i % 5} for i in range(60)]
@@ -75,9 +79,12 @@ def test_many_points_show_only_the_weakest_and_skip_perfect_ones():
     assert len(shown) == 8
     assert all("错5次" in line for line in shown)
     assert "另有72个作答满5次的知识点未列出（其中20个区间内全部答对），完整分布见学习统计。" in lines
-    assert len(lines) == 12  # facts, heading, 8 points, remainder, duration
+    # 2026-11-18: exam-priority-rules-v1 adds one line; the synthetic "弱NN" names map to no exam chapter.
+    assert "另有80个知识点未能对应到真题章节，未参与考情加权。" in lines
+    assert len(lines) == 13  # facts, heading, 8 points, remainder, unmapped exam note, duration
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_retrieval_topics_follow_weakness_not_alphabet():
     assert weak_point_topics(POINTS) == ["直接插入排序", "简单选择排序", "堆排序", "调度时机"]
     # Unknown correctness is kept; known zero wrong attempts is not a weak candidate.

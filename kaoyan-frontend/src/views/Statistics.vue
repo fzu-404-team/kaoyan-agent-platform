@@ -11,6 +11,7 @@
       <div class="card stat"><div class="num" style="color:var(--c-success)">{{ stats?.correctCount ?? 0 }}</div><div class="lbl">正确次数</div></div>
       <div class="card stat"><div class="num" style="color:var(--c-primary)">{{ stats?.questionCount && stats.accuracy != null ? Math.round(stats.accuracy * 100) : '暂无作答' }}<span v-if="stats?.questionCount" class="unit">%</span></div><div class="lbl">正确率</div></div>
     </div>
+    <ExamPriorityCard :points="stats?.knowledgePoints" />
     <p>去重题数：{{ stats?.uniqueQuestions ?? 0 }} · 当前错题标记：{{ stats?.wrongCount ?? 0 }} · 学习时长：未记录</p>
     <p>区间统计按有效提交次数计算；启用学情后，画像按去重独立证据计算，二者分母不同。</p>
     <div class="card" style="padding:20px">
@@ -22,6 +23,7 @@
 <script setup lang="ts">
 import ExportButton from '@/components/ExportButton.vue'
 import LearningProfilePanel from '@/components/LearningProfilePanel.vue'
+import ExamPriorityCard from '@/components/ExamPriorityCard.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import echarts, { type EChartsInstance } from '@/lib/echarts'
 import { getLearningStat, type LearningStat } from '@/api/stat'

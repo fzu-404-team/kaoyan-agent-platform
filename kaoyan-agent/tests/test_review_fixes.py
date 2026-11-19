@@ -296,6 +296,7 @@ LONG_STATS = {"statistics": {"questionCount": 900, "correctCount": 500, "from": 
                                                  for i in range(366)]}}
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 @pytest.mark.parametrize("text", ["分析我的学情", "分析我的学情并制定3天复习计划"])
 async def test_long_rule_learning_answers_stay_within_the_result_limit(text):

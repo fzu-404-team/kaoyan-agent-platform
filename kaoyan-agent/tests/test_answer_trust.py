@@ -95,6 +95,7 @@ async def test_question_and_history_numbers_cannot_become_statistics(generated: 
     assert "有效作答12次，正确5次" in result["answer"]
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_rule_facts_survive_successful_enrichment_and_suggestions_do_not_create_actions() -> None:
     """Rule facts survive successful enrichment and suggestions do not create actions."""
@@ -283,6 +284,7 @@ async def test_withheld_real_sdk_stream_still_closes_and_counts_attempt(kind: st
         await model.close()
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_structured_learning_runs_through_real_sdk_and_preserves_final_envelope() -> None:
     """Structured learning runs through real sdk and preserves final envelope."""

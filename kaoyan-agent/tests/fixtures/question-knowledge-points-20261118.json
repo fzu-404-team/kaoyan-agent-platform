@@ -1,0 +1,1049 @@
+{
+ "note": "本地kaoyan_dev题库question表2026-11-18的去重（科目，知识点）名称快照，仅名称，不含题目；用于章节映射回归测试。",
+ "knowledgePoints": [
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "Belady异常"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "FCB"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "FCFS"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "inode"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "SJF"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "临界区"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "临界资源"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "优先级调度"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "位示图"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "信号量"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "信号量同步"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "分段"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "分页"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "分页与分段"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "动态分区"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "同步与互斥"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "同步设计"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "哲学家进餐"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "地址变换"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "多级反馈队列"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "多级页表"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "多线程模型"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "存储空间管理"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "安全状态"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "快表"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "抖动"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "抢占调度"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "改进CLOCK"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "文件共享"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "文件物理结构"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "文件目录"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "文件逻辑结构"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "时间片轮转"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "死锁必要条件"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "死锁检测"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "死锁概念"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "死锁预防"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "段页式"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "生产者消费者"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "磁盘访问时间"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "磁盘调度"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "磁盘调度综合"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "索引分配"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "线程共享资源"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "线程切换"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "线程的概念"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "缺页中断"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "缺页率"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "虚拟内存"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "读者写者"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "调度层次"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "调度指标"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "调度时机"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "调度算法综合"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "调度计算"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "软件互斥"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程与线程"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程切换"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程创建"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程控制原语"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程控制块PCB"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程状态"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程状态转换"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程的概念"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "进程通信"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "连续分配"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "逻辑地址"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "银行家算法"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "页表"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "页表大小"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "页表结构"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "页面置换"
+  },
+  {
+   "subject": "操作系统",
+   "knowledgePoint": "高响应比"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "B树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "串"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "二叉堆"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "二叉排序树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "二叉树性质"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "二叉树概念"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "二叉树遍历"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "关键路径"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "冒泡排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "单链表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "哈夫曼树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "团"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "图基本概念"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "图存储"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "图的基本概念"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "图连通性"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "图遍历"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "堆排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "外部排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "大根堆"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "希尔排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "平衡二叉树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "广义表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "归并排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "快速排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "折半查找"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "拓扑排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "排序比较"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "探测序列"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "散列冲突"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "散列表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "散列表删除"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "数组"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "无环图"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "最小生成树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "最短路径"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "有向图"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "栈"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "栈与递归"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "树与森林"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "树存储"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "森林与二叉树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "渐近复杂度"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "直接插入排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "简单环"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "简单路径"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "简单选择排序"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "算法与问题"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "算法时间复杂度"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "线性结构与树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "线性表-链表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "线性表-顺序表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "线索二叉树"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "链表与顺序表"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "链表存储"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "链表查找"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "问题复杂度上界"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "队列"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "顶点的度"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "顺序查找"
+  },
+  {
+   "subject": "数据结构",
+   "knowledgePoint": "顺序表"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache地址划分"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache容量与块数"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache平均访存时间"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache替换算法"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache直接映射"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "Cache组相联映射"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "PC相对寻址"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "中断优先级与屏蔽"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "中断处理与程序运行时间"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "中断处理开销"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "全减器"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "可抢占中断响应时间"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "基址寻址"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "多路选择器实现逻辑"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "定长加法器"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "寄存器寻址"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "数据通路与ALU"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "数据通路与移位"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "有效地址计算"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "流水线性能"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "移位与乘法"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "组合逻辑化简"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "补码减法"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "补码加法与溢出"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "补码范围"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "补码表示"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "通用逻辑门"
+  },
+  {
+   "subject": "计算机组成原理",
+   "knowledgePoint": "逻辑移位"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "802.11帧间间隔"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "AIMD"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "ARP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "BGP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "CDN与DNS重定向"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "CRC校验"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "CRC检错能力"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "CSMA/CA协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "CSMA/CD最小帧长"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "DHCP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "DNS功能"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "DNS查询方式"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "DNS缓存"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "FTP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "GBN重传机制"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "HTTPS"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "HTTP持久连接"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "HTTP特性"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "HTTP缓存与条件请求"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "ICMP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "ICMP差错报告规则"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "IGMP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "IPv6地址"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "IP分片"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "IP分片字段"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "IP隧道与VPN"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "MAC地址"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "OSI参考模型"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "OSI参考模型各层功能"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "OSPF协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "PPP字节填充"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "RIP环路抑制"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "RIP距离向量算法"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "RTO与Karn算法"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "SMTP协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP三次握手"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP发送窗口"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP吞吐量"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP序号与确认号"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP序号消耗"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP快恢复"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP快重传"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP慢开始"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP拥塞控制综合"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP时间戳选项"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP服务特性"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP状态迁移"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP连接释放"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP零窗口"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TCP首部"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "TLS握手"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "traceroute原理"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "UDP校验和"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "UDP适用场景"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "UDP首部"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "Web访问时延"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "中间人攻击防范"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "交换方式"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "交换机转发时延"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "以太网争用期"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "以太网交换机自学习"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "信道利用率"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "停止等待协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "冲突域与广播域"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "分层与对等实体"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "分组交换时延计算"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "千兆以太网"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "协议数据单元"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "变长子网划分"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "后退N帧协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "吞吐量与瓶颈链路"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "奈奎斯特定理"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "奈奎斯特定理与调制"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "子网划分"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "子网划分位数"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "子网掩码"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "对称与非对称加密"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "广播地址计算"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "应用层熟知端口"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "慢开始传输时间"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "报文鉴别与数字签名"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "数字证书"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "时延带宽积"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "曼彻斯特编码"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "最长前缀匹配"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "流水线传输时延"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "滑动窗口与信道利用率"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "电子邮件协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "电子邮件系统流程"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "私有地址"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "窗口限制的下载时间"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "网络地址转换"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "证书链验证"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "跨网段转发与ARP"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "路由器转发"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "路由聚合"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "选择重传协议"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "非持久HTTP并行连接"
+  },
+  {
+   "subject": "计算机网络",
+   "knowledgePoint": "香农定理"
+  }
+ ]
+}

@@ -257,6 +257,7 @@ async def test_unconsented_profile_conditions_and_background_are_absent_from_mod
     assert "private-" not in payload
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_prepared_plan_calls_model_once_and_filters_revoked_and_unknown_history():
     service = engine()
@@ -276,6 +277,7 @@ async def test_prepared_plan_calls_model_once_and_filters_revoked_and_unknown_hi
         assert private not in sent
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_fabricated_learning_evidence_falls_back_to_facts_and_sample_warning():
     service = engine()

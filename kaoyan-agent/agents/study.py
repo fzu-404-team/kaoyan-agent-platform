@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from agents.base import StructuredAgent
 from core.errors import MODEL_FAILURES, InvalidModelOutput, fallback_reason, failure_reason
+from exam_priority import RULE_VERSION, model_reference, study_topics, try_analyze
 from grounding import trusted_numbers
 from learning import has_scope, model_allowed, model_messages, safe_learning_context
 from prompts import get
@@ -90,7 +91,8 @@ class StudyPlannerAgent(StructuredAgent):
         ]
         points += [item.get("knowledgePoint") for item in context.get("items", [])]
         points = list(dict.fromkeys(str(point)[:255] for point in points if point))
-        topics = points[:10] or ["408基础知识"]
+        exam = try_analyze(stats.get("knowledgePoints", []), context.get("items", []))
+        topics = (study_topics(exam, points) if exam else points[:10]) or ["408基础知识"]
         available = re.search(r"每天\s*(\d+(?:\.\d+)?)\s*(小时|分钟)", req.userInput)
         requested = _minutes(available[1], available[2]) if available else None
         minutes = requested if requested and 0 < requested <= MAX_DAILY_MINUTES else None
@@ -103,12 +105,17 @@ class StudyPlannerAgent(StructuredAgent):
             time_basis = "未提供有效的每日学习时间，未分配具体小时；每天按实际情况调整。"
         else:
             time_basis = "未提供可用学习时间，未分配具体小时；每天按实际情况调整。"
-        basis = [
-            "按本轮规则画像与有效记录安排，不修改估分或掌握指数。"
-            if points
-            else "尚无足够个人证据，先做基础复习或可选诊断。",
-            time_basis,
-        ]
+        if exam and exam.priorities:
+            topic_basis = f"复习顺序综合错题记录与408真题章节累计分（第三方统计，口径未公开；规则{RULE_VERSION}）。"
+        elif exam and exam.untouched_hot:
+            topic_basis = "优先补练本区间未覆盖的真题高频章节（第三方统计，口径未公开）。"
+        elif points:
+            topic_basis = "按知识点顺序安排，依据是本轮可用的规则画像和学习记录。"
+        elif exam and not exam.has_evidence:
+            topic_basis = "尚无个人作答证据，先按408真题累计分较高的章节安排（第三方统计，口径未公开）。"
+        else:
+            topic_basis = "尚无可用于排序的个人知识点，先做408基础复习。"
+        basis = [topic_basis, time_basis]
         days = [
             {
                 "day": day,
@@ -127,6 +134,8 @@ class StudyPlannerAgent(StructuredAgent):
         reason = None
         if model_allowed(req, self.settings) and has_scope(req, "stats"):
             external = safe_learning_context(req, plan=resolution)
+            if exam and exam.has_evidence:
+                external["examReference"] = model_reference(exam)
             payload = {
                 "input": req.userInput,
                 "messages": model_messages(req),

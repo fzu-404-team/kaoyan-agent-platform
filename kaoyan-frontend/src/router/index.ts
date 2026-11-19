@@ -15,6 +15,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'notes', name: 'notes', component: () => import('@/views/PersonalNotes.vue') },
       { path: 'favorite', name: 'favorite', component: () => import('@/views/Favorite.vue') },
       { path: 'stat', name: 'stat', component: () => import('@/views/Statistics.vue') },
+      { path: 'exam-analysis', name: 'exam-analysis', component: () => import('@/views/ExamAnalysis.vue') },
       { path: 'schools', name: 'schools', component: () => import('@/views/SchoolList.vue') },
       { path: 'school-recommendations', name: 'school-recommendations', component: () => import('@/views/SchoolRecommendations.vue') },
       { path: 'tasks', name: 'tasks', component: () => import('@/views/TaskList.vue') },

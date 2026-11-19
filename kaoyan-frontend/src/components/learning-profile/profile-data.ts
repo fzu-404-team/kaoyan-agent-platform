@@ -1,6 +1,7 @@
 import type { LearningGroup, LearningProfile } from '@/api/learning'
 
-export const SAMPLE_THRESHOLD = 5
+/** 与 Java LearningProfileEngine.MIN_SAMPLES 一致；2026-11-19 为课堂演示由 5 下调为 1。 */
+export const SAMPLE_THRESHOLD = 1
 
 export const SUBJECTS = ['数据结构', '计算机组成原理', '操作系统', '计算机网络'] as const
 

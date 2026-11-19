@@ -10,6 +10,7 @@ from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fal
 from core.model import prepare_input
 from core.runtime import withhold_model_deltas
 from core.mcp_runtime import McpCallError
+from exam_priority import model_reference, try_analyze
 from learning import (
     LearningAnswer,
     learning_scopes,
@@ -120,6 +121,11 @@ class LearningAgent(StructuredAgent):
             and model_allowed(req, self.engine.settings)
             and any((external.get(key) for key in ("statistics", "items", "documents")))
         ):
+            stats = external.get("statistics") or {}
+            exam = try_analyze(stats.get("knowledgePoints", []), external.get("items", []))
+            if exam and exam.has_evidence:
+                # Read-only third-party exam frequency; candidates are still rebuilt from statistics.
+                external["examReference"] = model_reference(exam)
             try:
                 prepared = prepare_input(
                     self.settings,

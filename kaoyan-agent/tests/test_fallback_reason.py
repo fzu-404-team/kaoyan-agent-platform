@@ -86,6 +86,7 @@ async def test_learning_downgrade_names_its_reason(generated, code):
     assert result["fallbackReason"] == code
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_successful_and_rule_results_carry_no_reason():
     service = engine()

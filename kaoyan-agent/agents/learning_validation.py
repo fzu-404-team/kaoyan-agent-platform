@@ -7,12 +7,14 @@ from typing import cast
 
 from core.context import JsonValue, PreparedModelInput
 from core.errors import InvalidModelOutput
+import exam_priority
 from grounding import aggregate, fully_supported, numbers_supported, published_support, verify
 from learning import LearningAnswer, LearningSuggestion
 from learning_suggestions import (
     SuggestionCandidate,
     count as _count,
     graded_attempt,
+    interval_small_sample_text,
     rows as _rows,
     suggestion_candidates,
 )
@@ -90,9 +92,9 @@ def _legacy_suggestion(
         ):
             raise InvalidModelOutput("suggestion_requires_statistics_evidence")
         count = _count(stats, "questionCount")
-        if count is None or count >= 5:
+        if count is None or count >= exam_priority.SMALL_SAMPLE:
             raise InvalidModelOutput("suggestion_requires_small_sample_evidence")
-        return "本轮区间统计样本不足5次，建议补充独立练习后再判断掌握情况；两类样本口径分别保留。"
+        return interval_small_sample_text()
     if not suggestion.sourceIds and not selected and not (_count(stats, "questionCount") or 0):
         raise InvalidModelOutput("suggestion_requires_learning_evidence")
     return f"建议围绕{topic}选择审核练习；请通过练习入口预览并确认后开始。"

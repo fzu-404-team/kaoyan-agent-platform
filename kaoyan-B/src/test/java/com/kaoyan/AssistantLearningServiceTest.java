@@ -191,6 +191,9 @@ class AssistantLearningServiceTest {
         var aggregate=stats.learning(owner,from,to,q.getSubject());
         assertEquals(2,aggregate.get("questionCount"));assertEquals(2,aggregate.get("correctCount"));assertEquals(1L,aggregate.get("uniqueQuestions"));assertEquals(1,aggregate.get("wrongCount"));
         assertEquals(1.0,aggregate.get("accuracy"));assertEquals(2,((List<?>)aggregate.get("daily")).size());
+        var oneAttempt = stats.learning(owner, from.plusDays(1), from.plusDays(1), q.getSubject());
+        assertEquals(List.of(Map.of("knowledgePoint", "进程调度", "questionCount", 1,
+                "correctCount", 1L, "sampleInsufficient", false)), oneAttempt.get("knowledgePoints"));
         marks.removeWrong(owner,q.getId());assertEquals(2,stats.learning(owner,from,to,q.getSubject()).get("questionCount"));
         assertEquals(0,stats.learning(owner+1,from,to,q.getSubject()).get("questionCount"));
         assertTrue(practice.sessionSummary(owner,unfinished).get("accuracy").equals(0.0));

@@ -9,6 +9,7 @@ from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fal
 from core.mcp_runtime import McpCallError
 from core.model import prepare_input
 from core.runtime import withhold_model_deltas
+from exam_priority import default_reference
 from grounding import claims_cover_answer, fully_supported, published_support, verify
 from learning import has_scope, model_allowed, model_messages
 from prompts import get
@@ -66,7 +67,11 @@ class KnowledgeAgent(StructuredAgent):
         if not CONCEPT_REQUEST.search(question) or GENERAL_EXCLUDED.search(question):
             return result
         if not (subject or anchors):
-            return result
+            try:
+                if default_reference().chapter_of(question) is None:
+                    return result
+            except (OSError, ValueError, KeyError, TypeError):
+                return result
         try:
             with withhold_model_deltas():
                 answer = await self.model.generate(
