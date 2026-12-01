@@ -118,7 +118,8 @@ const questionId = 9011, documentId = 9122;
         stage = 'statistics_and_published_document';
         await closeAssistant();
         await page.getByRole('menuitem', { name: '学习统计', exact: true }).click();
-        await page.waitForFunction(() => document.querySelector('.stats .num')?.textContent.trim() === '1');
+        // Report layout: <b>1<small>次</small></b>; read the number before the unit.
+        await page.waitForFunction(() => document.querySelector('.stats b')?.firstChild?.textContent.trim() === '1');
         const stats = await api('GET', '/stats/learning');
         assert.equal(stats.questionCount, 1);
         assert.equal(stats.correctCount, 0);
@@ -128,10 +129,13 @@ const questionId = 9011, documentId = 9122;
         await send('分析我的学习统计');
         const statsTurn = page.locator('.turn').filter({ has: page.locator('.user-message', { hasText: '分析我的学习统计' }) });
         await statsTurn.locator('.task-result .markdown').getByText('记录事实：', { exact: false }).waitFor();
-        assert.ok((await statsTurn.locator('.task-result .markdown').innerText()).includes('有效作答1次'));
-        assert.ok((await statsTurn.locator('.task-result .markdown').innerText()).includes('样本不足5次'));
+        const statsAnswer = await statsTurn.locator('.task-result .markdown').innerText();
+        assert.ok(statsAnswer.includes('有效作答1次'));
+        // SMALL_SAMPLE is 1 (classroom demo threshold), so one wrong attempt is already a judgeable weak point.
+        assert.ok(statsAnswer.includes('薄弱知识点') && statsAnswer.includes('作答1次，错1次'), 'single wrong attempt is listed as a weak point');
+        assert.ok(!statsAnswer.includes('样本不足'), 'one attempt meets the current small-sample threshold');
         await closeAssistant();
-        checks.push(`${width}: assistant_uses_actual_statistics_and_marks_small_sample`);
+        checks.push(`${width}: assistant_uses_actual_statistics_and_lists_weak_point`);
         await page.goto(base + `/documents?documentId=${documentId}`);
         const documents = await api('GET', '/documents');
         const published = documents.find(item => item.id === documentId);
