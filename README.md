@@ -14,7 +14,7 @@
 
 用户提供的2024—2026年录取分数CSV按“用户提供、经用户审核批准”接入（非官方），规则见[搭建文档契约](考研Agent平台搭建文档.md#院校录取分数统计导入契约2026-11-18)，本轮结果见[验证记录](docs/school-scores-verification-2026-11-18.md)。
 
-2026-11-19 已在本机应用 V17，将 1,169 条分数统计的登记状态统一为 `verified`，并切换到 [新版知识库](kaoyan-agent/knowledge/school-score-corpus-a90ca0d3d45795e0.json)。新版本 2,018 条记录均为 `verified`，原始证据等级和待核提示继续生效。加载新版语料前须使用兼容版 Agent 并构建对应向量索引。现有库如需更新须先加载兼容版 Java，并按备份和隔离验证流程显式执行 V17。见[本机切换记录](docs/school-scores-verification-2026-11-18.md#本机统一-verified-状态2026-11-19)。
+2026-11-19 已在本机应用 V17，将 1,169 条分数统计的登记状态统一为 `verified`，并切换到新版知识库 `kaoyan-agent/knowledge/school-score-corpus-a90ca0d3d45795e0.json`（本机生成，不纳入仓库）。新版本 2,018 条记录均为 `verified`，原始证据等级和待核提示继续生效。加载新版语料前须使用兼容版 Agent 并构建对应向量索引。现有库如需更新须先加载兼容版 Java，并按备份和隔离验证流程显式执行 V17。见[本机切换记录](docs/school-scores-verification-2026-11-18.md#本机统一-verified-状态2026-11-19)。
 
 ```bash
 .cache/mcp-pdf-venv/bin/python -I scripts/build-school-score-stats.py --csv-dir /path/to/csv-dir --base kaoyan-agent/knowledge/school-catalog-corpus-d9c0a0a34c0c4e94.json

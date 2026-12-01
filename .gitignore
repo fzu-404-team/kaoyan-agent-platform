@@ -66,3 +66,7 @@ test-results/
 /outputs/collection-review-20261028/
 /outputs/collection-review-20261029/
 /outputs/collection-all-20261029/
+
+# 本机院校分数／目录语料（构建脚本按哈希生成，体积大），不进仓库
+/kaoyan-agent/knowledge/school-score-corpus-*.json
+/kaoyan-agent/knowledge/school-catalog-corpus-*.json
