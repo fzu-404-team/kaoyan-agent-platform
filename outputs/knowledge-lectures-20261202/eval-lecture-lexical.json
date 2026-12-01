@@ -1,0 +1,519 @@
+{
+  "generatedAt": "2026-12-01T17:31:13.598565+00:00",
+  "mode": "offline",
+  "backend": "lexical",
+  "provider": null,
+  "corpus": "/private/tmp/knowledge-lectures-20261202.Gce5PG/reviewed-concept-corpus-23b9309dd8e96f2f.json",
+  "summary": {
+    "cases": 25,
+    "passed": 25,
+    "outcomeAccuracy": 1.0,
+    "referenceHitRate": 1.0,
+    "candidateHitRate": null,
+    "citationChecked": 0,
+    "citationSupported": 0,
+    "citationSupportRate": null
+  },
+  "cases": [
+    {
+      "id": "qa-lecture-process-states",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "阻塞的进程等到磁盘读完成后，为什么先转为就绪？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-process-states#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "判断进程是就绪还是阻塞，可以假设现在有空闲处理器。若进程已经可以继续执行，只差一次调度，它处于就绪态。若它发出了尚未完成的磁盘读请求，即使处理器空闲也得等结果，它处于阻塞态。调度器选中就绪进程后，进程转为运行。运行中的进程若被换下，而它仍然具备继续执行的条件，就回到就绪集合。若它必须等待外部事件，则进入阻塞集合。磁盘读完成后，操作系统把等待该结果的进程移回就绪集合，什么时候实际执行仍取决于调度。推演状态图时，可在每个事件旁分别记录能否继续执行、是否已占用处理器，这样能区分唤醒和派发。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-fork-exec-wait",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "fork 的返回值怎么区分父子进程？子进程成功 exec 后还会执行原来的代码吗？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-fork-exec-wait#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "在 Unix 进程接口中，父进程调用 fork 后产生一个子进程。父子从这个调用之后各自继续执行。父进程拿到子进程号，子进程则得到返回值 0，因此同一程序可以据此区分两条路径。若父进程需要等子进程结束，可以调用 wait。在原文的单子进程示例中，这使父进程的后续输出发生在子进程结束之后。子进程也可以调用 exec 加载另一个程序。成功的 exec 会替换这个子进程所执行的程序映像，旧程序中紧接 exec 的代码不会继续运行。分析程序输出时，先用 fork 的返回值区分父子，再判断有没有等待约束，最后检查子进程是否被 exec 换成了另一段程序。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-semaphore",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "信号量用来控制执行顺序时，初值为什么可以设置为 0，wait 和 post 各做什么？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-semaphore#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "信号量把可用次数和等待机制放在一起。按原文的接口，线程调用 wait 时尝试取得一次许可。有许可时，调用消耗许可后继续。缺少许可时，调用可能睡眠，直到另一个线程执行 post，使一个等待者得以继续。原文的实现描述允许内部计数为负，其绝对值代表等待线程数。初始化为 1 可用于保护临界区，进入前 wait，退出后 post，这样只有取得许可的线程能进入。初始化为 0 则适合规定先后次序。例如等待方先调用 wait，完成工作的一方随后 post，等待方才有机会执行后续步骤。看题时先确定变量数的是进入资格还是事件通知，再写初值。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-readers-writers",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "读者写者问题为什么要等最后一个读者退出才释放共享资源锁？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-readers-writers#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "读者—写者问题允许多个读者同时查看同一份数据，但写者修改数据时必须独占。原文用读者计数和两把信号量实现这一约束。其中一把保护读者计数，另一把控制写者或整个读者组对共享数据的访问。首位读者进入时为读者组取得访问权，后续读者在更新计数后可以一起读。当末位读者离开时，才交还读者组的访问权。写者在修改前取得该访问权，因而写入期间既没有读者，也没有其他写者访问数据。如果新的读者不断加入，计数可能迟迟不能归零。这时等待中的写者可能长期得不到执行机会，说明这个读者优先方案的公平性有限。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-deadlock",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "什么是死锁",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-deadlock-conditions#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "死锁是一组执行者因互相等待而无法继续的状态。例如甲持有锁 A 并请求锁 B，乙持有锁 B 并请求锁 A，而两者都要等拿到所需的锁后才会释放已持有的锁。资源型死锁需要同时具备四个条件。互斥表示资源同一时刻只能由一个执行者占用。请求并保持表示执行者等待新资源时仍占有已拿到的资源。不可剥夺表示已分配的资源无法由系统直接收回。循环等待表示等待关系首尾相接，环上每一方都等待下一方持有的资源。仅看到某个进程暂时没有执行，还应沿着它的资源请求继续追踪。若持有者能在独立完成后释放资源，暂时阻塞仍可能结束。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-deadlock-prevention",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "统一的加锁顺序通过破坏什么条件来预防死锁？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-deadlock-prevention#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "死锁预防通过给资源使用加规则，让必要条件中的某一项始终无法形成。一种做法是给所有需要共同取得的锁规定统一次序。线程持有某把锁后，只能申请排序更靠后的锁。如果存在等待环，就会要求锁的次序沿环一直增大并回到起点，这无法成立。即使不同线程本来以不同顺序使用资源，只要会一起持有这些锁，它们就必须遵循同一顺序。另一种做法把多次加锁放在由额外锁保护的阶段，线程先取得全部所需的锁，再进入后续工作，以排除危险的占有且等待。这要求能事前确定锁集合，也可能让锁比实际使用更早被占用，降低并行程度。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-deadlock-avoidance",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "死锁避免为什么需要事先知道资源需求？银行家算法属于哪类策略？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-deadlock-avoidance#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "死锁避免利用预先掌握的资源需求，决定哪些任务可以一起推进。原文用锁需求举例。如果两个线程都可能同时需要锁 A 和锁 B，即使有空闲处理器，也可以安排这两个线程先后运行，把可能形成的交叉等待排除在调度之外。只需要其中一把锁的线程仍有机会和它们中的一个同时运行，因为它不会形成同样的等待链。原文将 Dijkstra 的银行家算法列为此类思路的代表。掌握需求的前提很重要，调度安排必须以任务真实可能使用的资源为依据。采用较保守的安排时，一些本来有机会同时完成的任务会被分开，系统可利用的并行程度随之下降。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-deadlock-detection",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "死锁检测发现独占锁的等待环后如何解除死锁？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-deadlock-detection#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "检测与解除允许进程先按普通规则请求资源，系统再处理实际出现的死锁。在原文的互斥锁模型中，若进程甲在等进程乙释放一把锁，就记下一条从甲指向乙的等待关系。沿这类关系发现自己回到出发点，说明环上的进程都在等别的成员先释放独占资源。识别出环之后，系统可终止其中一个等待进程并释放它持有的资源，让依赖这些资源的进程继续尝试。在支持事务回滚的系统中，还可以中止受影响的事务，由恢复机制撤销其操作并释放相应锁。检测负责找出当前的等待环，解除负责改变造成等待的资源占用，两步都完成才可能重新推进。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-mlfq",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "操作系统的多级反馈队列为什么要定期提升低优先级作业？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-mlfq#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "多级反馈队列用以往的处理器使用行为调整调度优先级。新作业进入最高队列，调度器优先运行较高队列的作业，同级作业采用轮转。一个作业在本级累计用完处理器配额后降至下一优先级。累计计量会把作业为了输入输出而提前让出的多个运行片段算在一起，使反复主动让出处理器的作业也会在耗尽本级配额时降级。系统还可以定期把作业移回最高队列，让长期处在低级别的任务重新获得机会。分析这类题时，在每次调度后更新队列和累计使用量，再根据下一次到达、阻塞或配额用尽的事件决定是否切换。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-dynamic-partition",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "动态分区分配里，首次适应和邻近适应从空闲表的哪里开始找？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-dynamic-partition#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "连续内存分配要求交给一次请求的空间来自同一块连续区域。首次适应从空闲表的起点找，遇到能装下请求的块就停。最佳适应在所有合格块中选最小的，最坏适应则选最大的。邻近适应保存上次查找的位置，下次从那里继续，并可绕回表头。选定的块若大于请求，只切走所需空间，剩余部分仍可作为空闲块。释放时，地址相邻的空闲区可以合并。即使空闲总量不少，若分散区域都小于请求，连续分配仍会失败，这属于外部碎片。做题时应在每次分配或释放后更新空闲表，下次再按对应策略重新选块。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-fifo-belady",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "FIFO 页面置换为什么增加页框后缺页反而可能变多，Belady 异常指什么？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-fifo-belady#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "FIFO 页面置换按页面装入内存的先后决定淘汰顺序。页框用完后，新页面发生缺页时，最早装入的驻留页先被换出。一次普通命中不会改变这个页面的装入次序。考察访问序列 1、2、3、4、1、2、5、1、2、3、4、5，页框起初全部为空。按 FIFO 逐项处理，分配 3 个页框时缺页 9 次，分配 4 个页框时反而缺页 10 次。这种增加页框后缺页次数上升的现象叫 Belady 异常。可以给两种情形分别画装入队列，缺页就记录一次并更新队列，命中则保持顺序。两边的换出历史会随容量发生变化，单凭页框数无法判断缺页次数。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-symbolic-links",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "为什么目标路径失效后符号链接还会存在？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-symbolic-links#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "符号链接是一个单独的文件系统对象，保存另一个名称所对应的路径。程序通过符号链接打开文件时，系统先识别遇到的对象是链接，再按保存的路径去找目标。若目标文件被删除，链接自己的目录项仍可保留，但沿该路径打开时会失败，这种情况称为悬挂链接。若目录结构或名字发生变化，也要看原来保存的路径此时能否解析。因此查看文件列表时，即使还能看到链接名称，也只能确认链接本身存在。判断打开结果要继续跟踪目标路径。因为这里保存的是路径，链接还可以指向目录或其他文件系统中的对象，具体访问仍受目标路径解析与权限约束。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-dma",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "操作系统用 DMA 传输设备数据时，处理器和 DMA 控制器各做什么？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-os-dma#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "程序直接搬运数据时，处理器需要在内存与设备之间反复读写数据。对于较大的传输，这些复制操作会占用处理器。使用 DMA 时，操作系统先配置传输所需的信息，例如内存中的数据位置、长度和设备方向。DMA 控制器随后按配置完成实际的数据搬运，此时处理器可以执行其他任务。传输结束后，原文示例由控制器发出中断通知操作系统。理解这一过程可以把数据通路与完成通知分别画出。中断能够告知设备状态变化，DMA 则接手内存与设备之间的数据移动。即使完成时仍要处理一次中断，传输期间也无需由 CPU 逐项复制整个数据块。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-asymptotic-time",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "怎么从循环次数估算时间复杂度，为什么每轮把变量翻倍是对数阶？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-asymptotic-time#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "分析时间复杂度时，先选出会随输入规模变化的基本操作，再算这些操作一共执行多少次。若外层循环执行 n 次，内层每次都执行 n 次，内层操作总数是 n²。若内层上界随外层索引逐渐增大，应把各轮次数加起来，避免直接套用固定乘积。还有一种常见形式是每轮把变量乘以 2，从 1 开始到达到 n 为止，此时循环次数随 n 的对数增长。得到次数表达式后，比较输入很大时各项的增长速度，保留决定渐近上界的项并省去固定倍数。计时受机器和实现影响，次数分析让不同规模下的增长趋势可以直接比较。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-singly-linked",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "为什么单链表插入时先把新节点指向旧后继？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-singly-linked#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "单链表用后继指针保留元素的先后顺序，节点可以分散存放。若已知要在某个节点后插入新节点，先让新节点指向原来的后继，再把前驱的后继改为新节点，原有后半段仍能被访问。若要删除前驱后面的节点，只需让前驱绕过该节点，指向它原先的后继。已知前驱且待删节点存在时，重新连线只需常数时间。若题目只给逻辑位置，仍需从表头逐个走到相关节点，定位可能占用线性时间。推导链表操作的代价时，最好把寻找前驱与修改指针分开，并检查变更之后原先应该保留的节点是否还能从表头到达。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-circular-queue",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "循环队列的队首和队尾下标怎么取模，维护 size 时怎样判满和判空？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-circular-queue#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "环形数组可以让出队后的空格再次被使用。设数组容量为 C，队首下标记作 front，当前元素数记作 size。取队首时，先检查 size 是否为 0。成功出队后，把 front 更新为 (front + 1) mod C，并把 size 减 1。入队前检查 size 是否等于 C。有空位时，新元素写入 (front + size) mod C，然后把 size 加 1。容量为 5 时，若 front 为 4 且 size 为 2，现有元素依次占用下标 4、0，下一次入队写入下标 1。按这个约定，首尾下标重合时可由 size 区分空和满，入队与出队都不必整体移动其余元素。追踪连续操作时，可在数组下方逐次记录队首和队列长度，再从队首沿环形下标读出实际顺序。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-kmp",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "KMP 模式匹配失配时，如何用前缀和后缀决定 next 跳转？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-kmp#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "KMP 模式匹配会预处理模式串，为已经匹配到的位置建立失配表。假如模式开头的一段已经与文本对齐，而下一字符失配，可考察这段已匹配内容的后缀。只要某个后缀也等于模式的真前缀，这部分文本就能当作新一轮匹配的开头。失配时据表更新模式侧的状态，仍用当前文本字符尝试，必要时继续缩短已匹配长度。若没有合适的非空前缀，再按模式起点处理该字符。这样文本扫描位置可以单向前进。原文以失败表描述跳转，还允许避开明知会再次失配的状态。算 next 表前应先确认题目把下标还是已匹配长度作为状态，以及表首采用的约定。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-tree-from-traversals",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "用前序和中序还原二叉树时，怎么确定前序中左子树的范围？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-tree-from-traversals#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "在节点值互不相同且两种遍历序列有效时，可用前序和中序还原二叉树。先取当前前序区间的首项作为根，再到当前中序区间找到相同值。中序中根左侧的元素构成左子树，右侧构成右子树。数出左边有多少项，就能在前序根之后取出同样长的一段，其后剩余的部分属于右子树。然后对子树的两组对应区间分别重复这个过程，区间为空时停止。画树时可在每层先圈出根，再标明两套区间的边界。若只在前序里凭相邻关系找孩子，容易把左子树内部的某个节点误当成根的右孩子。中序区间提供了左右子树的分界。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-huffman",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "哈夫曼树每轮挑什么节点合并？怎样从树上得到前缀编码？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-huffman#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "哈夫曼编码可以用一棵二叉树构造。把每个符号放在独立叶节点，权重取出现频率或概率。每轮从当前候选中取权重最小的两个节点，合成一棵树，新根的权重等于两者之和，再把新根放回候选集合。重复这个过程直到只剩一个根。把两个分支分别标为 0 和 1，从根走至某个叶节点经过的标记就是对应符号的编码。所有符号都在叶端，因此任何符号的编码都不会成为另一符号编码的前缀。在逐个符号编码的前提下，按这套方法可以得到最小的加权平均长度。等权候选的选择和分支标记可以不同，产生的码字也可能不同。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-graph-dfs",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "图的深度优先遍历怎么回溯，为什么进入顶点时就要标记访问？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-graph-dfs#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "从一个顶点开始做深度优先遍历时，先标记它已经访问，再逐个查看它的邻居。如果某个邻居尚未访问，就递归进入该邻居，并继续沿新的未访问邻居向下。当前顶点的邻居都处理完后，回到调用它的顶点，继续检查尚未处理的邻接项。标记要在进入时记录，这样图里存在环或返回边时也不会重复深入到同一顶点。起点只能访问从它可达的顶点，要遍历全图还需从其他未访问顶点继续。若无向连通图用邻接表存放，每个顶点展开一次，每条边在两个端点各检查一次，总时间随顶点数与边数之和线性增长。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-kruskal",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "Kruskal 构造最小生成树时，为什么要跳过端点已在同一连通分量的边？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-kruskal#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "Kruskal 算法在无向连通带权图中，从互相独立的顶点出发构造最小生成树。先把所有候选边按权值从小到大排列。扫描到一条边时，若它的两个端点已经属于同一个连通分量，则已有选边为这两个端点提供了一条路径，再选这条边会形成环，应跳过。若两端分属不同分量，就接纳这条边，并合并两个分量。可用并查集查找端点的代表元素和完成合并。对有 n 个顶点的连通图，选够 n−1 条边即可结束。推演时每次接纳边后都应更新分量。对于相同权值的候选边，可按题设给定次序处理，每次仍应检查其端点是否已经相连。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-dijkstra",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "Dijkstra 算法确定最短路径时为什么要求边权非负？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-dijkstra#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "Dijkstra 算法从一个源点出发，在边权均非负的图中计算到其他顶点的最短距离。初始化时源点距离为 0，其余暂记为无穷大。每次从尚未确定的顶点里取暂定距离最小的顶点，确定它的距离，再依次尝试从它沿出边到达邻居。如果这条路径的总长更小，就更新邻居的暂定距离，这一步叫松弛。边权非负保证后续路径从更远的候选点出发继续走时，距离不会因再走一段而变短。存在负权边时，这个确定距离的理由失效。做题时应分清已确定和待比较的距离，并在松弛时把边权加到出发顶点的距离上。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-topological-sort",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "有向无环图为什么能用 DFS 顶点完成顺序的逆序做拓扑排序？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-topological-sort#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "有向无环图的拓扑序要求每条有向边的起点都排在终点之前。可以从全图的深度优先遍历得到这个顺序。每个顶点要等沿其出边能够继续的递归都返回后，才加入完成序列。所有顶点处理完再把完成序列倒过来。对于边 u 到 v，若 DFS 经过该边才发现 v，v 会在 u 之前完成。若处理 u 时 v 已完成，先后关系也满足要求。若 v 是仍在递归路径上的祖先，说明存在回到祖先的边，这与无环前提冲突。手算时既要标出每个顶点开始访问的时间，也要标出退出时间。判断结果可逐条边检查起点是否位于终点前面。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-hash-linear-probe",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "散列表用线性探测时，删除一个键后为什么不能把桶直接设为空？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-hash-linear-probe#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "开放寻址把冲突元素也放在表内。线性探测从散列函数给出的位置开始，碰到已占用且键不匹配的桶就检查相邻的下一个桶，必要时从表尾回绕。查找时，碰到从未使用过的空桶可以结束，因为按同样的探测规则插入的键本应停在这里或更早的位置。删除表中的键时，如果把该桶直接标为这种空桶，就可能让后续查找过早停止。本来因冲突而排在它后面的键仍然存在，却无法找到。可用专门的已删除标记保存探测链。查找遇到该标记则继续向后，直到键匹配或到达允许结束的位置。追踪题目时要把有效、空闲和已删除分别记录。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    },
+    {
+      "id": "qa-lecture-heap-sort",
+      "taskType": "KNOWLEDGE_QA",
+      "input": "堆排序把大顶堆的堆顶换到末尾之后，为什么要先缩小有效区间再下沉？",
+      "outcome": "COMPLETED",
+      "expectedOutcome": "COMPLETED",
+      "outcomeOk": true,
+      "referenceIds": [
+        "lecture-ds-heap-sort#0"
+      ],
+      "referenceOk": true,
+      "candidateIds": [],
+      "candidateOk": null,
+      "explanationMode": "rules",
+      "citationSupport": null,
+      "answerPreview": "用大顶堆把数组按升序排序时，堆顶保存当前有效堆中的最大键。把它与有效区间的末尾元素交换，就把最大键送到了这轮的最终位置。随后缩短堆的有效长度，使刚放到末尾的键退出堆。被换到堆顶的键可能小于自己的孩子，需要沿堆向下调整，直到有效区间再次满足大顶堆性质。每轮都从尚未排序的区间取出最大键，数组尾部的有序区间逐步向前扩展。下沉只能使用仍属于堆的下标，否则会把已经排好的键重新纳入比较。原文给的数组实现可以原地执行，跨位置交换可能改变相等键的先后，因此不保证稳定。",
+      "notice": null,
+      "passed": true,
+      "modelEnabled": false
+    }
+  ]
+}

@@ -48,6 +48,14 @@ python scripts/build-reviewed-concept-corpus.py --base <上一步输出> \
   --concepts kaoyan-agent/knowledge/reviewed-knowledge-expansion-20261201.json --out-dir <输出目录>
 ```
 
+2026-12-02 起可以在语料末尾追加题干领域，供知识回答附带“相关题目”。脚本从本机库只读导出已审核且启用的题目，只取题干和选项，不读取答案和解析列。新版语料要重新建向量索引。规则见[页面内容关联回答契约](考研Agent平台搭建文档.md#页面内容关联回答契约2026-12-02)，验证见[记录](docs/page-links-verification-2026-12-02.md)。
+
+```bash
+.cache/mcp-pdf-venv/bin/python scripts/build-question-stem-corpus.py --base <当前语料> --out-dir <输出目录>
+```
+
+20 篇讲义的原始来源许可未获确认，所以按其主题依据白名单原文重新撰写了 45 篇资料：[reviewed-knowledge-lectures-20261202.json](kaoyan-agent/knowledge/reviewed-knowledge-lectures-20261202.json)。重新生成语料时，要先用 `--concepts` 并入这份文件，再追加题干。
+
 将 `RAG_DATA` 指向脚本输出的绝对路径。使用 `qdrant` 或 `hybrid` 时，先在独立索引目录离线运行 `kaoyan-agent/ingest.py`，加载时使用同一 `RAG_INDEX`。更新 Agent、Java 和前端后生效。早期版本也可在新版 Agent 上加载，历史第三方统计会被排除出问答检索。
 
 当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端组装的公开问题，并按当前模型授权和原有预算校验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
