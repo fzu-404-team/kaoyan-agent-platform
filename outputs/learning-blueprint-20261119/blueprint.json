@@ -1,0 +1,166 @@
+{
+  "id": "bp-408-v1-20261119",
+  "version": 1,
+  "cells": [
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "二叉树遍历",
+      "knowledgePointId": "d7205021190dbc6ac20a042e",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.064706
+    },
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "最小生成树",
+      "knowledgePointId": "3acbfb6e488216b634939552",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.064706
+    },
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "B树",
+      "knowledgePointId": "f3ca08c0a3665ddcac445b81",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.063025
+    },
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "堆排序",
+      "knowledgePointId": "222197bc9d691d9955b53971",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.042857
+    },
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "算法时间复杂度",
+      "knowledgePointId": "be3e95df07b0a4c4b7c81d0b",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.041176
+    },
+    {
+      "subject": "数据结构",
+      "knowledgePoint": "线性表-链表",
+      "knowledgePointId": "2430274d3616e625cd4ef72c",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.023529
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "Cache平均访存时间",
+      "knowledgePointId": "c37d777ef724de2a02b6fb3a",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.039855
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "Cache地址划分",
+      "knowledgePointId": "5f800589fc22b03a24287c8b",
+      "difficulty": "EASY",
+      "count": 1,
+      "weight": 0.039855
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "流水线性能",
+      "knowledgePointId": "980cbee198a9f867d1a5e6e6",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.072464
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "基址寻址",
+      "knowledgePointId": "90348d6eeb78e9fb15d5e876",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.066667
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "补码减法",
+      "knowledgePointId": "756946998522b4d3d1171675",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.054348
+    },
+    {
+      "subject": "计算机组成原理",
+      "knowledgePoint": "中断处理开销",
+      "knowledgePointId": "0d09017b1fd196a9c667b0c0",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.026812
+    },
+    {
+      "subject": "操作系统",
+      "knowledgePoint": "多线程模型",
+      "knowledgePointId": "ea9efa37ddb7d71d165bdafa",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.046365
+    },
+    {
+      "subject": "操作系统",
+      "knowledgePoint": "信号量",
+      "knowledgePointId": "9eba50a6378432a02302813c",
+      "difficulty": "EASY",
+      "count": 1,
+      "weight": 0.046365
+    },
+    {
+      "subject": "操作系统",
+      "knowledgePoint": "页面置换",
+      "knowledgePointId": "f12111b516443041ff822da7",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.07916
+    },
+    {
+      "subject": "操作系统",
+      "knowledgePoint": "inode",
+      "knowledgePointId": "2da1100c58daeb8f2b084ada",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.052773
+    },
+    {
+      "subject": "操作系统",
+      "knowledgePoint": "磁盘调度",
+      "knowledgePointId": "49229d556a77ac58d8efa0fb",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.00867
+    },
+    {
+      "subject": "计算机网络",
+      "knowledgePoint": "BGP协议",
+      "knowledgePointId": "12948c4d7affa2ee703612d3",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.093866
+    },
+    {
+      "subject": "计算机网络",
+      "knowledgePoint": "RTO与Karn算法",
+      "knowledgePointId": "4b58b966f4b3869572843d91",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.043976
+    },
+    {
+      "subject": "计算机网络",
+      "knowledgePoint": "802.11帧间间隔",
+      "knowledgePointId": "8b8c30400a6b839e6ab2be9d",
+      "difficulty": "MEDIUM",
+      "count": 1,
+      "weight": 0.028825
+    }
+  ]
+}

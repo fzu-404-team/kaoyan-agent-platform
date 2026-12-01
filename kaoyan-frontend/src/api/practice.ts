@@ -22,6 +22,10 @@ export const answerQuestion = (
 export const getSessionDetail = (sessionId: string) =>
   request.get<unknown, PracticeRecord[]>(`/practice/sessions/${sessionId}`)
 
+/** 首页确认上次批次是否还有未作答的题：失败不弹提示。 */
+export const peekSessionDetail = (sessionId: string) =>
+  request.get<unknown, PracticeRecord[]>(`/practice/sessions/${sessionId}`, { silentError: true })
+
 export interface SessionSummary {
   sessionId: string
   total: number

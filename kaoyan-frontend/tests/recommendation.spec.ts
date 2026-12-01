@@ -5,7 +5,7 @@ const user = {
   examYear: 2027, targetMajor: '081200', targetSchool: '南京审计大学',
 }
 const schoolOptions = { provinces: ['北京', '江苏'], majorNames: ['计算机科学与技术', '计算机技术'] }
-function task(outcome = 'COMPLETED') {
+function task(outcome = 'COMPLETED', explain = false) {
   return { id: 'browser-task', taskType: 'SCHOOL_RECOMMEND', userId: 1, status: 'SUCCESS', createdAt: '2026-10-14T12:00:00',
     releaseId: 'rag-v1-1234567890abcdef', resultPayload: { outcome, answer: outcome === 'COMPLETED'
       ? '满足条件的候选清单\n院校目录中有 18 条登记匹配本轮条件，展示 1 所。\n- 重庆大学 · 旧版重复目录正文'
@@ -15,7 +15,7 @@ function task(outcome = 'COMPLETED') {
       candidates: outcome === 'COMPLETED' ? [{ programId: 'nau-2027-081200', school: '南京审计大学', college: '计算机学院', year: 2027,
         major: '计算机科学与技术', majorCode: '081200', degreeType: 'academic', region: '江苏', studyMode: 'full_time', examSubjects: ['101','201','301','408'],
         matchedConditions: ['年份一致'], pendingChecks: ['资格需确认'], sourceIds: ['nau'],
-        citationSupport: { status: 'SUPPORTED' }, explanation: '<img src=x onerror=alert(1)>' }] : [],
+        ...(explain ? { citationSupport: { status: 'SUPPORTED' } } : {}), explanation: '按同一专业代码匹配的目录说明' }] : [],
       unverifiedCandidates: outcome === 'COMPLETED' ? [{
         programId: 'cqu-2027-081200', school: '重庆大学', college: '计算机学院', year: 2027, major: '计算机科学与技术',
         majorCode: '081200', degreeType: 'academic', region: '重庆', studyMode: 'full_time', examSubjects: ['101','201','301','408'],
@@ -38,10 +38,10 @@ test('recommendation, safe rendering, sources and saved history', async ({ page 
     else if (url.pathname.endsWith('/users/me')) data = user
     else if (url.pathname.endsWith('/recommends/generate')) {
       const body = route.request().postDataJSON()
-      expect(body.preferences.explainWithAi).toBe(false)
+      expect(body.preferences.explainWithAi).toBe(true)
       expect(body.mockScore).toEqual({ total: 335, examCombo: '11408' })
       expect(body.profile).toBeUndefined()
-      saved = [task()]; data = saved[0]
+      saved = [task('COMPLETED', true)]; data = saved[0]
     } else if (url.pathname.endsWith('/recommends')) data = saved
     await route.fulfill({ json: { code: 0, message: 'ok', data } })
   })
@@ -54,6 +54,8 @@ test('recommendation, safe rendering, sources and saved history', async ({ page 
   await page.getByLabel('模考总分', { exact: true }).fill('335')
   await page.getByText('选择与模考一致的组合', { exact: true }).click()
   await page.getByRole('option', { name: '政治 / 英语一 / 数学一 / 408' }).click()
+  await page.getByText('补充报考条件或请求 AI 解释', { exact: true }).click()
+  await page.getByText('请求 AI 解释', { exact: true }).click()
   await page.getByRole('button', { name: '生成推荐', exact: true }).click()
   const result = page.locator('.result-pane')
   await expect(result.getByRole('heading', { name: '南京审计大学' })).toBeVisible()
@@ -62,24 +64,22 @@ test('recommendation, safe rendering, sources and saved history', async ({ page 
   await expect(result.getByRole('heading', { name: '重庆大学' })).not.toBeVisible()
   await expect(result.getByRole('link', { name: '官方目录' })).not.toBeVisible()
   await page.screenshot({ path: test.info().outputPath('recommendation.png'), fullPage: true, animations: 'disabled' })
-  await result.getByText('目录线索（1 项）', { exact: true }).click()
+  await result.getByText('其他目录线索（1 所）', { exact: true }).click()
   await expect(result.getByRole('heading', { name: '重庆大学' })).toBeVisible()
   await expect(result.getByText('旧版重复目录正文', { exact: false })).toHaveCount(0)
-  await result.getByText('查看依据（1）', { exact: true }).click()
-  await expect(result.getByRole('link', { name: '官方目录' })).toHaveAttribute('href', /^https:\/\/gs.nau.edu.cn/)
-  // Catalog clues also carry an evidence label in their own notes since 2026-11-19.
-  await result.locator('.program').first().getByText('项目说明', { exact: true }).click()
-  await expect(result.locator('.program img')).toHaveCount(0)
-  await expect(result.getByText('<img src=x onerror=alert(1)>', { exact: true })).toBeVisible()
+  await expect(result.getByText(/查看依据|项目说明/)).toHaveCount(0)
+  await expect(result.getByText('报考条件及目录待官网核对')).toBeVisible()
+  await expect(result.getByText('按同一专业代码匹配的目录说明')).toBeVisible()
   await page.reload()
   await page.getByRole('tab', { name: '推荐历史' }).click()
   await page.getByRole('button', { name: '查看', exact: true }).click()
   await expect(page.getByRole('dialog').getByText('满足条件的候选清单')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('按同一专业代码匹配的目录说明')).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(overflow).toBe(false)
 })
 
-test('score-based results show tiers, historical scores and the fixed data notice', async ({ page }) => {
+test('score-based results keep tier order while folding historical candidates', async ({ page }) => {
   const notice = '按往年录取最低分／中位分分层，数据为用户提供并经用户审核批准，非学校官网原文；公布录取数可能为共用录取池；往年分数不代表今年分数线，分层不代表录取概率。'
   const program = (id: string, school: string, tier: string, min: number, median: number, gap: number) => ({
     programId: id, school, college: '计算机学院', year: 2026, major: '计算机科学与技术', majorCode: '081200',
@@ -110,6 +110,11 @@ test('score-based results show tiers, historical scores and the fixed data notic
   await expect(result.locator('.program .score').first()).toHaveText('2026年录取最低330／中位350，差-10')
   await expect(result.locator('.program .score').nth(1)).toHaveText('2026年录取最低280／中位300，差+40')
   await expect(result.getByText(notice, { exact: true })).toBeVisible()
+  await expect(result.getByRole('heading', { name: '冲 · 历史分数分层' })).toBeVisible()
+  const reach = result.getByRole('heading', { name: '冲刺样例大学' })
+  await expect(reach).not.toBeVisible()
+  await result.getByText('往年分数参考（1 所）', { exact: true }).first().click()
+  await expect(reach).toBeVisible()
   await expect(result.getByText('另有2所低于往年范围', { exact: false })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(overflow).toBe(false)

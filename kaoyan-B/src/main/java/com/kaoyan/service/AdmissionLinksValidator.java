@@ -145,6 +145,11 @@ public final class AdmissionLinksValidator {
         return links(code);
     }
 
+    /** Preserve only exact registry links embedded in historical answers. */
+    public static boolean isRegisteredUrl(String url) {
+        return SOURCES.values().stream().anyMatch(source -> source.entries.contains(url));
+    }
+
     /** Build a safe model-context reply for legacy admission results without old conclusions. */
     public static String legacyContextAnswer(JsonNode result) {
         Map<String, Object> links = legacyLinks(result == null ? null : result.path("admissionCheck"));

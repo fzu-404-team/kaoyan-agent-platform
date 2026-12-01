@@ -10,6 +10,7 @@ from config import provider_identifier
 from core.context import JsonValue
 from core.runtime import step_model_allowed, step_rules_reason
 from intents import chinese_number, local_document_plan, local_learning_plan, requested_knowledge_point
+import exam_priority
 from learning_suggestions import SuggestionAction, project_suggestion_candidates
 from schemas import StrictModel
 
@@ -270,7 +271,6 @@ def rule_learning_answer(context, plan):
     return bounded_lines(lines, tail)
 
 
-SMALL_SAMPLE = 5
 # Keeps the merged small-sample line short; the statistics page holds the full distribution.
 MERGED_NAME_LIMIT = 10
 # Only the weakest judgeable points are spelled out in the chat answer.
@@ -309,8 +309,8 @@ def _point_line(point: dict) -> str:
 def _knowledge_point_lines(points: list[dict]) -> list[str]:
     """Show the weakest judgeable points only; summarize the rest instead of listing them."""
     lines: list[str] = []
-    enough = [p for p in points if _point_counts(p)[1] >= SMALL_SAMPLE]
-    small = [p for p in points if _point_counts(p)[1] < SMALL_SAMPLE]
+    enough = [p for p in points if _point_counts(p)[1] >= exam_priority.SMALL_SAMPLE]
+    small = [p for p in points if _point_counts(p)[1] < exam_priority.SMALL_SAMPLE]
     # A known zero error rate is not a weak point; unknown correctness still ranks last.
     weak = sorted((p for p in enough if _error_rate(p) != 0),
                   key=lambda p: (-_error_rate(p), -_point_counts(p)[1]))
@@ -321,17 +321,17 @@ def _knowledge_point_lines(points: list[dict]) -> list[str]:
     rest = len(enough) - len(shown)
     if rest:
         perfect = sum(1 for p in enough if _error_rate(p) == 0)
-        lines.append(f"另有{rest}个作答满5次的知识点未列出"
+        lines.append(f"另有{rest}个作答满{exam_priority.SMALL_SAMPLE}次的知识点未列出"
                      + (f"（其中{perfect}个区间内全部答对）" if perfect else "")
                      + "，完整分布见学习统计。")
     if small:
         small.sort(key=lambda p: -_point_counts(p)[1])
         names = [_point_counts(point)[0] for point in small]
-        lines.append(f"{len(small)}个知识点作答样本不足5次，暂不判断掌握程度：" + _merged_names(names) + "。")
+        lines.append(f"{len(small)}个知识点作答样本不足{exam_priority.SMALL_SAMPLE}次，暂不判断掌握程度：" + _merged_names(names) + "。")
     return lines
 
 
-def weak_point_topics(points: list[dict], limit: int = 5) -> list[str]:
+def weak_point_topics(points: list[dict], limit: int = 5, *, max_topic_length: int = 100) -> list[str]:
     """Rank interval points for retrieval: judgeable high error rates first, then most wrong attempts.
 
     Small samples only fill remaining slots; ranking never becomes a mastery conclusion.
@@ -340,13 +340,13 @@ def weak_point_topics(points: list[dict], limit: int = 5) -> list[str]:
         _, count, correct = _point_counts(point)
         return point.get("wrongAttempts", count - correct if correct is not None else None)
 
-    enough = sorted((p for p in points if _point_counts(p)[1] >= SMALL_SAMPLE),
+    enough = sorted((p for p in points if _point_counts(p)[1] >= exam_priority.SMALL_SAMPLE),
                     key=lambda p: (-_error_rate(p), -_point_counts(p)[1]))
     # Points known to have no wrong attempt are dropped; unknown correctness is kept.
-    small = sorted((p for p in points if _point_counts(p)[1] < SMALL_SAMPLE and wrong(p) != 0),
+    small = sorted((p for p in points if _point_counts(p)[1] < exam_priority.SMALL_SAMPLE and wrong(p) != 0),
                    key=lambda p: (-(wrong(p) or 0), -_point_counts(p)[1]))
     names = [_point_counts(p)[0] for p in enough + small]
-    return list(dict.fromkeys(str(name)[:100] for name in names if name))[:limit]
+    return list(dict.fromkeys(str(name)[:max_topic_length] for name in names if name))[:limit]
 
 
 def _profile_group_lines(groups: list[dict]) -> list[str]:
@@ -360,15 +360,15 @@ def _profile_group_lines(groups: list[dict]) -> list[str]:
         samples = group.get("samples", 0)
         if group.get("anomaly"):
             lines.append(f"{name}（{difficulty}）：独立样本{samples}条，近期表现异常，可核对是否猜题、概念混淆或操作失误。")
-        elif samples < SMALL_SAMPLE:
+        elif samples < exam_priority.SMALL_SAMPLE:
             small.append(f"{name}（{difficulty}，{samples}条）")
         else:
             priority.setdefault(name, []).append(difficulty)
     if priority:
-        lines.append("画像复习优先（各组独立样本均不少于5条）："
+        lines.append(f"画像复习优先（各组独立样本均不少于{exam_priority.SMALL_SAMPLE}条）："
                      + "、".join(f"{name}（{'、'.join(levels)}）" for name, levels in priority.items()) + "。")
     if small:
-        lines.append("以下画像分组独立样本不足5条，建议补充独立样本：" + _merged_names(small) + "。")
+        lines.append(f"以下画像分组独立样本不足{exam_priority.SMALL_SAMPLE}条，建议补充独立样本：" + _merged_names(small) + "。")
     return lines
 
 

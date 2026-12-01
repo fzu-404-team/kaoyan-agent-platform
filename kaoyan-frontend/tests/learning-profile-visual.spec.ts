@@ -387,12 +387,16 @@ test('learning profile explains insufficient evidence without inventing a score'
   await page.goto('/stat')
   await expect(page.getByTestId('profile-kpi')).toContainText('证据不足')
   await expect(page.getByTestId('profile-kpi')).toContainText('仍有样本不足')
-  await expect(page.getByTestId('weak-ranking')).toContainText('暂无独立样本达到 5 条')
+  // 2026-11-19 演示门槛为 1：3 条独立样本已进入补强排序；门槛恢复为 5 时改回“暂无独立样本达到 5 条”。
+  await expect(page.getByTestId('weak-ranking')).toContainText('二叉树')
+  await expect(page.getByTestId('weak-ranking')).toContainText('独立样本 3')
   await expect(page.getByTestId('profile-history')).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
 })
 
-test('heatmap keeps undiagnosed and insufficient cells grey and textual', async ({ page }) => {
+// 2026-11-19 演示门槛为 1：只有 0 条（未诊断）保持灰色，2 条样本已按掌握档位着色。
+// 门槛恢复为 5 时改回“样本不足格子保持灰色”的断言。
+test('heatmap keeps undiagnosed cells grey and colours cells at the demo threshold', async ({ page }) => {
   await setup(page, {
     profile: {
       ...profile,
@@ -412,14 +416,13 @@ test('heatmap keeps undiagnosed and insufficient cells grey and textual', async 
   const pixel = await sampleHeatPixel(page, 3, 1, 1)
   expect(pixel, 'heatmap canvas should be readable').not.toBeNull()
   expect(pixel!.a).toBeGreaterThan(200)
-  // The insufficient fill is the neutral grey, not a mastery green.
-  expect(Math.abs(pixel!.r - 243)).toBeLessThanOrEqual(8)
-  expect(Math.abs(pixel!.g - 244)).toBeLessThanOrEqual(8)
-  expect(Math.abs(pixel!.b - 246)).toBeLessThanOrEqual(8)
+  // Two samples meet the demo threshold, so the cell is a mastery colour, not the neutral grey.
+  const grey = Math.abs(pixel!.r - 243) <= 8 && Math.abs(pixel!.g - 244) <= 8 && Math.abs(pixel!.b - 246) <= 8
+  expect(grey).toBe(false)
 
   await hoverHeatCell(page, 3, 0, 1, heatmap.getByText('掌握指数：待诊断', { exact: false }))
-  await hoverHeatCell(page, 3, 1, 1, heatmap.getByText('样本不足，暂不作为掌握结论', { exact: false }))
-  await expect(heatmap).toContainText('独立样本 2')
+  await hoverHeatCell(page, 3, 1, 1, heatmap.getByText('独立样本 2', { exact: false }))
+  await expect(heatmap).not.toContainText('样本不足，暂不作为掌握结论')
   await expectNoHorizontalOverflow(page)
 })
 

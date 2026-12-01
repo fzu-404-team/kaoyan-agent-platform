@@ -31,13 +31,6 @@ log = logging.getLogger(__name__)
 DEGREE_LABELS = {"academic": "学硕", "professional": "专硕"}
 DEGREE_FOLLOW_UP = "请在个人档案选择学硕或专硕（也可在本轮说明）"
 DEGREE_SOURCES = {"profile": "来自个人档案", "catalog": "按目标专业代码在院校库中推断"}
-CATALOG_LABELS = {
-    "CATALOG_CHECKED": "此前已核对目录",
-    "USER_APPROVED": "已批准入库，待官网核实",
-}
-
-
-
 SCORE_NOTICE = (
     "按往年录取最低分／中位分分层，数据为用户提供并经用户审核批准，非学校官网原文；"
     "公布录取数可能为共用录取池；往年分数不代表今年分数线，分层不代表录取概率。"
@@ -89,12 +82,16 @@ def score_answer(combo: str, candidates: list[dict], counts: dict[str, int], *, 
     )
 
 
-def candidate_answer(candidates: list[dict]) -> str:
-    """Return the rule answer, noting catalog-level evidence when present."""
-    answer = "以下为满足条件的候选清单，不代表录取概率。"
-    if any(c.get("evidenceLevel") != "OFFICIAL_VERIFIED" for c in candidates):
-        answer += "部分候选来自院校目录记录或往年录取统计，报考年招生目录未逐条复核，请以学校官网为准。"
-    return answer
+def candidate_answer(candidates: list[dict], catalog: list[dict], year: int) -> str:
+    """Summarize the display groups without treating scores as current admission data."""
+    current = sum(row["year"] == year and row.get("evidenceLevel") != "SCORE_HISTORY" for row in candidates)
+    history = len(candidates) - current
+    summary = [f"{year} 年目录候选 {current} 所。" if current else "本次展示的候选中暂无报考年目录记录。"]
+    if history:
+        summary.append(f"另有 {history} 所仅有往年录取统计或历史目录。")
+    if catalog:
+        summary.append(f"另有 {len(catalog)} 所目录线索可查看。")
+    return "".join(summary)
 
 
 class SchoolAgent(StructuredAgent):
@@ -285,7 +282,7 @@ class SchoolAgent(StructuredAgent):
         ]
         empty_answer, empty_hints = self.explain_empty(profile, pref, majors, excluded)
         score_filter = None
-        answer = candidate_answer(candidates) if candidates else empty_answer
+        answer = candidate_answer(candidates, catalog, profile.examYear) if candidates or catalog else empty_answer
         if score is not None:
             counts = score_counts(statuses, excluded)
             score_filter = {
@@ -295,8 +292,8 @@ class SchoolAgent(StructuredAgent):
                 "notice": SCORE_NOTICE,
             }
             answer = score_answer(score.examCombo, candidates, counts, has_catalog=bool(catalog))
-            if candidates:
-                answer += "\n" + candidate_answer(candidates)
+            if candidates or catalog:
+                answer += "\n" + candidate_answer(candidates, catalog, profile.examYear)
             empty_hints = ["可以放宽地区要求或更换专业后再试。", "请确认英语与数学科目组合是否正确。"]
         result = {
             "outcome": "COMPLETED" if candidates or catalog else "UNSUPPORTED",
@@ -319,20 +316,6 @@ class SchoolAgent(StructuredAgent):
             + "；专业："
             + "/".join(sorted({p.majorCode for p, _ in self.programs})),
         }
-        if catalog:
-            lines = [
-                f"院校目录中有 {len(catalog_rows)} 条登记匹配本轮条件，展示 {len(catalog)} 所。"
-                "请在院校库查看原始来源，并以当年官网目录确认报考条件。"
-            ]
-            for row in catalog:
-                label = CATALOG_LABELS[row["catalogReview"]]
-                scope = "专项，资格需单独核对" if row["admissionCategory"] == "special" else "普通统考"
-                mode = "非全日制" if row["studyMode"] == "part_time" else "全日制"
-                direction = f" · {row['track']}" if row.get("track") else ""
-                subjects = " · 登记初试 " + "/".join(row["examSubjects"]) if row["examSubjects"] else ""
-                lines.append(f"- {row['school']} · {row['college']}{direction} · "
-                             f"{row['year']} {row['majorCode']} · {mode} · {scope}{subjects}（{label}）")
-            result["answer"] = "\n".join([result["answer"], *lines] if candidates or score is not None else lines)
         if degree_source:
             result["answer"] = (
                 f"学位类型：{DEGREE_LABELS[degree]}（{DEGREE_SOURCES[degree_source]}，可在本轮说明改选）。\n"

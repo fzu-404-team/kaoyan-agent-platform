@@ -1,0 +1,119 @@
+[
+  {
+    "id": "official-tcp-handshake",
+    "domain": "knowledge",
+    "title": "TCP 三次握手与初始序号",
+    "subject": "计算机网络",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.5",
+    "locator": "第 3.4.1、3.5 节，图 6 和图 8",
+    "version": "RFC 9293（2022-08）",
+    "retrievedAt": "2026-11-19",
+    "license": "IETF Trust Legal Provisions；依据原文自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "TCP",
+      "三次握手",
+      "3次握手",
+      "SYN",
+      "初始序号",
+      "three-way handshake"
+    ],
+    "metadata": {
+      "author": "IETF；W. Eddy（编）",
+      "sourceType": "official_standard"
+    },
+    "content": "TCP通过三次握手建立连接，双方交换并确认各自的初始序号。以RFC图6为例：客户端发送SYN，seq=100；服务端回SYN+ACK，seq=300、ack=101；客户端回ACK，seq=101、ack=301。SYN占用一个序号，因此确认号是对方初始序号加1。纯ACK不占用序号。客户端收到有效的SYN+ACK后进入ESTABLISHED，服务端收到最后的ACK后进入ESTABLISHED。第三步确认服务端的SYN；三次握手有助于防止延迟到达的旧连接请求被误当成新连接。"
+  },
+  {
+    "id": "primary-language-model-autoregression",
+    "domain": "knowledge",
+    "title": "大语言模型的自回归训练与生成",
+    "url": "https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf",
+    "locator": "第 2 节式 (1)、第 2.2–2.3 节",
+    "version": "Radford 等（2019）",
+    "retrievedAt": "2026-11-19",
+    "license": "OpenAI 发布的公开原论文；本文为事实摘要与自拟示例。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "大模型",
+      "大语言模型",
+      "语言模型",
+      "LLM",
+      "下一个token",
+      "自回归"
+    ],
+    "metadata": {
+      "author": "Alec Radford 等",
+      "sourceType": "primary_paper"
+    },
+    "content": "以 GPT 类自回归语言模型为例，文本先由分词器切成 token，token 可以是一个词或词的一部分。预训练时，模型根据已有 token 预测下一个 token，并根据预测偏差调整参数。生成时，模型根据输入和已生成的内容计算下一个 token 的概率分布，选出一个后拼回序列，再继续预测。自拟例子：输入“白天太阳从东方”，模型可能先接“升”，接着以“白天太阳从东方升”为上下文预测“起”，最后形成“升起”。模型每步处理的是 token，示例按字拆开只为说明生成过程。"
+  },
+  {
+    "id": "primary-transformer-attention",
+    "domain": "knowledge",
+    "title": "Transformer 自注意力如何结合上下文",
+    "url": "https://arxiv.org/abs/1706.03762v7",
+    "locator": "第 3.2、3.2.3、3.5 节",
+    "version": "arXiv:1706.03762v7",
+    "retrievedAt": "2026-11-19",
+    "license": "作者在 arXiv 公开发布的原论文；本文为事实摘要与自拟示例。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "Transformer",
+      "大模型",
+      "大语言模型",
+      "自注意力",
+      "注意力机制"
+    ],
+    "metadata": {
+      "author": "Ashish Vaswani 等",
+      "sourceType": "primary_paper"
+    },
+    "content": "Transformer用注意力在序列位置之间传递信息。自注意力从同一序列得到查询、键和值；某个位置的查询与各位置的键计算相似度，归一化成权重，再对各位置的值加权求和。用于自回归生成的解码器以遮罩阻止当前位置看见后续位置。模型用位置编码提供词序信息。自拟例子：“水果摊摆着苹果”里的“苹果”位置可以根据“水果摊”等前文更新自己的表示，帮助模型处理词义与上下文。"
+  },
+  {
+    "id": "real-knowledge-71f326537e8f",
+    "domain": "knowledge",
+    "title": "存储层次、局部性与Cache",
+    "subject": "计算机组成原理",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c14/c14s1/",
+    "locator": "co-14；按主题中文节选整理；作者：Chris Terman / MIT OCW；原理校对与自拟步骤示例",
+    "version": "sha256-4e089296633c5f34b0a42960f01a513e23accd38ef2fc88bc76f600e5f8ecc38",
+    "retrievedAt": "2026-11-20",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；教学讲义中文摘要，已修改表达；不含第三方图片。",
+    "reviewStatus": "verified",
+    "content": "Cache按块把部分主存内容保存在更快的存储中，利用访问的时间局部性和空间局部性。 例子：假设数组连续存放且 a[0]、a[1] 在同一缓存块内。第一次读 a[0] 时缺失，Cache装入这一块。马上再读 a[0]，复用同一数据，体现时间局部性；接着读 a[1]，复用刚装入块里的相邻数据，体现空间局部性。只要该块仍在 Cache 中，后两次访问都能命中。 处理器寄存器、SRAM、DRAM与非易失存储在容量、延迟和成本上各有取舍，形成存储层次。时间局部性表示近期访问的数据可能再次访问，空间局部性表示邻近地址可能很快被访问。Cache利用这些规律，把部分主存块保存在更快的存储中。直接映射为每个块规定唯一位置，可能发生冲突失效；组相联允许块放在对应组的若干路中，减少部分冲突但增加硬件选择成本。写直达和写回采用不同的一致性维护方式，写回通常需要脏位记录修改。",
+    "keywords": [
+      "Cache",
+      "存储层次",
+      "局部性"
+    ],
+    "metadata": {
+      "author": "Chris Terman / MIT OCW",
+      "adaptation": "中文摘要，非完整教材",
+      "sourcePath": "co-14"
+    }
+  },
+  {
+    "id": "real-knowledge-593e3bc5fb36",
+    "domain": "knowledge",
+    "title": "二分查找的有序前提与边界",
+    "subject": "数据结构",
+    "url": "https://github.com/krahets/hello-algo/blob/main/docs/chapter_searching/binary_search.md",
+    "locator": "docs/chapter_searching/binary_search.md；按主题中文节选整理；作者：靳宇栋（krahets）与Hello算法贡献者；原理校对与自拟步骤示例",
+    "version": "git-blob-c220b0ec432b02cdba3cc380a15054c11b2ea6bc",
+    "retrievedAt": "2026-11-20",
+    "license": "CC BY-NC-SA 4.0；https://creativecommons.org/licenses/by-nc-sa/4.0/；中文节选整理，保留署名与相同许可。",
+    "reviewStatus": "verified",
+    "content": "二分查找在有序数组上用中间值排除一半查找区间。 例子：在递增数组 [2, 4, 7, 9, 12] 中查找 9。初始下标区间 [0, 4]，中点下标 2 的值是 7，小于 9，所以保留 [3, 4]。下一次中点向下取整为 3，值等于 9，返回下标 3。 二分查找要求搜索区间具有有序性。对递增且无重复元素的数组，可初始化闭区间[i,j]=[0,n−1]，计算中点m，比较nums[m]与target。若中点较小，保留右半区间并令i=m+1；若中点较大，保留左半区间并令j=m−1；相等则返回索引。区间为空表示没有找到。每轮规模减半，迭代版本时间复杂度为O(log n)、辅助空间为O(1)。为避免i+j溢出，可用i+(j−i)/2的向下取整计算中点。",
+    "keywords": [
+      "二分查找",
+      "有序数组"
+    ],
+    "metadata": {
+      "author": "靳宇栋（krahets）与Hello算法贡献者",
+      "adaptation": "中文摘要，非完整教材",
+      "sourcePath": "docs/chapter_searching/binary_search.md"
+    }
+  }
+]

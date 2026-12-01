@@ -18,9 +18,9 @@ class AssistantNavigationTest {
         try(var input=getClass().getResourceAsStream("/assistant-navigation.json")) {
             assertArrayEquals(Files.readAllBytes(Path.of("../config/assistant-navigation.json")),input.readAllBytes());
         }
-        var result=Map.<String,Object>of("answer","首页 刷题 Agent 助手 个人笔记 错题本 我的收藏 学习统计 院校库 备考资料 管理后台 题目录入与审核");
-        assertEquals(9,navigation.targets(result,false).size());
-        assertEquals(11,navigation.targets(result,true).size());
+        var result=Map.<String,Object>of("answer","首页 刷题 Agent 助手 个人笔记 错题本 我的收藏 学习统计 真题分析 院校库 备考资料 管理后台 题目录入与审核");
+        assertEquals(10,navigation.targets(result,false).size());
+        assertEquals(12,navigation.targets(result,true).size());
     }
 
     @Test void upstreamNavigationCannotInjectUrlsOrAdminTargetsAndRoleChangesAreApplied() {
@@ -34,6 +34,11 @@ class AssistantNavigationTest {
         assertEquals(List.of(Map.of("target","WRONG"),Map.of("target","ADMIN_DOCUMENTS")),result.get("navigation"));
         user.setRole("STUDENT");navigation.decorate(1L,result);
         assertEquals(List.of(Map.of("target","WRONG")),result.get("navigation"));
+    }
+
+    @Test void examAnalysisAliasesLinkToTheStudentPage() {
+        var result=Map.<String,Object>of("answer","可以先看考情分析，再到真题分析页查看章节分值");
+        assertEquals(List.of(Map.of("target","EXAM_ANALYSIS")),navigation.targets(result,false));
     }
 
     @Test void trustedResourcesAndActionsAddRelevantDestinationsWithoutDuplicates() {

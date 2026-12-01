@@ -78,7 +78,7 @@ function seriesForSubject(subject: string, rows: LearningGroup[]): any {
       symbolSize: pointSize(group),
       itemStyle: {
         color: subjectColor(subject),
-        borderColor: group.anomaly ? '#dc2626' : '#ffffff',
+        borderColor: group.anomaly ? '#8a6a2c' : '#fbf9f4',
         borderWidth: group.anomaly ? 3 : 1,
         opacity: 0.9,
       },
@@ -100,8 +100,8 @@ const option = computed<EChartsOption>(() => {
       value.markLine = {
         silent: true,
         symbol: 'none',
-        lineStyle: { type: 'dashed', color: '#8f959e' },
-        label: { color: '#8f959e', fontSize: 11 },
+        lineStyle: { type: 'dashed', color: '#6f695f' },
+        label: { color: '#6f695f', fontSize: 11 },
         data: [
           { xAxis: SAMPLE_THRESHOLD, label: { formatter: `n=${SAMPLE_THRESHOLD}`, position: 'insideEndBottom' } },
           { yAxis: 60, label: { formatter: '60%', position: 'insideEndTop' } },
@@ -125,8 +125,8 @@ const option = computed<EChartsOption>(() => {
           `${difficultyLabel(group.difficulty)} · 独立样本 ${group.samples}`,
           `正确 ${group.correct} · 辅助 ${group.assisted} · 未知 ${group.unknown}`,
           percent == null ? '掌握指数：待诊断' : `掌握指数：${percent}%（规则平滑值）`,
-          group.samples < SAMPLE_THRESHOLD ? '<span style="color:#8f959e">样本不足，暂不作为掌握结论</span>' : '',
-          group.anomaly ? '<span style="color:#dc2626">近期表现异常，建议复测</span>' : '',
+          group.samples < SAMPLE_THRESHOLD ? '<span style="color:#6f695f">样本不足，暂不作为掌握结论</span>' : '',
+          group.anomaly ? '<span style="color:#6e521d">近期表现异常，建议复测</span>' : '',
         ]
           .filter(Boolean)
           .join('<br/>')
@@ -138,22 +138,22 @@ const option = computed<EChartsOption>(() => {
       name: '独立样本数',
       nameLocation: 'middle',
       nameGap: 36,
-      nameTextStyle: { color: '#646a73', fontSize: 11, align: 'center' },
+      nameTextStyle: { color: '#5c574e', fontSize: 11, align: 'center' },
       min: 0,
       max: Math.max(10, maxSamples.value + 1),
       minInterval: 1,
-      axisLabel: { color: '#646a73' },
-      splitLine: { lineStyle: { color: '#eef0f3' } },
+      axisLabel: { color: '#5c574e' },
+      splitLine: { lineStyle: { color: '#ece7dc' } },
     },
     yAxis: {
       type: 'value',
       name: '掌握指数（%）',
       nameGap: 14,
-      nameTextStyle: { color: '#646a73', fontSize: 11 },
+      nameTextStyle: { color: '#5c574e', fontSize: 11 },
       min: 0,
       max: 100,
-      axisLabel: { color: '#646a73' },
-      splitLine: { lineStyle: { color: '#eef0f3' } },
+      axisLabel: { color: '#5c574e' },
+      splitLine: { lineStyle: { color: '#ece7dc' } },
     },
     series,
   }

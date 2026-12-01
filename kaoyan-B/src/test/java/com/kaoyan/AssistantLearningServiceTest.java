@@ -186,11 +186,20 @@ class AssistantLearningServiceTest {
             jdbc.update("UPDATE practice_record SET answered_at=? WHERE session_id=?",from.plusDays(i).atTime(23,50),s);
         }
         String unfinished=practice.startSession(owner,q.getSubject(),null,1);
+        marks.removeWrong(owner,q.getId());
+        var repeated=stats.learning(owner,from,to,q.getSubject());
+        assertEquals(3,repeated.get("questionCount"));
+        assertEquals(2,repeated.get("correctCount"));
+        assertEquals(1L,repeated.get("uniqueQuestions"));
+        assertEquals(0,repeated.get("wrongCount"));
         jdbc.update("UPDATE practice_record SET grading_status='withdrawn' WHERE user_id=? AND is_correct=0",owner);
         marks.markWrong(owner,q.getId());
         var aggregate=stats.learning(owner,from,to,q.getSubject());
         assertEquals(2,aggregate.get("questionCount"));assertEquals(2,aggregate.get("correctCount"));assertEquals(1L,aggregate.get("uniqueQuestions"));assertEquals(1,aggregate.get("wrongCount"));
         assertEquals(1.0,aggregate.get("accuracy"));assertEquals(2,((List<?>)aggregate.get("daily")).size());
+        var oneAttempt = stats.learning(owner, from.plusDays(1), from.plusDays(1), q.getSubject());
+        assertEquals(List.of(Map.of("knowledgePoint", "进程调度", "questionCount", 1,
+                "correctCount", 1L, "sampleInsufficient", false)), oneAttempt.get("knowledgePoints"));
         marks.removeWrong(owner,q.getId());assertEquals(2,stats.learning(owner,from,to,q.getSubject()).get("questionCount"));
         assertEquals(0,stats.learning(owner+1,from,to,q.getSubject()).get("questionCount"));
         assertTrue(practice.sessionSummary(owner,unfinished).get("accuracy").equals(0.0));

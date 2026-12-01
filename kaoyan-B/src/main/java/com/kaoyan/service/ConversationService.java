@@ -321,8 +321,10 @@ public class ConversationService {
             for(String key:List.of("page","subject","from","to")) if(page.get(key)!=null) publicPage.put(key,page.get(key));
             if(!publicPage.isEmpty()) planRequest.put("pageContext",publicPage);
             failureCode = Code.UPSTREAM_FAILED;
-            var plan=SchoolCatalogService.plan(Objects.toString(context.get("userInput")));
-            if(plan==null) {
+            String query=Objects.toString(context.get("userInput"));
+            var plan=SchoolCatalogService.plan(query);
+            if(plan==null || AdmissionLinksValidator.SPLIT.equals(plan.get("clarification"))
+                    && SchoolCatalogService.compoundPublicFact(query)) {
                 var planned=http.send(HttpRequest.newBuilder(URI.create(properties.getBaseUrl()+"/internal/rag/conversation/plan"))
                     .timeout(Duration.ofSeconds(22)).header("Content-Type","application/json").header("X-Internal-Key",properties.getInternalKey())
                     .POST(HttpRequest.BodyPublishers.ofString(db.encode(planRequest))).build(),HttpResponse.BodyHandlers.ofString());
@@ -343,6 +345,9 @@ public class ConversationService {
                 }
                 authorizeGeneration(owner,context);
                 var output=schoolCatalog.answer(plan,db.object(context.get("profile")),db.object(context.get("conditions")));
+                if(SchoolCatalogService.needsPublicSupplement(plan,output)) {
+                    supplementPublicSchool(live,planRequest,query,output);
+                }
                 authorizeGeneration(owner,context);
                 terminate(live,"SUCCESS",null,output);
                 return;
@@ -438,6 +443,49 @@ public class ConversationService {
         }
     }
 
+    /** Send only the current school question and model grant to the existing public QA entry. */
+    private void supplementPublicSchool(Live live, Map<String,Object> planned, String query,
+                                        Map<String,Object> output) throws InterruptedException {
+        var grant=db.object(planned.get("privacy"));
+        if(!Boolean.TRUE.equals(grant.get("modelAllowed"))) {
+            output.put("notice","本地资料覆盖不足。开启当前模型授权后可尝试联网补查。");
+            return;
+        }
+        synchronized(live) {
+            if(live.done) return;
+        }
+        var request=Map.of(
+            "taskId",live.taskId,"userId",planned.get("userId"),"taskType","KNOWLEDGE_QA","userInput",query,
+            "quotaExempt",planned.get("quotaExempt"),"privacy",Map.of("modelAllowed",true,
+                "provider",Objects.toString(grant.get("provider"),"")));
+        try {
+            var upstream=http.send(HttpRequest.newBuilder(URI.create(properties.getBaseUrl()+"/internal/rag/chat"))
+                .timeout(Duration.ofSeconds(14)).header("Content-Type","application/json")
+                .header("X-Internal-Key",properties.getInternalKey())
+                .POST(HttpRequest.BodyPublishers.ofString(db.encode(request))).build(),HttpResponse.BodyHandlers.ofString());
+            if(upstream.statusCode()!=200 || upstream.body().length()>120000) throw new IOException("public_qa_failed");
+            AgentResponse reply=json.readValue(upstream.body(),AgentResponse.class);
+            Task task=new Task(); task.setId(live.taskId); task.setTaskType("KNOWLEDGE_QA");
+            TaskServiceImpl.validateResponse(task,reply);
+            if(!"SUCCESS".equals(reply.getStatus())) throw new IOException("public_qa_failed");
+            sourcePolicy.validateResponse(reply);
+            var result=db.object(reply.getResult());
+            if("COMPLETED".equals(result.get("outcome"))) {
+                output.put("answer",result.get("answer"));
+                output.put("outcome","COMPLETED");
+                output.put("explanationMode",result.get("explanationMode"));
+                output.put("references",reply.getReferences());
+                if(result.get("notice") instanceof String notice && !notice.isBlank()) output.put("notice",notice);
+                else output.remove("notice");
+            } else if(result.get("notice") instanceof String notice && !notice.isBlank()) {
+                output.put("notice",notice);
+            }
+        } catch(IOException | RuntimeException error) {
+            log.warn("task={} publicSchoolSupplementFailure={}",live.taskId,error.getClass().getSimpleName());
+            output.put("notice","暂未完成联网补查，已保留院校库可用信息。");
+        }
+    }
+
     private void validateConditions(Map<String,Object> conditions) {
         if(!Set.of("examYear","majorCodes","degreeType","regions","regionConstraint","studyMode","examSubjects","explainWithAi").containsAll(conditions.keySet()))
             throw new IllegalStateException("invalid_conditions");
@@ -525,7 +573,7 @@ public class ConversationService {
                         if(compound) {
                             reconcilePracticeSection(result,true,false);
                         } else if("PRACTICE_CREATE".equals(operation))
-                            result.put("answer",action.get("title")+" · "+action.get("count")+" 题。点击“开始练习”，即可进入刷题页面作答。");
+                            result.put("answer","本次组题已完成。");
                         else if("FAVORITE_ADD".equals(operation)&&"SUCCESS".equals(action.get("status")))
                             result.put("answer","已加入收藏。题目与执行结果见下方操作记录；重复收藏不会重复添加。");
                         else {

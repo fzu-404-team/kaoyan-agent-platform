@@ -40,6 +40,7 @@ def interval_context() -> dict[str, object]:
     }
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_total_61_offers_only_specific_small_samples_and_preserves_facts() -> None:
     """Select both granular sample bases without declaring the full interval small."""
@@ -58,8 +59,8 @@ async def test_total_61_offers_only_specific_small_samples_and_preserves_facts()
     model = ScriptedModel({LearningAnswer: choose})
     flow, config = enabled_flow(model)
     result = await flow.run(request(
-        "分析我的学情", privacy=consent(config, "stats"), learningContext=original,
-        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+        "分析我的学情统计明细", privacy=consent(config, "stats"), learningContext=original,
+        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情统计明细", "reads": ["stats"]},
     ))
     assert result["explanationMode"] == "ai" and "fallbackReason" not in result
     assert "有效作答61次，正确17次" in result["answer"] and "错误44次" in result["answer"]
@@ -71,14 +72,14 @@ async def test_total_61_offers_only_specific_small_samples_and_preserves_facts()
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("total", [0, 4, 5, 61])
-async def test_interval_threshold_and_unknown_counts_are_not_inferred(total: int) -> None:
+@pytest.mark.parametrize("total,small_sample", [(0, True), (1, False), (4, False), (5, False), (61, False)])
+async def test_interval_threshold_and_unknown_counts_are_not_inferred(total: int, small_sample: bool) -> None:
     """The interval candidate depends on its own typed count and the exact threshold."""
     def choose(payload: dict[str, object]) -> LearningAnswer:
         """Inspect only the choices offered to this generation."""
         options = payload["suggestionCandidates"]
         small = [row for row in options if row["action"] == "COLLECT_SAMPLES"]
-        assert bool(small) is (total < 5)
+        assert bool(small) is small_sample
         candidate = (small or options)[0]
         return LearningAnswer(suggestions=[{"candidateId": candidate["candidateId"]}])
 
@@ -110,6 +111,7 @@ def test_menu_never_infers_counts_from_user_prose_flags_or_booleans() -> None:
     assert prepared.payload["suggestionCandidates"] == []
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_trimming_regenerates_menu_and_rejects_a_removed_candidate() -> None:
     """Advice cannot outlive its supporting row, even when it appeared before cropping."""
     context = interval_context()
@@ -200,6 +202,7 @@ async def test_bad_candidate_discards_otherwise_valid_explanations() -> None:
     assert len(model.payloads) == 1
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 @pytest.mark.parametrize("streaming", [False, True])
 async def test_real_sdk_selects_server_candidate_in_one_attempt(streaming: bool) -> None:
@@ -236,8 +239,8 @@ async def test_real_sdk_selects_server_candidate_in_one_attempt(streaming: bool)
     token = stream_sink.set(sink if streaming else None)
     try:
         result = await flow.run(request(
-            "分析我的学情", privacy=consent(config, "stats"), learningContext=interval_context(),
-            preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+            "分析我的学情统计明细", privacy=consent(config, "stats"), learningContext=interval_context(),
+            preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情统计明细", "reads": ["stats"]},
         ))
         assert result["explanationMode"] == "ai" and "区间有效作答3次" in result["answer"]
         assert model.budget.calls == len(sent) == 1

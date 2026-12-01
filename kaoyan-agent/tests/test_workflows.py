@@ -375,8 +375,9 @@ def test_score_statistics_become_lowest_level_candidates(tmp_path, normalized):
         # Non-official evidence is never sent for model explanation.
         assert model.calls == 0 and result["explanationMode"] == "rules"
         required = dict(preferences, regionConstraint="required")
-        only = post(c, request(preferences=required))["result"]["candidates"]
-        assert [row["programId"] for row in only] == ["score-new"]
+        only = post(c, request(preferences=required))["result"]
+        assert [row["programId"] for row in only["candidates"]] == ["score-new"]
+        assert "暂无报考年目录记录" in only["answer"]
         part_time = dict(required, studyMode="part_time")
         assert post(c, request(preferences=part_time))["result"]["candidates"] == []
 

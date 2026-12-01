@@ -214,16 +214,18 @@ onBeforeUnmount(() => window.clearTimeout(typerTimer))
   animation: cell-in .35s ease-out both; animation-delay: calc(500ms + var(--i) * 18ms);
 }
 .cell.wrong { color: var(--red); }
+/* 判错：红色 ✕ 填满整格，入场时像红笔批出来 */
 .cell.wrong::after {
-  content: ""; position: absolute; left: 4px; right: 4px; top: 50%;
-  height: 2px; margin-top: -1px; border-radius: 2px; background: var(--red);
-  transform: rotate(-28deg); transform-origin: left center;
+  content: ""; position: absolute; inset: 3px; pointer-events: none; opacity: .85;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px));
   animation: pen-stroke .3s ease-out both; animation-delay: calc(700ms + var(--i) * 18ms);
 }
 .cell.draft { border-style: dashed; border-color: var(--pen); color: var(--pen); }
 .cell.now { border: 2px solid var(--ink); color: var(--ink); font-weight: 700; }
 @keyframes cell-in { from { background: transparent; border-color: var(--rule); } }
-@keyframes pen-stroke { from { transform: rotate(-28deg) scaleX(0); } }
+@keyframes pen-stroke { from { transform: scale(.3); opacity: 0; } }
 .sheet-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--ink-3); }
 .lg { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
 .lg.done { background: var(--paper-3); }
@@ -268,20 +270,13 @@ onBeforeUnmount(() => window.clearTimeout(typerTimer))
 .panel :deep(.el-input__inner::placeholder) { color: var(--ink-3); }
 .panel :deep(.el-input__prefix), .panel :deep(.el-input__suffix) { color: var(--ink-3); }
 
-/* 主按钮：钢笔蓝实色，覆盖全局主按钮的渐变与投影（这里选择器更具体） */
-.wrap .panel :deep(.el-button.el-button--primary.btn) {
-  --el-button-bg-color: var(--pen);
-  --el-button-border-color: var(--pen);
-  --el-button-hover-bg-color: var(--pen-deep);
-  --el-button-hover-border-color: var(--pen-deep);
-  --el-button-active-bg-color: var(--pen-deep);
-  --el-button-active-border-color: var(--pen-deep);
-  width: 100%; margin-top: 4px; height: 44px;
-  border-radius: 6px; background-image: none; box-shadow: none;
+/* 主按钮沿用全局键帽样式（钢笔蓝、2px 键程、按下下沉），这里只定宽高；键符靠右 */
+.wrap .panel :deep(.el-button.btn) {
+  width: 100%; margin-top: 4px; height: 46px;
+  justify-content: space-between; padding: 0 18px;
   font-size: 15px; letter-spacing: 2px;
 }
-.wrap .panel :deep(.el-button.el-button--primary.btn:active) { transform: translateY(1px); }
-.wrap .panel :deep(.el-button.el-button--primary.btn:focus-visible) { outline: 3px solid var(--pen); outline-offset: 2px; }
+.wrap .panel :deep(.el-button.btn > span) { width: 100%; display: flex; justify-content: space-between; align-items: center; }
 
 /* 按左侧区域自身宽度决定是否显示答题卡，太窄时不压住文案 */
 @container (max-width: 800px) {

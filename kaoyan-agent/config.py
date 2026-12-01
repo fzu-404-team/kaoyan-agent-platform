@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     LLM_MODEL_ROUTER: str = "glm-4-flash"
     LLM_MODEL_MAIN: str = "glm-4-plus"
     LLM_THINKING_MODE: Literal["default", "enabled", "disabled"] = "default"
+    KNOWLEDGE_WEB_FALLBACK_ENABLED: bool = True
     LLM_TIMEOUT: float = Field(default=20, ge=1, le=30)
     CONVERSATION_PARSE_TIMEOUT: float = Field(default=10, gt=0)
     # 2026-11-03: three serial expert attempts (measured 2–8.5 s each) need a longer stage.
@@ -68,6 +69,17 @@ class Settings(BaseSettings):
     QUESTION_MODEL_CACHE: Path = ROOT / ".cache" / "embedding"
     QUESTION_MIN_SCORE: float = Field(default=0.75, ge=0, le=1)
     LOG_LEVEL: str = "INFO"
+
+    @property
+    def knowledge_web_enabled(self) -> bool:
+        """Use native web search only on the authorized DeepSeek API."""
+        return (
+            self.KNOWLEDGE_WEB_FALLBACK_ENABLED
+            and self.LLM_MODEL_MAIN == "deepseek-flash"
+            and self.LLM_BASE_URL.rstrip("/") in {
+                "https://api.deepseek.com", "https://api.deepseek.com/v1",
+            }
+        )
 
     @field_validator("LOG_LEVEL")
     @classmethod

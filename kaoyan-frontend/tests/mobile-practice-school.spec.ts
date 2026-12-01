@@ -59,7 +59,7 @@ test('default start button stays in the first screen and the answer loop complet
   })).toBe(true)
   await page.screenshot({ path: testInfo.outputPath('practice-feedback.png') })
   await page.getByRole('button', { name: '完成，查看结果', exact: true }).click()
-  await expect(page.locator('.el-result__title')).toHaveText('本次练习完成')
+  await expect(page.getByRole('heading', { name: '本次练习完成', exact: true })).toBeVisible()
 })
 
 test('school detail keeps priority fields readable on phones and the full table on desktop', async ({ page }, testInfo) => {

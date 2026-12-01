@@ -11,7 +11,7 @@
         <el-input v-model="form.password" type="password" size="large" show-password placeholder="密码" :prefix-icon="Lock" />
       </el-form-item>
       <el-button type="primary" size="large" class="btn" :loading="loading" @click="onSubmit">
-        登 录
+        <span>登 录</span><span class="glyph" aria-hidden="true">return ↵</span>
       </el-button>
     </el-form>
 

@@ -1,0 +1,66 @@
+{
+ "note": "exam-priority-rules-v1 共享样例：Python(kaoyan-agent/tests/test_exam_priority.py)与前端(tests/exam-priority.spec.ts)断言相同结果。",
+ "points": [
+  {
+   "knowledgePoint": "信号量",
+   "questionCount": 8,
+   "correctCount": 3
+  },
+  {
+   "knowledgePoint": "页面置换",
+   "questionCount": 6,
+   "correctCount": 2
+  },
+  {
+   "knowledgePoint": "栈",
+   "questionCount": 10,
+   "correctCount": 8
+  },
+  {
+   "knowledgePoint": "Cache地址划分",
+   "questionCount": 4,
+   "correctCount": 1
+  },
+  {
+   "knowledgePoint": "串",
+   "questionCount": 2,
+   "correctCount": 0
+  },
+  {
+   "knowledgePoint": "TCP首部",
+   "questionCount": 5,
+   "correctCount": 5
+  },
+  {
+   "knowledgePoint": "自定义标签",
+   "questionCount": 3,
+   "correctCount": 1
+  }
+ ],
+ "expected": {
+  "priorities": [
+   "计算机组成原理·存储系统",
+   "操作系统·进程管理",
+   "操作系统·内存管理",
+   "数据结构·串",
+   "数据结构·栈和队列"
+  ],
+  "scores": [
+   0.622,
+   0.591,
+   0.571,
+   0.384,
+   0.153
+  ],
+  "untouchedHot": [
+   "计算机网络·网络层",
+   "计算机组成原理·中央处理器",
+   "计算机组成原理·指令系统",
+   "数据结构·图",
+   "数据结构·树与二叉树"
+  ],
+  "unmapped": [
+   "自定义标签"
+  ]
+ }
+}

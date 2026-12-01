@@ -60,9 +60,11 @@
         </div>
       </div>
       <div class="cfg-foot">
+        <span v-if="lastCfg" class="badge" :class="{ pen: sameAsLast }">{{ sameAsLast ? '沿用上次设置' : '已修改，开始后记为新的默认' }}</span>
         <p class="cfg-summary">将从 <b>{{ summary }}</b> 中抽题</p>
+        <el-button v-if="lastCfg && !sameAsLast" @click="restoreLast">恢复上次</el-button>
         <el-button type="primary" size="large" class="start" :loading="loading" @click="start">
-          开始刷题
+          开始刷题<span class="glyph" aria-hidden="true">↵</span>
         </el-button>
       </div>
     </section>
@@ -97,7 +99,7 @@
 
 <script setup lang="ts">
 import DiagnosticEntry from '@/components/DiagnosticEntry.vue'
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useAssistantPage } from '@/composables/assistant-page'
 import { getQuestionDetail } from '@/api/question'
 import type { StudentQuestion } from '@/types/api'
@@ -105,6 +107,8 @@ import { ElMessage } from 'element-plus'
 import type { InputInstance } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 import { startSession, getSessionPage, type SessionSummary } from '@/api/practice'
+import { useUserStore } from '@/stores/user'
+import { loadLastConfig, saveLastConfig, saveLastSession, type PracticeConfig } from '@/utils/practice-preferences'
 
 const router = useRouter(), route = useRoute()
 const linkedQuestion = ref<StudentQuestion>(), questionPreview = ref(false)
@@ -136,6 +140,21 @@ const summary = computed(() => {
     : `${cfg.count} 题`
   return [source, cfg.subject, difficulty, count].join(' · ')
 })
+// 默认填写：按账号读取上次的练习设置（本机便利，不作为正式记录）
+const userStore = useUserStore()
+const account = () => userStore.userInfo?.id ?? userStore.userInfo?.username
+const lastCfg = ref<PracticeConfig | null>(null)
+function applyConfig(value: PracticeConfig) {
+  Object.assign(cfg, value)
+  if (counts.includes(value.count)) { customActive.value = false; customCount.value = undefined }
+  else { customActive.value = true; customCount.value = value.count }
+}
+const sameAsLast = computed(() => !!lastCfg.value && cfg.source === lastCfg.value.source && cfg.subject === lastCfg.value.subject
+  && cfg.difficulty === lastCfg.value.difficulty && cfg.count === lastCfg.value.count)
+const restoreLast = () => { if (lastCfg.value) applyConfig(lastCfg.value) }
+lastCfg.value = loadLastConfig(account())
+if (lastCfg.value) applyConfig(lastCfg.value)
+
 const onCustom = () => {
   const v = Number(customCount.value)
   if (Number.isFinite(v) && v >= 1 && v <= 50) cfg.count = Math.floor(v)
@@ -152,6 +171,11 @@ const start = async () => {
   loading.value = true
   try {
     const r: any = await startSession({ ...cfg })
+    const snapshot = { ...cfg }
+    saveLastConfig(account(), snapshot)
+    lastCfg.value = snapshot
+    const difficulty = difficulties.find(d => d.v === cfg.difficulty)?.label ?? ''
+    saveLastSession(account(), { sessionId: String(r.sessionId), title: `${cfg.subject} · ${difficulty}`, startedAt: new Date().toISOString() })
     router.push(`/practice/session/${r.sessionId}`)
   } finally {
     loading.value = false
@@ -176,36 +200,46 @@ const loadMore = () => { page.value++; loadHistory(true) }
 
 useAssistantPage(() => ({ page: 'practice', subject: questionPreview.value ? linkedQuestion.value?.subject : cfg.subject, selectedQuestionIds: questionPreview.value && linkedQuestion.value ? [linkedQuestion.value.id] : [], visibleQuestionIds: questionPreview.value && linkedQuestion.value ? [linkedQuestion.value.id] : [] }), loadHistory)
 watch(() => route.query.questionId, openLinkedQuestion)
-onMounted(() => { void loadHistory(); void openLinkedQuestion() })
+// 按键上印着 ↵：焦点不在输入框、按钮或弹窗里时，回车等同于“开始刷题”
+function onEnter(event: KeyboardEvent) {
+  if (event.key !== 'Enter' || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || loading.value) return
+  const target = event.target instanceof HTMLElement ? event.target : null
+  if (target?.closest('input, textarea, select, button, a, [role="dialog"]')) return
+  event.preventDefault()
+  void start()
+}
+onMounted(() => { void loadHistory(); void openLinkedQuestion(); window.addEventListener('keydown', onEnter) })
+onBeforeUnmount(() => window.removeEventListener('keydown', onEnter))
 </script>
 
 <style scoped lang="scss">
 .config {
   padding: 24px 28px; margin-bottom: 24px; border-radius: var(--r-lg);
-  box-shadow: var(--fx-shadow-card);
 }
 .cfg-row { display: flex; align-items: flex-start; gap: 10px 16px; margin-bottom: 18px; }
 .cfg-label { width: 56px; color: var(--c-ink-2); font-weight: 600; line-height: 40px; flex-shrink: 0; }
 .opts { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .pill {
   position: relative; display: inline-flex; align-items: center;
-  min-height: 40px; padding: 0 18px; box-sizing: border-box;
-  border-radius: 999px; cursor: pointer; font-size: 14px;
-  border: 1.5px solid #d5d9e0; background: var(--c-surface); color: var(--c-ink);
+  min-height: 36px; padding: 0 14px; box-sizing: border-box;
+  border-radius: 7px; cursor: pointer; font-size: 14px;
+  border: 1px solid var(--rule); background: var(--paper-card); color: var(--ink-2);
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
-.pill:hover { border-color: var(--c-primary-strong); }
+.pill:hover { border-color: var(--ink-3); color: var(--ink); }
 .pill.on {
-  border-color: var(--c-primary-strong); background: var(--c-primary-light);
-  color: var(--c-primary-deep); font-weight: 600;
+  border-color: var(--pen); box-shadow: 0 0 0 .5px var(--pen); background: var(--pen-tint);
+  color: var(--pen); font-weight: 600;
 }
-.pill:has(input:focus-visible) { outline: 3px solid var(--c-primary-strong); outline-offset: 2px; }
+.pill:has(input:focus-visible) { outline: 2px solid var(--pen); outline-offset: 2px; }
+.badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; background: var(--paper-2); color: var(--ink-2); white-space: nowrap; }
+.badge.pen { background: var(--pen-tint); color: var(--pen); }
 .custom-field { display: inline-flex; align-items: center; gap: 8px; color: var(--c-ink-2); }
 .custom-input { width: 96px; }
 .custom-input :deep(.el-input__wrapper) { min-height: 38px; }
 .cfg-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
-  border-top: 1px solid #eef0f3; padding-top: 20px; margin-top: 4px;
+  border-top: 1px solid var(--rule); padding-top: 20px; margin-top: 4px;
 }
 .cfg-summary { flex: 1 1 280px; margin: 0; color: var(--c-ink-2); line-height: 1.6; }
 .cfg-summary b { color: var(--c-ink); }

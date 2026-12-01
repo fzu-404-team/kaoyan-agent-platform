@@ -91,7 +91,7 @@ async function send() {
 onBeforeUnmount(() => { generation++ })
 </script>
 <style scoped>
-.tutor { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--c-line); overflow-wrap: anywhere; }
+.tutor { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--rule); overflow-wrap: anywhere; }
 h4 { margin: 0 0 8px; }
 .hint { color: var(--c-ink-2); font-size: 13px; line-height: 1.7; }
 .message { white-space: pre-wrap; line-height: 1.8; margin: 12px 0; }

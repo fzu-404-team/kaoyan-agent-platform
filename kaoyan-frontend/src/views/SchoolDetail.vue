@@ -73,6 +73,9 @@
     <template v-if="detail.scoreStatistics">
       <div class="score-title">
         <h3 class="sec-title">往年录取分数统计</h3>
+        <el-button v-if="estimateEnabled" size="small" @click="router.push({
+          name: 'school-score-compare', query: { schoolId: detail.school.id }
+        })">分数对比</el-button>
       </div>
       <el-empty v-if="!detail.scoreStatistics.length" description="该院校暂无录取分数统计" />
       <div v-else class="card score-card"><SchoolScoreTable :rows="detail.scoreStatistics" /></div>
@@ -89,6 +92,7 @@ import { getSchoolDetail } from '@/api/school'
 import type { SchoolDetailVO } from '@/api/school'
 import SchoolMetric from '@/components/SchoolMetric.vue'
 import SchoolScoreTable from '@/components/SchoolScoreTable.vue'
+import { useEstimateAvailability } from '@/composables/estimate-availability'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -98,6 +102,7 @@ const detail = ref<SchoolDetailVO | null>(null)
 const error = ref('')
 const notFound = ref(false)
 const user = useUserStore()
+const { enabled: estimateEnabled } = useEstimateAvailability()
 const mobileQuery = window.matchMedia('(max-width: 640px)')
 const isMobile = ref(mobileQuery.matches)
 const onViewportChange = (event: MediaQueryListEvent) => { isMobile.value = event.matches }
@@ -146,11 +151,11 @@ onBeforeUnmount(() => { sequence++; active?.abort(); mobileQuery.removeEventList
 <style scoped>
 .hero { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 16px 0; }
 .hero-icon {
-  width: 56px; height: 56px; border-radius: 12px;
-  background: var(--c-primary-light); color: var(--c-primary);
-  display: grid; place-items: center; font-weight: 700; font-size: 22px;
+  width: 56px; height: 56px; border-radius: 4px; flex-shrink: 0;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  display: grid; place-items: center; font: 700 26px var(--serif);
 }
-.hero-name { margin: 0; font-size: 20px; }
+.hero-name { margin: 0; font-size: 22px; }
 .hero-meta { margin: 4px 0 0; color: var(--c-ink-2); }
 :deep(.el-table__cell) { vertical-align: top; }
 :deep(.el-table .cell) { overflow-wrap: anywhere; }

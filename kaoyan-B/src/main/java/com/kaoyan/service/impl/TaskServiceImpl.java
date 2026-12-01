@@ -284,12 +284,14 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements Ta
             }
         }
         Set<String> sourceIds = new HashSet<>();
+        Set<String> liveWebIds = new HashSet<>();
         for (Object item : response.getReferences()) {
             Map<String, Object> ref = asMap(item);
             URI uri = URI.create(Objects.toString(ref.get("url"), ""));
             if (!"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null
                     || !(ref.get("id") instanceof String sourceId) || !sourceIds.add(sourceId)
                     || !(ref.get("version") instanceof String)) throw new IllegalStateException("Invalid reference");
+            if ("live-web".equals(ref.get("version")) || sourceId.startsWith("web-")) liveWebIds.add(sourceId);
             for (String field : List.of("title", "locator", "version", "retrievedAt", "excerpt"))
                 if (!(ref.get(field) instanceof String value) || value.isBlank() || value.length() > 4000)
                     throw new IllegalStateException("Incomplete reference");
@@ -305,7 +307,8 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements Ta
                 boolean history = "SCORE_HISTORY".equals(level);
                 if (!(candidate.get("programId") instanceof String) || !ids.add(candidate.get("programId"))
                         || !(candidate.get("sourceIds") instanceof List<?> cited) || (cited.isEmpty() != history)
-                        || !sourceIds.containsAll(cited)) throw new IllegalStateException("Invalid candidate");
+                        || !sourceIds.containsAll(cited) || cited.stream().anyMatch(liveWebIds::contains))
+                    throw new IllegalStateException("Invalid candidate");
                 validateScoreMatch(candidate);
             }
         }

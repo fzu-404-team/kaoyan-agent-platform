@@ -147,15 +147,23 @@ onBeforeUnmount(() => { epoch++; listRequest++ })
 <style scoped>
 .note-grid { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start }
 .note-list,.note-content { padding:20px; min-width:0 }
+/* 答题纸：笔记目录直接落在纸面上（选中项像侧栏一样略高出纸面），编辑区是一张纸 */
+.note-list.card { background:transparent; border:0; box-shadow:none; padding:0 }
+.note-item strong { font-family:var(--serif); font-size:15px }
+.note-item small { font-family:var(--mono); font-size:11.5px }
+.note-item:hover { background:var(--paper-2) }
+.note-item:focus-visible { outline:2px solid var(--pen); outline-offset:-2px }
+.note-toolbar > strong { font-family:var(--serif); font-size:16px; margin-right:auto }
 .note-list { display:flex; flex-direction:column; gap:12px; max-height:calc(100dvh - 210px) }
 .note-list > .el-button { margin:0; flex-shrink:0; align-self:flex-start }
 .note-items { min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable }
 .note-item { display:flex; flex-direction:column; text-align:left; gap:6px; width:100%; border:0; border-bottom:1px solid var(--c-line); padding:14px 8px; background:transparent; color:inherit; cursor:pointer }
 .note-item strong { width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.note-item.active { background:var(--c-primary-light,#eef4ff) }
+.note-item.active { background:var(--paper-card); box-shadow:0 0 0 1px var(--rule) }
 .note-toolbar,.version-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:16px }.note-toolbar .el-button { margin:0 }
 .note-editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:16px }
-.note-preview { max-height:65vh; overflow:auto; padding:12px; border:1px solid var(--c-line); border-radius:8px; overflow-wrap:anywhere }
-.diff { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px }.added { background:#ddf5e3 }.removed { background:#ffe1e1; text-decoration:line-through }.muted,small { color:var(--c-ink-2) }
+.note-preview { max-height:65vh; overflow:auto; padding:12px 16px; border:1px solid var(--rule); border-radius:4px; background:var(--paper); overflow-wrap:anywhere }
+.note-preview > strong { font-size:12px; color:var(--ink-3); letter-spacing:.12em; font-weight:400 }
+.diff { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px }.added { background:var(--green-tint) }.removed { background:var(--paper-3); color:var(--ink-3); text-decoration:line-through }.muted,small { color:var(--c-ink-2) }
 @media(max-width:1000px) { .note-grid,.note-editor { grid-template-columns:minmax(0,1fr) }.note-list { max-height:320px } }
 </style>

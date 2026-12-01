@@ -1,0 +1,10 @@
+{
+  "version": "estimate-v1",
+  "examHalfLifeYears": 6,
+  "practiceHalfLifeDays": 30,
+  "minimumWeightedSamples": 1,
+  "lowCoverageThreshold": 0.6,
+  "writtenGamma": 1.5,
+  "practiceTimeConstant": 30,
+  "practiceMasteryCeiling": 0.95
+}

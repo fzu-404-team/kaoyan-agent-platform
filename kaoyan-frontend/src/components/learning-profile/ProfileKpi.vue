@@ -152,11 +152,11 @@ const evidenceLabel = computed(
 }
 .evidence-segment.assisted,
 .evidence-legend i.assisted {
-  background: #f6c177;
+  background: #e9d6ad;
 }
 .evidence-segment.unknown,
 .evidence-legend i.unknown {
-  background: #cbd2dc;
+  background: #e3ddcf;
 }
 .evidence-empty {
   margin: 8px 0;

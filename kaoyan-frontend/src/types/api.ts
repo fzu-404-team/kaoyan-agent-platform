@@ -118,6 +118,7 @@ export interface TaskResult {
   resolvedTaskType: Task['taskType']; explanationMode: 'rules' | 'ai' | 'fallback'; fallbackReason?: FallbackReason
   releaseId: string; references: SourceReference[]; followUp?: string[]; notice?: string
   candidates?: SchoolCandidate[]; unverifiedCandidates?: SchoolCatalogCandidate[]
+  profileSnapshot?: { examYear?: number }
   coverage?: string; weakPoints?: string[]; accuracy?: number
   recordId?: number; standardAnswer?: string; userAnswer?: string; questionVersion?: number
   evidence?: AssistantEvidence[]; actions?: AssistantAction[]

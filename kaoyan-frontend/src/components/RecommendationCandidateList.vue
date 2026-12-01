@@ -25,15 +25,10 @@
         {{ scores[program.programId].year }} 年参考复试线 {{ scores[program.programId].retestLine }} 分
         <span v-if="scores[program.programId].gap != null"> · 模考分差 {{ signed(scores[program.programId].gap!) }} 分</span>
       </p>
-      <!-- Evidence level stays accurate but low-key: shown inside the folded notes. -->
-      <details v-if="evidenceLabel(program) || ('explanation' in program && (program.citationSupport || extraChecks(program).length))">
-        <summary>项目说明</summary>
-        <template v-if="'explanation' in program">
-          <p v-if="program.citationSupport">{{ program.explanation }}</p>
-          <p v-for="check in extraChecks(program)" :key="check">{{ check }}</p>
-        </template>
-        <p v-if="evidenceLabel(program)" class="muted">资料等级：{{ evidenceLabel(program) }}</p>
-      </details>
+      <p v-if="verificationStatus(program)" class="muted">{{ verificationStatus(program) }}</p>
+      <p v-if="'explanation' in program && (showLegacyExplanation || ['SUPPORTED', 'PARTIAL'].includes(program.citationSupport?.status ?? ''))">
+        {{ program.explanation }}
+      </p>
     </li>
   </ul>
 </template>
@@ -49,24 +44,14 @@ const TIER_TAG_TYPES: Record<ScoreMatch['tier'], 'danger' | 'primary' | 'success
 defineProps<{
   programs: (SchoolCandidate | SchoolCatalogCandidate)[]
   scores: Record<string, RecommendationScoreReference>
+  showLegacyExplanation?: boolean
 }>()
 
-function extraChecks(program: SchoolCandidate) {
-  return program.pendingChecks.filter(check => check !== '报考资格、方向及最新调整请核对招生章程；未据本科背景推定资格')
-}
-
-const LEVEL_LABELS = {
-  OFFICIAL_VERIFIED: '官方文件已复核',
-  CATALOG_CHECKED: '此前已核对目录，待官网确认',
-  USER_APPROVED: '目录批量入库，待官网核实',
-  SCORE_HISTORY: '仅有往年录取统计，今年招生未核实',
-} as const
-
-function evidenceLabel(program: SchoolCandidate | SchoolCatalogCandidate) {
-  if ('evidenceLevel' in program && program.evidenceLevel) return LEVEL_LABELS[program.evidenceLevel]
-  if ('catalogReview' in program && program.catalogReview) return LEVEL_LABELS[program.catalogReview]
-  // Older formal candidates have neither field and were all officially verified.
-  return 'matchedConditions' in program ? LEVEL_LABELS.OFFICIAL_VERIFIED : ''
+function verificationStatus(program: SchoolCandidate | SchoolCatalogCandidate) {
+  const level = 'evidenceLevel' in program ? program.evidenceLevel : program.catalogReview
+  if (level === 'SCORE_HISTORY') return '仅有往年录取统计，报考年招生待核对'
+  if (level === 'USER_APPROVED' || level === 'CATALOG_CHECKED') return '报考条件及目录待官网核对'
+  return ''
 }
 
 function studyModeLabel(mode: string) {
@@ -76,14 +61,13 @@ function studyModeLabel(mode: string) {
 
 <style scoped>
 .programs { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.program { padding: 12px 14px; border: 1px solid var(--c-line); border-radius: 10px; overflow-wrap: anywhere; }
+.program { padding: 12px 14px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); overflow-wrap: anywhere; }
 .program-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
 .program h3, .program p { margin: 0; }
 .program h3 { font-size: 16px; }
 .tier { margin-right: 6px; vertical-align: 2px; }
-.program p, details { margin-top: 6px; line-height: 1.5; }
+.program p { margin-top: 6px; line-height: 1.5; }
 .program-head span, .muted { color: var(--c-ink-2); font-size: 13px; }
 .score { color: var(--c-primary); font-weight: 600; font-size: 13px; }
-summary { cursor: pointer; }
 @media (max-width: 680px) { .programs { grid-template-columns: minmax(0, 1fr); } }
 </style>

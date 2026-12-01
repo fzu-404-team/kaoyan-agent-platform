@@ -84,6 +84,19 @@ async def source_policy_fixture(request, call_next):
         return await call_next(request)
     body = await request.json()
     text = body.get("userInput", "")
+    if request.url.path.endswith("/chat") and text == "查询南京大学2097年085404招生目录":
+        if (set(body) != {"taskId", "userId", "taskType", "userInput", "quotaExempt", "privacy"}
+                or set(body["privacy"]) != {"modelAllowed", "provider"} or not body["privacy"]["modelAllowed"]):
+            return JSONResponse({"error": "invalid_public_qa_payload"}, status_code=400)
+        release = app.state.engine.corpus.release_id
+        reference = {"id": "web-test-catalog", "url": "https://yzb.nju.edu.cn/fixture.htm",
+                     "version": "live-web", "title": "合成招生资料", "locator": "合成位置",
+                     "retrievedAt": "2026-11-20", "excerpt": "合成摘录"}
+        result = {"answer": "本地资料覆盖不足，已降级为联网解答。\n\n合成招生答复。",
+                  "outcome": "COMPLETED", "explanationMode": "fallback",
+                  "resolvedTaskType": "KNOWLEDGE_QA", "releaseId": release}
+        return JSONResponse({"taskId": body["taskId"], "status": "SUCCESS", "releaseId": release,
+                             "references": [reference], "result": result})
     if not text.startswith("source-policy-fixture:"):
         return await call_next(request)
     mode = text.split(":", 1)[1]
@@ -106,6 +119,9 @@ async def source_policy_fixture(request, call_next):
         result["conditions"] = {"examYear": "PRIVATE_CONDITION_MARKER"}
     if mode == "document":
         result["documentProposal"] = {"title": "", "content": "PRIVATE_DOCUMENT_MARKER"}
+    if mode == "web-candidate":
+        reference.update(id="web-fixture", version="live-web")
+        result["candidates"] = [{"programId": "fixture", "sourceIds": [reference["id"]]}]
     response = {"taskId": body["taskId"], "status": "SUCCESS", "releaseId": release,
                 "references": [reference], "result": result}
     if request.url.path.endswith("/chat"):

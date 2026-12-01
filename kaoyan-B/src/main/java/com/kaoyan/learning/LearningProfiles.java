@@ -2,9 +2,6 @@ package com.kaoyan.learning;
 
 import com.kaoyan.common.ApiException;
 import com.kaoyan.service.ChatRepository;
-import com.kaoyan.entity.PracticeRecord;
-import com.kaoyan.mapper.PracticeRecordMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kaoyan.learning.LearningContracts.*;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +17,7 @@ import static com.kaoyan.learning.ManagedPracticeService.*;
 public class LearningProfiles {
     private final ChatRepository db;
     private final ObjectMapper json;
-    private final PracticeRecordMapper records;
+    private final LearningEvidence evidence;
     private final LearningProfileEngine engine=new LearningProfileEngine();
     @Transactional
     public void ensure(long owner) {
@@ -68,11 +65,8 @@ public class LearningProfiles {
     }
     /** Called inside worker transaction. Full recomputation makes duplicate/out-of-order events harmless. */
     public void recompute(long owner) {
-        lock(owner);var old=profile(owner);var attempts=records.selectList(new LambdaQueryWrapper<PracticeRecord>().eq(PracticeRecord::getUserId,owner)
-            .eq(PracticeRecord::getGradingStatus,"valid").isNotNull(PracticeRecord::getIsCorrect));
-        Map<Long,Integer> hints=new HashMap<>();for(var row:db.rows("SELECT i.record_id,i.hint_level FROM practice_session_item i JOIN practice_record r ON r.id=i.record_id WHERE r.user_id=?",owner))
-            hints.put(((Number)row.get("recordId")).longValue(),((Number)row.get("hintLevel")).intValue());
-        var next=engine.calculate(attempts.stream().map(r -> new LearningProfileEngine.Evidence(r,hints.get(r.getId()))).toList(),cells(),blueprintVersion(),old.revision()+1,now());
+        lock(owner);var old=profile(owner);
+        var next=engine.calculate(evidence.forProfile(owner),cells(),blueprintVersion(),old.revision()+1,now());
         var oldComparable=json.convertValue(old,new com.fasterxml.jackson.core.type.TypeReference<Map<String,Object>>(){});
         var nextComparable=json.convertValue(next,new com.fasterxml.jackson.core.type.TypeReference<Map<String,Object>>(){});
         for(String key:List.of("revision","updatedAt")) {oldComparable.remove(key);nextComparable.remove(key);}

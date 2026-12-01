@@ -28,7 +28,7 @@ test('question buttons bind Q aliases to their original answer', async ({ page }
     await route.fulfill({ json: { code: 0, message: 'ok', data } })
   })
   await page.goto('/tasks')
-  await page.getByRole('button', { name: '收藏 Q1 · 堆', exact: true }).click()
+  await page.getByRole('button', { name: '收藏 堆', exact: true }).click()
   await expect(page.getByRole('textbox', { name: '聊天输入' })).toHaveValue('收藏 Q1')
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await expect.poll(() => submitted?.referenceTaskId).toBe('source-0')
@@ -69,8 +69,7 @@ test('page context contains only identifiers; one chat survives page changes and
   expect(JSON.stringify(submitted)).not.toContain(question.content)
   expect(confirmations).toBe(0)
   await expect(page.locator('.task-result a[href*="evil.invalid"]')).toHaveCount(0)
-  await expect(page.locator('.task-result .markdown a')).toHaveAttribute('href', 'https://example.org/reference')
-  await expect(page.locator('.task-result .markdown a')).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(page.locator('.task-result .markdown a[href^="https:"]')).toHaveCount(0)
   const before = reads
   await page.getByRole('button', { name: '确认操作' }).click()
   await expect(page.getByText('涉及 1 题 · 执行成功')).toBeVisible()

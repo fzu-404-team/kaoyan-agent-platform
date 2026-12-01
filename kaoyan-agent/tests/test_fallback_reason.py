@@ -5,6 +5,7 @@ import pytest
 from openai import APIConnectionError, APITimeoutError
 from pydantic import ValidationError
 
+from agents.learning_overview import LearningOverview
 from agents.results import ExpertResult, ExpertSection
 from conversation import ConversationWorkflow
 from core.errors import InvalidModelOutput, ModelBudgetExceeded, ModelUnavailable, fallback_reason
@@ -86,6 +87,7 @@ async def test_learning_downgrade_names_its_reason(generated, code):
     assert result["fallbackReason"] == code
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_successful_and_rule_results_carry_no_reason():
     service = engine()
@@ -105,15 +107,16 @@ async def test_compound_sections_keep_each_experts_reason():
     service = engine()
 
     async def generate(prompt, payload, schema, **kwargs):
-        if schema is LearningAnswer:
-            return LearningAnswer(answer="共练习24次。", evidenceRefs=[])
+        if schema is LearningOverview:
+            return LearningOverview(priorities=[{"topic": "未练过的知识点", "nextStep": "回顾例题。"}])
         raise TimeoutError()
 
     service.model.generate.side_effect = generate
     req = request(
         userInput="分析学情并解释进程与线程",
         privacy={"modelAllowed": True, "scopes": ["stats"]},
-        learningContext={"statistics": {"questionCount": 3, "correctCount": 1}},
+        learningContext={"statistics": {"questionCount": 3, "correctCount": 1,
+                                        "knowledgePoints": [{"knowledgePoint": "线程", "questionCount": 3, "correctCount": 1}]}},
         preparedPlan={
             "action": "MULTI_AGENT", "standaloneQuery": "分析学情并解释进程与线程", "planVersion": 2,
             "steps": [{"agent": "LEARNING", "dependsOn": []}, {"agent": "KNOWLEDGE", "dependsOn": []}],
@@ -122,7 +125,7 @@ async def test_compound_sections_keep_each_experts_reason():
     )
     result = await ConversationWorkflow(service).run(req)
     assert [(item["agent"], item["explanationMode"], item.get("fallbackReason")) for item in result["sections"]] == [
-        ("LEARNING", "fallback", "NUMBER_MISMATCH"), ("KNOWLEDGE", "fallback", "TIMEOUT"),
+        ("LEARNING", "fallback", "EVIDENCE_MISMATCH"), ("KNOWLEDGE", "fallback", "TIMEOUT"),
     ]
     # The combined layer stays rules and never inherits an expert's code.
     assert result["explanationMode"] == "rules" and "fallbackReason" not in result

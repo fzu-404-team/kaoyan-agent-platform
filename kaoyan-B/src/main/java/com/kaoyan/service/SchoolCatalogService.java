@@ -1,6 +1,7 @@
 package com.kaoyan.service;
 
 import com.kaoyan.dto.response.ScoreStatisticVO;
+import com.kaoyan.dto.response.AdmissionMetricsVO;
 import com.kaoyan.entity.School;
 import com.kaoyan.entity.SchoolDetail;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,48 @@ public class SchoolCatalogService {
         "复试线|分数线|录取分数|录取分|最低分|中位分|平均分|最高分|多少分|录取人数");
     private static final Pattern SCORE_EXCLUSION = Pattern.compile(
         "不要|不必|不需要|别查|别帮|示例|例如|这句话|这个指令|如何|怎么|功能介绍|假设|官网|网址|链接|核对|核验");
+    private static final Pattern PUBLIC_FACT = Pattern.compile(
+        "招生信息|专业目录|招生目录|招生简章|招生公告|初试科目|考试科目|复试科目|招生计划|招生人数|拟招人数|录取人数|报考条件|复试条件|复试要求"
+        + "|复试线|分数线|录取分数|最低分|中位分|平均分|最高分");
+    private static final Pattern EXPLICIT_YEAR = Pattern.compile("(?<!\\d)(?:20\\d{2}|2100)\\s*[年届]");
+    private static final Pattern ENROLLMENT = Pattern.compile("招生计划|招生人数|拟招人数");
+    private static final Pattern CUTOFF = Pattern.compile("复试线|分数线");
+    private static final Pattern SCOPE_DETAIL = Pattern.compile("学院|方向|非全日制|全日制|推免|专项|统考|普通招考");
+
+    /** A delimited, dated admissions fact can coexist with another explicit task. */
+    static boolean compoundPublicFact(String query) {
+        if (!AdmissionLinksValidator.compound(query)) return false;
+        for (String clause : query.split("[；;。！？?!\\n，,]+|(?:并且|同时|顺便|并)(?=(?:请|解释|讲解|介绍|查询|说明|告诉|举例))")) {
+            if (EXPLICIT_YEAR.matcher(clause).find() && PUBLIC_FACT.matcher(clause).find()
+                    && !scoreSchoolNames(clause).isEmpty()
+                    && !SCORE_EXCLUSION.matcher(clause).find()) return true;
+        }
+        return false;
+    }
+
+    /** Test coverage of the requested fact rather than the existence of any catalog row. */
+    static boolean needsPublicSupplement(Map<String, Object> plan, Map<String, Object> result) {
+        if (!(plan.get("schoolLookup") instanceof Map<?, ?> lookup)
+                || !(lookup.get("year") instanceof Integer year)) return false;
+        String query = Objects.toString(plan.get("standaloneQuery"), "");
+        if (!EXPLICIT_YEAR.matcher(query).find() || !PUBLIC_FACT.matcher(query).find()) return false;
+        if (!(result.get("schoolCatalog") instanceof Map<?, ?> catalog)
+                || !(catalog.get("details") instanceof List<?> details) || details.isEmpty()) return true;
+        if (query.matches("(?s).*(专业目录|招生目录|招生简章|招生公告|初试科目|考试科目|复试科目|报考条件|复试条件|复试要求|"
+                + "录取人数|录取分数|最低分|中位分|平均分|最高分).*")) return true;
+        boolean enrollment = ENROLLMENT.matcher(query).find();
+        boolean cutoff = CUTOFF.matcher(query).find();
+        if (!enrollment && !cutoff) return false;
+        if (lookup.get("majorCode") == null || details.size() != 1 || SCOPE_DETAIL.matcher(query).find()) return true;
+        if (!(details.get(0) instanceof Map<?, ?> row)
+                || !(row.get("admissionMetrics") instanceof AdmissionMetricsVO metrics)) return true;
+        return enrollment && !official(metrics.enrollment(), year) || cutoff && !official(metrics.cutoffReference(), year);
+    }
+
+    private static boolean official(AdmissionMetricsVO.Metric metric, int year) {
+        return metric != null && metric.value() != null && Objects.equals(metric.year(), year)
+                && metric.status() == AdmissionMetricsVO.Status.OFFICIAL;
+    }
 
     /** One named school plus a score word; compound turns keep their original pipeline. */
     public static boolean scoreRequested(String query) {
@@ -47,9 +90,12 @@ public class SchoolCatalogService {
     public static Map<String, Object> plan(String query) {
         boolean admission = AdmissionLinksValidator.requested(query);
         boolean score = !admission && scoreRequested(query);
-        if (!admission && !score) return null;
+        boolean enrollment = !admission && !score && EXPLICIT_YEAR.matcher(query).find()
+                && ENROLLMENT.matcher(query).find() && !SCORE_EXCLUSION.matcher(query).find()
+                && !scoreSchoolNames(query).isEmpty();
+        if (!admission && !score && !enrollment) return null;
         if (admission && query.matches("(?s).*(官网|网址|链接|核对|核验).*")) return null;
-        Set<String> names = score ? scoreSchoolNames(query) : AdmissionLinksValidator.explicitSchoolNames(query);
+        Set<String> names = score || enrollment ? scoreSchoolNames(query) : AdmissionLinksValidator.explicitSchoolNames(query);
         Set<String> years = matches(query, "(?<!\\d)(20\\d{2}|2100)(?:年)?(?!\\d)", 1);
         Set<String> majors = matches(query, "(?<!\\d)\\d{6}(?!\\d)", 0);
         Map<String, Object> plan = new LinkedHashMap<>();

@@ -60,7 +60,8 @@ const stage = text => process.stderr.write(`stage=${text}\n`);
    }, {timeout:15000}).toBe(true);
    await recommendationPanel.getByRole('button',{name:'刷新状态',exact:true}).click();
    await recommendationPanel.getByText('学情与历史 408 单科对照',{exact:true}).click();
-   await recommendationPanel.getByText(/画像版本 \d+/).waitFor({timeout:15000});
+   // The recommendation detail now keeps only the experimental 408 reference score from the learning snapshot.
+   await recommendationPanel.getByText(/408 实验性参考分/).waitFor({timeout:15000});
    const history=await get('/recommends');assert.equal(history.length,1);assert.equal(history[0].resultPayload.explanationMode,'rules');
    if(process.argv[3])await page.screenshot({path:`${process.argv[3]}-${width}.png`,fullPage:true});
    checks.push({width,diagnosticCount:20,answered:19,unanswered:1,draftRestored:true,noEarlyGrading:true,profileUpdated:true,automaticRulesRecommendation:true});

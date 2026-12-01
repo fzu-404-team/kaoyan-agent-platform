@@ -27,6 +27,25 @@ PROFILE = {"revision": 12, "independentSamples": 46, "groups": [
 ]}
 
 
+@pytest.mark.asyncio
+async def test_learning_overview_rules_use_exam_priority_without_expanding_raw_data():
+    """The rule path still gives the student a short, personalized next step."""
+    flow = workflow()
+    result = await flow.run(request(
+        "分析我的学情",
+        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+        learningContext={"statistics": {"questionCount": 26, "correctCount": 10, "knowledgePoints": [
+            {"knowledgePoint": "虚拟内存", "questionCount": 8, "correctCount": 2},
+            {"knowledgePoint": "直接插入排序", "questionCount": 16, "correctCount": 6},
+            {"knowledgePoint": "栈", "questionCount": 2, "correctCount": 2},
+        ]}},
+    ))
+    assert result["explanationMode"] == "rules"
+    assert "虚拟内存" in result["answer"] and "直接插入排序" in result["answer"]
+    assert "学习统计" in result["answer"] and len(result["answer"]) < 220
+    assert all(term not in result["answer"] for term in ("真题累计", "高频必考", "计算机网络", "概念解释"))
+
+
 def rule_text() -> str:
     """Render the rule answer for a mixed interval with a profile."""
     stats = {"questionCount": 27, "correctCount": 8, "from": "2026-10-04", "to": "2026-11-02",
@@ -35,6 +54,7 @@ def rule_text() -> str:
     return rule_learning_answer({"statistics": stats}, plan)
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_rule_text_lists_judgeable_points_first_and_merges_small_samples():
     lines = rule_text().splitlines()
     assert "薄弱知识点（按区间错误率，前2个）：" in lines
@@ -47,6 +67,7 @@ def test_rule_text_lists_judgeable_points_first_and_merges_small_samples():
     assert not any(line.startswith("调度时机：") for line in lines)
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_rule_text_has_no_conflicting_independent_line_or_raw_difficulty():
     text = rule_text()
     assert "学习时长与提示辅助未记录。" in text
@@ -57,6 +78,7 @@ def test_rule_text_has_no_conflicting_independent_line_or_raw_difficulty():
     assert "以下画像分组独立样本不足5条，建议补充独立样本：调度时机（中等，1条）。" in text
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_merged_line_states_omitted_names():
     points = [{"knowledgePoint": f"知识点{i:02d}", "questionCount": 1, "correctCount": 0} for i in range(40)]
     plan = ConversationResolution(action="LEARNING_ANALYSIS", standaloneQuery="分析")
@@ -64,6 +86,7 @@ def test_merged_line_states_omitted_names():
     assert "等40个，其余30个未在文字中展示" in text
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_many_points_show_only_the_weakest_and_skip_perfect_ones():
     """2026-11-03: 80 judgeable points render as a short list instead of 160 lines."""
     points = [{"knowledgePoint": f"弱{i:02d}", "questionCount": 5, "correctCount": i % 5} for i in range(60)]
@@ -75,9 +98,11 @@ def test_many_points_show_only_the_weakest_and_skip_perfect_ones():
     assert len(shown) == 8
     assert all("错5次" in line for line in shown)
     assert "另有72个作答满5次的知识点未列出（其中20个区间内全部答对），完整分布见学习统计。" in lines
+    assert not any("考情加权" in line for line in lines)
     assert len(lines) == 12  # facts, heading, 8 points, remainder, duration
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 def test_retrieval_topics_follow_weakness_not_alphabet():
     assert weak_point_topics(POINTS) == ["直接插入排序", "简单选择排序", "堆排序", "调度时机"]
     # Unknown correctness is kept; known zero wrong attempts is not a weak candidate.

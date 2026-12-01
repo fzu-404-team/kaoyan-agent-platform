@@ -35,6 +35,8 @@ export const learningHistory = (pageNum = 1) => request.get<unknown, { list: Lea
 export const recommendationSettings = () => request.get<unknown, RecommendationSettings>('/learning/recommendation-settings')
 export const saveRecommendationSettings = (value: Pick<RecommendationSettings, 'revision' | 'enabled' | 'preferences'>) => request.put<unknown, RecommendationSettings>('/learning/recommendation-settings', value)
 export const managedState = (id: string) => request.get<unknown, ManagedState>(`/practice/sessions/${id}/state`)
+/** 首页确认上次批次是否仍在进行：失败不弹提示（批次可能已结束或被删除）。 */
+export const peekManagedState = (id: string) => request.get<unknown, ManagedState>(`/practice/sessions/${id}/state`, { silentError: true })
 export const saveProgress = (id: string, revision: number, currentIndex: number, answers: Record<number, string>) => request.put<unknown, ManagedState>(`/practice/sessions/${id}/progress`, { revision, currentIndex, answers })
 export const finishManaged = (id: string) => request.post<unknown, ManagedResult>(`/practice/sessions/${id}/finish`)
 export const managedResult = (id: string) => request.get<unknown, ManagedResult>(`/practice/sessions/${id}/result`)

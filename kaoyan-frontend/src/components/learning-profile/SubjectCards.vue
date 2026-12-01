@@ -38,7 +38,7 @@
         <p v-else-if="summary.sufficient > 0" class="subject-weak muted">
           有证据知识点均达到 80% 以上，可尝试进阶题。
         </p>
-        <p v-else class="subject-weak muted">暂无 5 条以上独立样本的知识点。</p>
+        <p v-else class="subject-weak muted">暂无 {{ SAMPLE_THRESHOLD }} 条以上独立样本的知识点。</p>
       </article>
     </div>
     <p v-else class="subject-empty">暂无科目画像。</p>
@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { LearningGroup } from '@/api/learning'
-import { subjectColor, subjectSummaries, type SubjectSummary } from './profile-data'
+import { SAMPLE_THRESHOLD, subjectColor, subjectSummaries, type SubjectSummary } from './profile-data'
 
 const props = defineProps<{ groups: LearningGroup[] }>()
 const summaries = computed(() => subjectSummaries(props.groups))
@@ -123,16 +123,16 @@ function segments(summary: SubjectSummary) {
   height: 100%;
 }
 .subject-segment.correct {
-  background: #7fcf9b;
+  background: #b5cbb9;
 }
 .subject-segment.wrong {
-  background: #f3b6b6;
+  background: #d6a75e;
 }
 .subject-segment.assisted {
-  background: #f6c177;
+  background: #e9d6ad;
 }
 .subject-segment.unknown {
-  background: #cbd2dc;
+  background: #e3ddcf;
 }
 .subject-legend,
 .subject-meta,

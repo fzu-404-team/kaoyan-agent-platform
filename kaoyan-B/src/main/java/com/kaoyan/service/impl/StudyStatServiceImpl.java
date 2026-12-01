@@ -2,6 +2,7 @@ package com.kaoyan.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.kaoyan.entity.StudyStat;
+import com.kaoyan.learning.LearningProfileEngine;
 import com.kaoyan.mapper.StudyStatMapper;
 import com.kaoyan.service.StudyStatService;
 import org.springframework.stereotype.Service;
@@ -106,7 +107,10 @@ public class StudyStatServiceImpl extends ServiceImpl<StudyStatMapper, StudyStat
         var daily = rows.stream().collect(java.util.stream.Collectors.groupingBy(r -> r.getAnsweredAt().toLocalDate(), java.util.TreeMap::new, java.util.stream.Collectors.toList()));
         result.put("daily",daily.entrySet().stream().map(e -> Map.of("date",e.getKey().toString(),"statDate",e.getKey().toString(),"questionCount",e.getValue().size(),"correctCount",e.getValue().stream().filter(r -> Integer.valueOf(1).equals(r.getIsCorrect())).count())).toList());
         var points = rows.stream().collect(java.util.stream.Collectors.groupingBy(r -> r.getQuestionSnapshot()!=null && r.getQuestionSnapshot().get("knowledgePoint") instanceof String point ? point : "历史知识点未记录",java.util.TreeMap::new,java.util.stream.Collectors.toList()));
-        result.put("knowledgePoints",points.entrySet().stream().map(e -> Map.of("knowledgePoint",e.getKey(),"questionCount",e.getValue().size(),"correctCount",e.getValue().stream().filter(r -> Integer.valueOf(1).equals(r.getIsCorrect())).count(),"sampleInsufficient",e.getValue().size()<5)).toList());
+        result.put("knowledgePoints",points.entrySet().stream().map(e -> Map.of(
+                "knowledgePoint",e.getKey(),"questionCount",e.getValue().size(),
+                "correctCount",e.getValue().stream().filter(r -> Integer.valueOf(1).equals(r.getIsCorrect())).count(),
+                "sampleInsufficient",e.getValue().size()<LearningProfileEngine.MIN_SAMPLES)).toList());
         return result;
     }
 }

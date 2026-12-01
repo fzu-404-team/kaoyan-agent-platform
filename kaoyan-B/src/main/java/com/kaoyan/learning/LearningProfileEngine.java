@@ -7,20 +7,20 @@ import java.util.*;
 
 /** Pure replayable baseline; no model, clock, database or mutable parameters. */
 public final class LearningProfileEngine {
+    /** 每个知识点难度分组判定样本充足所需的最少独立证据数；2026-11-19为课堂演示由5下调为1。 */
+    public static final int MIN_SAMPLES = 1;
     public record Evidence(PracticeRecord record,Integer hintLevel) {}
     public static String pointId(String subject,String point) { return ManagedPracticeService.hash(subject+":"+point).substring(0,24); }
     private static final class Bucket {
         String id,subject,point,difficulty;int assisted,unknown;double weight;
         List<PracticeRecord> independent=new ArrayList<>();
     }
-    public Profile calculate(List<Evidence> evidence,List<Cell> cells,String blueprint,int revision,LocalDateTime at) {
+    private Map<String,Bucket> collect(List<Evidence> sorted,List<Cell> cells) {
         Map<String,Bucket> buckets=new TreeMap<>();
         for(var cell:cells) {
             Bucket b=bucket(cell.subject(),cell.knowledgePoint(),cell.difficulty());b.id=cell.knowledgePointId();b.weight=cell.weight();
             buckets.put(b.id+":"+b.difficulty,b);
         }
-        var sorted=evidence.stream().filter(e -> valid(e.record())).sorted(Comparator
-            .comparing((Evidence e) -> e.record().getAnsweredAt()).thenComparing(e -> e.record().getId())).toList();
         Map<Long,LocalDateTime> accepted=new HashMap<>();
         for(var e:sorted) {
             var r=e.record();var s=r.getQuestionSnapshot();String subject=(String)s.get("subject"),point=(String)s.get("knowledgePoint"),difficulty=(String)s.get("difficulty");
@@ -33,6 +33,18 @@ public final class LearningProfileEngine {
             accepted.put(r.getQuestionId(),r.getAnsweredAt());b.independent.add(r);
             if(b.independent.size()>50)b.independent.remove(0);
         }
+        return buckets;
+    }
+    private List<Evidence> sortedValid(List<Evidence> evidence) {
+        return evidence.stream().filter(e -> valid(e.record())).sorted(Comparator
+            .comparing((Evidence e) -> e.record().getAnsweredAt()).thenComparing(e -> e.record().getId())).toList();
+    }
+    List<PracticeRecord> independent(List<Evidence> evidence) {
+        return collect(sortedValid(evidence),List.of()).values().stream().flatMap(b -> b.independent.stream()).toList();
+    }
+    public Profile calculate(List<Evidence> evidence,List<Cell> cells,String blueprint,int revision,LocalDateTime at) {
+        var sorted=sortedValid(evidence);
+        var buckets=collect(sorted,cells);
         List<Group> groups=new ArrayList<>();int samples=0,assisted=0,unknown=0;double coverage=0,score=0;
         for(Bucket b:buckets.values()) {
             int n=b.independent.size(),correct=(int)b.independent.stream().filter(r -> r.getIsCorrect()==1).count();
@@ -40,12 +52,12 @@ public final class LearningProfileEngine {
             boolean anomaly=n>=7&&b.independent.get(n-1).getIsCorrect()==0&&b.independent.get(n-2).getIsCorrect()==0
                 && b.independent.subList(0,n-2).stream().filter(r -> r.getIsCorrect()==1).count()/(double)(n-2)>=0.8;
             groups.add(new Group(b.id,b.subject,b.point,b.difficulty,n,correct,b.assisted,b.unknown,mastery,
-                n==0?"NOT_DIAGNOSED":n<5?"INSUFFICIENT":"SUFFICIENT",b.weight,mastery==null?null:b.weight*(1-mastery),anomaly));
+                n==0?"NOT_DIAGNOSED":n<MIN_SAMPLES?"INSUFFICIENT":"SUFFICIENT",b.weight,mastery==null?null:b.weight*(1-mastery),anomaly));
             samples+=n;assisted+=b.assisted;unknown+=b.unknown;
             if(n>0&&b.weight>0) {coverage+=b.weight;score+=b.weight*mastery;}
         }
         boolean complete=!cells.isEmpty()&&coverage>=0.999999;
-        boolean sufficient=complete&&groups.stream().filter(g -> g.weight()>0).allMatch(g -> g.samples()>=5);
+        boolean sufficient=complete&&groups.stream().filter(g -> g.weight()>0).allMatch(g -> g.samples()>=MIN_SAMPLES);
         groups.sort(Comparator.comparing((Group g) -> g.priority()==null?-1:g.priority()).reversed().thenComparing(Group::knowledgePointId).thenComparing(Group::difficulty));
         List<String> notices=new ArrayList<>(List.of("实验性规则指数与参考分，未经完整408试卷校准，不代表录取概率。"));
         if(cells.isEmpty())notices.add("尚无审核估分蓝图；仅展示分知识点表现，不输出完整408参考分。");

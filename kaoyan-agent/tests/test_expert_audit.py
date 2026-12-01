@@ -269,6 +269,7 @@ def test_timeout_configuration_and_tool_instruction_bounds():
         InstructionParameters(instruction="x" * 8001)
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
 async def test_three_experts_get_three_model_attempts_by_priority():
     """2026-11-03: the expert stage allows three attempts, still serial and by priority."""

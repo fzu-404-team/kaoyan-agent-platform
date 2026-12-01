@@ -4,12 +4,14 @@ import logging
 import re
 
 from agents.base import StructuredAgent
+from agents.learning_overview import is_overview, learning_overview
 from agents.learning_result import local_learning_result
 from agents.learning_validation import validate_enrichment
 from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fallback_reason, failure_reason
 from core.model import prepare_input
 from core.runtime import withhold_model_deltas
 from core.mcp_runtime import McpCallError
+from exam_priority import model_reference, try_analyze
 from learning import (
     LearningAnswer,
     learning_scopes,
@@ -58,6 +60,8 @@ class LearningAgent(StructuredAgent):
         """Analyze authorized learning snapshots or return controlled operation advice."""
         req, resolution = state
         conditions = self.base(req, resolution)
+        if is_overview(resolution):
+            return await learning_overview(self, req, resolution, conditions)
         local, result, stop = local_learning_result(req, resolution, conditions)
         if stop:
             return result
@@ -104,12 +108,6 @@ class LearningAgent(StructuredAgent):
                     result["references"] = [
                         doc.reference().model_dump() for doc in docs
                     ]
-                    # Excerpts are shown once under the references panel, not repeated in the body.
-                    result["answer"] += (
-                        f"\n相关审核资料{len(docs)}条（用于概念复习，不代替本题历史答案），见下方“查看依据”："
-                        + "、".join(doc.title for doc in docs)
-                        + "。"
-                    )
             except (McpCallError, ToolUnavailable, TimeoutError) as error:
                 log.warning("learningRetrievalFailure=%s", type(error).__name__)
                 result["notice"] = (
@@ -120,6 +118,11 @@ class LearningAgent(StructuredAgent):
             and model_allowed(req, self.engine.settings)
             and any((external.get(key) for key in ("statistics", "items", "documents")))
         ):
+            stats = external.get("statistics") or {}
+            exam = try_analyze(stats.get("knowledgePoints", []), external.get("items", []))
+            if exam and exam.has_evidence:
+                # Read-only third-party exam frequency; candidates are still rebuilt from statistics.
+                external["examReference"] = model_reference(exam)
             try:
                 prepared = prepare_input(
                     self.settings,

@@ -311,7 +311,7 @@ def test_mcp_sync_chat_sse_and_learning_are_compatible() -> None:
         stream = client.post("/internal/rag/conversation/stream", headers=HEADERS, json=body)
         rows = [json.loads(line[6:]) for line in stream.text.splitlines() if line.startswith("data: ")]
         assert any(row["type"] == "result" and row["response"]["references"] for row in rows)
-        body = request("CHAT", userInput="分析我的薄弱点，安排3天复习计划")
+        body = request("CHAT", userInput="分析我的学情统计明细，安排3天复习计划")
         plan = client.post("/internal/rag/conversation/plan", headers=HEADERS, json=body).json()
         body.update(preparedPlan=plan, learningContext={"statistics":{
             "questionCount":3,"correctCount":1,
@@ -392,7 +392,7 @@ async def test_health_stays_responsive_during_real_synchronous_mcp_read(
             assert (await pending).json()["status"] == "SUCCESS"
 
 
-def test_invalid_ai_citation_preserves_mcp_evidence() -> None:
+def test_invalid_ai_citation_does_not_publish_mcp_candidates() -> None:
     """A model cannot manufacture sources merely because retrieval uses MCP."""
     model = FakeModel(Answer(answer="伪造解释不得显示", sourceIds=["not-authorized"]))
     config = settings(KNOWLEDGE_TOOL_TRANSPORT="mcp_stdio", LLM_ENABLED=True,
@@ -403,7 +403,7 @@ def test_invalid_ai_citation_preserves_mcp_evidence() -> None:
     assert result["status"] == "SUCCESS" and model.calls == 1
     assert result["result"]["explanationMode"] == "fallback"
     assert "伪造解释" not in result["result"]["answer"]
-    assert result["references"] and all(ref["id"] != "not-authorized" for ref in result["references"])
+    assert result["result"]["outcome"] == "UNSUPPORTED" and result["references"] == []
 
 
 def test_wrong_subject_hint_falls_back_within_same_request_budget(monkeypatch: pytest.MonkeyPatch) -> None:

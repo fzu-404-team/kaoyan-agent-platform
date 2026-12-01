@@ -23,6 +23,17 @@ from tests.test_review_fixes import HEADERS, consent
 
 
 @pytest.mark.asyncio
+async def test_empty_example_prompt_requests_a_topic_without_generation():
+    service = engine()
+    result = await ConversationWorkflow(service).run(request(
+        userInput="请用具体例子讲解：", privacy={"modelAllowed": True},
+    ))
+    assert result["outcome"] == "NEEDS_INPUT"
+    assert "请填写要讲解的知识点" in result["answer"]
+    service.model.generate.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_rule_conditions_survive_missing_field_and_next_turn():
     """A missing major asks for only that field and retains other accepted facts."""
     service = engine()
@@ -173,7 +184,7 @@ async def test_compound_preserves_knowledge_when_school_conditions_conflict():
 def test_stream_shows_label_before_uncited_prose_and_keeps_it_in_the_result():
     """The final result and staged text carry the same label, with no citations."""
     service = engine()
-    service.model.generate.return_value = GeneralKnowledgeAnswer(answer="DNS 可解析域名。")
+    service.model.generate.return_value = GeneralKnowledgeAnswer(answer="DNS 可解析 `www.example.com` 这样的域名。")
     app = create_app(service.settings, model=service.model)
     app.state.engine.knowledge_search.ainvoke = AsyncMock(return_value=[])
     question = "DNS 是什么？"
@@ -188,6 +199,7 @@ def test_stream_shows_label_before_uncited_prose_and_keeps_it_in_the_result():
     delta = "".join(item["text"] for item in events if item["type"] == "delta")
     final = events[-1]["response"]["result"]
     assert delta.startswith(GENERAL_LABEL) and delta == final["answer"]
+    assert "`www.example.com`" in final["answer"]
     assert final["outcome"] == "COMPLETED" and final["references"] == []
     assert service.model.generate.call_args.args[1] == {"input": question}
 

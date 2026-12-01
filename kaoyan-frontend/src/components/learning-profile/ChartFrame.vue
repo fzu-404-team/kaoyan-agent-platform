@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import echarts, { type EChartsInstance, type EChartsOption } from '@/lib/echarts'
+import echarts, { PAPER_THEME, type EChartsInstance, type EChartsOption } from '@/lib/echarts'
 
 const props = withDefaults(
   defineProps<{
@@ -108,7 +108,7 @@ async function refresh() {
   if (disposed || version !== renderVersion || props.empty) return
   if (!chartEl.value) return
   if (!chart) {
-    chart = echarts.init(chartEl.value)
+    chart = echarts.init(chartEl.value, PAPER_THEME)
   }
   chart.setOption(props.option, true)
   await nextTick()

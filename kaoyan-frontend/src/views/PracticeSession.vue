@@ -8,26 +8,27 @@
       <el-button :loading="loading" :disabled="answering || reviewLoading" @click="navigate(true)">重试加载</el-button>
     </div>
 
-    <!-- 回顾模式（分页） -->
-    <template v-if="reviewMode">
-      <div v-if="hasPending" class="actions">
-        <el-button type="primary" :loading="loading" :disabled="answering || reviewLoading" @click="navigate(true)">继续作答</el-button>
-      </div>
-      <div class="card summary">
-        <div class="sum-item"><div class="sum-num">{{ reviewTotal }}</div><div class="sum-lbl">总题数</div></div>
-        <div class="sum-item"><div class="sum-num" style="color:var(--c-success)">{{ correctCount }}</div><div class="sum-lbl">答对</div></div>
-        <div class="sum-item"><div class="sum-num" style="color:var(--c-danger)">{{ wrongCount }}</div><div class="sum-lbl">答错</div></div>
-        <div class="sum-item"><div class="sum-num">{{ unansweredCount }}</div><div class="sum-lbl">未作答</div></div>
-        <div class="sum-item"><div class="sum-num" style="color:var(--c-primary)">{{ accuracy }}%</div><div class="sum-lbl">正确率</div></div>
+    <!-- 回顾模式（分页）：一张回顾报告，逐题分节，不再一题一卡 -->
+    <article v-if="reviewMode" class="report review">
+      <header class="report-head">
+        <div><div class="report-label">练习回顾</div><h3 class="report-title">本组共 {{ reviewTotal }} 题</h3></div>
+        <el-button v-if="hasPending" class="head-act" type="primary" :loading="loading" :disabled="answering || reviewLoading" @click="navigate(true)">继续作答<span class="glyph" aria-hidden="true">↵</span></el-button>
+      </header>
+      <div class="form-cells summary">
+        <div class="sum-item"><span class="sum-lbl">总题数</span><b class="sum-num">{{ reviewTotal }}</b></div>
+        <div class="sum-item"><span class="sum-lbl">答对</span><b class="sum-num ok">{{ correctCount }}</b></div>
+        <div class="sum-item"><span class="sum-lbl">答错</span><b class="sum-num bad">{{ wrongCount }}</b></div>
+        <div class="sum-item"><span class="sum-lbl">未作答</span><b class="sum-num">{{ unansweredCount }}</b></div>
+        <div class="sum-item"><span class="sum-lbl">正确率</span><b class="sum-num">{{ accuracy }}%</b></div>
       </div>
 
-      <div v-for="(rec, i) in reviewItems" :key="rec.questionId" class="card q-card">
+      <section v-for="(rec, i) in reviewItems" :key="rec.questionId" class="q-card review-sec">
         <div class="q-head">
-          <span class="q-no">{{ i + 1 }}</span>
+          <span class="q-no">{{ String(i + 1).padStart(2, '0') }}</span>
           <span class="q-content">{{ rec.content || '历史题目内容不可用' }}</span>
-          <el-tag v-if="rec.isCorrect === 1" type="success" effect="dark" size="small">答对</el-tag>
-          <el-tag v-else-if="rec.isCorrect === 0" type="danger" effect="dark" size="small">答错</el-tag>
-          <el-tag v-else type="info" size="small">未作答</el-tag>
+          <span v-if="rec.isCorrect === 1" class="verdict ok">✓ 答对</span>
+          <span v-else-if="rec.isCorrect === 0" class="verdict bad">✕ 答错</span>
+          <span v-else class="verdict">未作答</span>
         </div>
         <div class="opts">
           <div
@@ -47,23 +48,24 @@
           <p v-if="rec.userAnswer">你的选择：{{ rec.userAnswer }}</p>
         </div>
         <div v-if="canShowAnswer(rec) && rec.analysis" class="analysis">
-          <b>解析：</b>{{ rec.analysis }}
+          <b>解析</b>{{ rec.analysis }}
         </div>
         <p v-if="historyNotice(rec.snapshotStatus)" class="analysis">{{ historyNotice(rec.snapshotStatus) }}</p>
         <WrongQuestionTutor v-if="rec.isCorrect === 0 && rec.recordId && rec.snapshotStatus === 'AVAILABLE'"
           :record-id="rec.recordId" />
-      </div>
+      </section>
       <div v-if="reviewItems.length < reviewTotal" class="more">
         <el-button size="large" :loading="reviewLoading" @click="loadReviewMore">加载更多</el-button>
       </div>
-    </template>
+    </article>
 
     <!-- 答题模式 -->
     <template v-else>
       <div v-if="!finished" class="card q-card" v-loading="loading">
         <div class="progress-row">
           <span class="p-text">第 {{ idx + 1 }} / {{ records.length }} 题</span>
-          <el-progress :percentage="percent" :stroke-width="6" style="flex:1; margin-left:16px" />
+          <el-progress :percentage="percent" :stroke-width="4" :show-text="false" style="flex:1; margin:0 16px" />
+          <span v-if="today" :key="todayStamp" class="today-live" aria-live="polite">今日已判 <b>{{ today.questionCount }}</b> 题 · 正确率 <b>{{ todayRate }}%</b></span>
         </div>
         <div v-if="cur?.subject || cur?.difficulty" class="q-tags">
           <el-tag v-if="cur?.subject" size="small" round>{{ cur.subject }}</el-tag>
@@ -93,7 +95,7 @@
           :key="feedback.recordId" :record-id="feedback.recordId" />
         <div class="actions">
           <el-button type="primary" size="large" :disabled="!answer || busy || !cur || !!loadError" :loading="answering" @click="submit">
-            {{ !revealed ? '提交答案' : (idx === records.length - 1 ? '完成，查看结果' : '下一题') }}
+            {{ !revealed ? '提交答案' : (idx === records.length - 1 ? '完成，查看结果' : '下一题') }}<span class="glyph" aria-hidden="true">↵</span>
           </el-button>
           <el-button :disabled="busy" @click="enterReview">查看已保存作答</el-button>
         </div>
@@ -102,18 +104,34 @@
         </p>
       </div>
 
-      <div v-else class="card q-card">
-        <el-result :icon="canSummarize ? 'success' : 'info'" :title="canSummarize ? '本次练习完成' : '暂无可继续作答的题目'"
-          :sub-title="canSummarize ? undefined : '不可用题目未提交，不计为答错。可查看已保存作答或重新检查题目。'">
-          <template #extra>
-            <el-button type="primary" :disabled="busy" @click="enterReview">查看回顾</el-button>
-            <el-button v-if="!canSummarize" :loading="loading" :disabled="answering || reviewLoading" @click="navigate(true)">重新检查题目</el-button>
-            <el-button :loading="aiLoading" :disabled="busy || !canSummarize" @click="doAiSummary">生成 AI 总结</el-button>
-          </template>
-        </el-result>
-        <el-alert v-if="aiResult" :title="aiResult" :closable="false" type="success"
-          style="margin-top:12px; white-space:pre-wrap; line-height:1.7" />
-      </div>
+      <!-- 完成页：交卷后的答题卡 + 成绩格，主操作是“查看回顾” -->
+      <article v-else class="report graded q-card">
+        <header class="report-head">
+          <div>
+            <div class="report-label">{{ canSummarize ? '已交卷' : '暂停作答' }}</div>
+            <h3 class="report-title">{{ canSummarize ? '本次练习完成' : '暂无可继续作答的题目' }}</h3>
+          </div>
+        </header>
+        <p v-if="!canSummarize" class="graded-sub">不可用题目未提交，不计为答错。可查看已保存作答或重新检查题目。</p>
+        <template v-else>
+          <div class="sheet-cells" aria-hidden="true">
+            <span v-for="(r, i) in records" :key="r.questionId" class="cell" :class="r.isCorrect === 1 ? 'ok' : r.isCorrect === 0 ? 'bad' : 'skip'">{{ String(i + 1).padStart(2, '0') }}</span>
+          </div>
+          <div class="form-cells">
+            <div><span>答对</span><b>{{ correctCount }}<small>题</small></b></div>
+            <div><span>答错</span><b>{{ wrongCount }}<small>题</small></b></div>
+            <div><span>未作答</span><b>{{ unansweredCount }}<small>题</small></b></div>
+            <div><span>正确率</span><b>{{ accuracy }}<small>%</small></b></div>
+          </div>
+        </template>
+        <div class="actions">
+          <el-button type="primary" size="large" :disabled="busy" @click="enterReview">查看回顾<span class="glyph" aria-hidden="true">↵</span></el-button>
+          <el-button v-if="!canSummarize" :loading="loading" :disabled="answering || reviewLoading" @click="navigate(true)">重新检查题目</el-button>
+          <el-button :loading="aiLoading" :disabled="busy || !canSummarize" @click="doAiSummary">生成 AI 总结</el-button>
+          <router-link class="again" to="/practice">再来一组</router-link>
+        </div>
+        <div v-if="aiResult" class="ai-summary" role="status"><b>总结</b>{{ aiResult }}</div>
+      </article>
     </template>
   </div>
 </template>
@@ -131,6 +149,8 @@ import { historyNotice } from '@/utils/question-history'
 import { fallbackReasonLabel } from '@/utils/fallback-reason'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import WrongQuestionTutor from '@/components/WrongQuestionTutor.vue'
+import { getTodayStat } from '@/api/stat'
+import type { StudyStat } from '@/types/api'
 
 const route = useRoute()
 const router = useRouter()
@@ -202,6 +222,13 @@ function onKeydown(event: KeyboardEvent) {
   if (busy.value || loadError.value || !cur.value || (!revealed.value && !answer.value)) return
   event.preventDefault()
   void submit()
+}
+// 学情实时更新：每提交一题重新读取今日统计（读失败只保留旧值，不影响作答）
+const today = ref<StudyStat>()
+const todayStamp = ref(0)
+const todayRate = computed(() => today.value?.questionCount ? Math.round(today.value.correctCount / today.value.questionCount * 100) : 0)
+async function refreshToday() {
+  try { today.value = await getTodayStat(); todayStamp.value++ } catch { /* 保留旧值 */ }
 }
 const correctCount = computed(() => records.value.filter(r => r.isCorrect === 1).length)
 const wrongCount = computed(() => records.value.filter(r => r.isCorrect === 0).length)
@@ -322,6 +349,7 @@ const submit = async () => {
       rec.userAnswer = result.userAnswer
       lastCorrect.value = result.isCorrect === 1
       revealed.value = true
+      void refreshToday()
       // 手机上反馈可能落在选项下方视野外，提交后就地滚入视野
       await nextTick()
       feedbackEl.value?.scrollIntoView({
@@ -387,92 +415,131 @@ useAssistantPage(() => ({ page: 'practice', sessionId, selectedQuestionIds: !rev
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   void navigate(true, true)
+  void refreshToday()
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <style scoped lang="scss">
+/* 答题纸：宋体题干、键帽选项、批改红只用于判错 */
 .notice { margin: 16px 0; }
 .notice .el-button { margin-top: 10px; }
 .saved-answer { margin-top: 14px; font-size: 14px; }
-.summary {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-  padding: 20px; margin-bottom: 20px;
+/* 回顾报告与完成页的通用纸面排版见 styles/report.scss */
+.report { margin-top: 16px; }
+.head-act { margin-left: auto; }
+.summary { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
+.sum-num.ok { color: var(--green); }
+.sum-num.bad { color: var(--red-text); }
+.review-sec.q-card { padding: 22px 0; margin: 0; border-bottom: 1px solid var(--rule); }
+.review-sec:last-of-type { border-bottom: 0; }
+.verdict { flex-shrink: 0; font-size: 13px; font-weight: 600; color: var(--ink-3); line-height: 1.8; }
+.verdict.ok { color: var(--green); }
+.verdict.bad { color: var(--red-text); }
+.analysis b { font-family: var(--serif); color: var(--ink); margin-right: 8px; }
+.graded.q-card { padding: 26px 40px 24px; }
+.graded-sub { color: var(--ink-2); margin: 14px 0 0; }
+.sheet-cells { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 18px; }
+.cell {
+  position: relative; width: 36px; height: 36px; border-radius: 4px;
+  display: grid; place-items: center; font: 12px var(--mono); color: var(--ink-2);
+  border: 1px solid var(--rule);
 }
-.sum-item { text-align: center; }
-.sum-num { font-size: 26px; font-weight: 700; }
-.sum-lbl { color: var(--c-ink-2); font-size: 13px; margin-top: 4px; }
-
-.q-card { padding: 24px; margin-bottom: 16px; border-radius: var(--r-lg); box-shadow: var(--fx-shadow-card); }
+.cell.ok, .cell.bad { background: var(--paper-3); border-color: var(--paper-3); color: var(--ink); }
+.cell.bad { color: var(--red-text); }
+/* 判错：红色 ✕ 填满整格，题号仍可读 */
+.cell.bad::after { content: ""; position: absolute; inset: 4px; pointer-events: none; opacity: .85;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px)); }
+.cell.skip { color: var(--ink-3); background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(35, 33, 29, .06) 4px 6px); }
+.again { font-weight: 600; font-size: 14px; margin-left: auto; }
+.ai-summary { margin-top: 18px; padding: 4px 0 4px 14px; border-left: 2px solid var(--pen); white-space: pre-wrap; line-height: 1.8; color: var(--ink); }
+.ai-summary b { font-family: var(--serif); margin-right: 8px; }
+.q-card { padding: 26px 30px; margin-bottom: 16px; }
 .q-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .progress-row { display: flex; align-items: center; margin-bottom: 20px; }
-.p-text { color: var(--c-ink-2); font-size: 13px; white-space: nowrap; }
-.q-title { font-size: 17px; margin: 0 0 20px; line-height: 1.6; }
+.p-text { color: var(--ink-2); font-size: 13px; white-space: nowrap; font-family: var(--serif); font-weight: 700; }
+.today-live { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; animation: today-bump .6s ease; }
+.today-live b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+@keyframes today-bump { 30% { color: var(--pen); transform: translateY(-2px); } }
+.q-title { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 0 0 20px; line-height: 1.85; }
 .q-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
 .q-head .el-tag { flex-shrink: 0; }
-.q-no {
-  width: 24px; height: 24px; border-radius: 6px; background: var(--c-primary-light);
-  color: var(--c-primary); display: grid; place-items: center; font-size: 13px;
-  font-weight: 600; flex-shrink: 0;
-}
-.q-content { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; line-height: 1.6; }
+.q-no { width: 26px; height: 26px; display: grid; place-items: center; font: 600 13px var(--mono); color: var(--ink-3); flex-shrink: 0; }
+.q-content { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--serif); font-size: 16px; line-height: 1.8; }
 
-.opts { display: flex; flex-direction: column; gap: 10px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
 .opt {
-  position: relative; display: flex; align-items: center; gap: 12px;
-  min-height: 52px; padding: 12px 16px; box-sizing: border-box;
-  border: 1.5px solid var(--c-line); border-radius: var(--r-md);
-  background: var(--c-surface); cursor: pointer;
-  transition: border-color .15s ease, background-color .15s ease;
+  position: relative; display: flex; align-items: center; gap: 16px;
+  min-height: 52px; padding: 6px 10px 6px 6px; box-sizing: border-box;
+  border-radius: 8px; background: transparent; cursor: pointer;
+  font-family: var(--serif); font-size: 17px; color: var(--ink);
+  transition: background-color .15s ease;
 }
-.opt:not(.static):not(.locked):hover { border-color: #9db4ff; }
-.opt.picked { border-color: var(--c-primary-strong); background: var(--c-primary-light); }
-.opt.locked { cursor: default; }
-.opt.static { cursor: default; }
-.opt:has(input:focus-visible) { outline: 3px solid var(--c-primary-strong); outline-offset: 2px; }
+.opt:not(.static):not(.locked):hover { background: rgba(227, 221, 207, .45); }
+.opt.picked { color: var(--pen); }
+.opt.locked, .opt.static { cursor: default; }
+.opt:has(input:focus-visible) { outline: 2px solid var(--pen); outline-offset: 2px; }
+/* 选项字母是一颗键帽：有 2px 键程，选中时按下去 */
 .opt-key {
-  width: 28px; height: 28px; border-radius: 8px; background: #f0f2f5;
-  display: grid; place-items: center; font-size: 13px; font-weight: 700;
-  flex-shrink: 0;
+  width: 42px; height: 42px; border-radius: 9px; flex-shrink: 0;
+  display: grid; place-items: center; font: 700 16px var(--mono); color: var(--ink);
+  background: linear-gradient(180deg, #fffdf8 0%, #f1ece1 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #cfc6b3, 0 var(--travel) 0 1px #c6bca7, 0 calc(var(--travel) + 6px) 12px -6px rgba(35, 33, 29, .4);
+  transition: transform .06s ease-out, box-shadow .06s ease-out;
 }
-.opt.picked .opt-key { background: var(--c-primary-strong); color: #fff; }
+.opt.picked .opt-key {
+  color: #fff; background: linear-gradient(180deg, #3a5788, #2b4573); transform: translateY(var(--travel));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 1px #233a62, 0 2px 4px -2px rgba(30, 49, 82, .5);
+}
 .opt-text { flex: 1; line-height: 1.6; }
-kbd, .opt-kbd {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--c-ink-2);
-  border: 1px solid #d5d9e0; border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; background: var(--c-surface);
-}
-.answer-status { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--c-ink-2); }
-.kbd-hint { margin: 16px 0 0; font-size: 12px; color: var(--c-ink-2); text-align: right; line-height: 2; }
-@media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+kbd, .opt-kbd { font: 11px var(--mono); color: var(--ink-3); padding: 1px 5px; border-radius: 4px; background: var(--paper-2); }
+.answer-status { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--ink-2); }
+.kbd-hint { margin: 16px 0 0; font-size: 12px; color: var(--ink-3); text-align: right; line-height: 2; }
+@media (prefers-reduced-motion: reduce) { .opt, .opt-key { transition: none; } .today-live { animation: none; } }
 @media (max-width: 640px) {
   .page { padding: 16px 12px; }
   .q-card { padding: 16px 14px; }
-  .progress-row { margin-bottom: 12px; }
-  .q-title { font-size: 16px; margin-bottom: 14px; }
-  .opt { min-height: 48px; padding: 10px 12px; gap: 10px; }
+  .progress-row { margin-bottom: 12px; flex-wrap: wrap; row-gap: 6px; }
+  .today-live { width: 100%; }
+  .q-title { font-size: 17px; margin-bottom: 14px; }
+  .opt { min-height: 48px; padding: 4px; gap: 12px; font-size: 16px; }
+  .opt-key { width: 40px; height: 40px; }
   .opt-kbd, .kbd-hint { display: none; }
   .actions { flex-direction: column; align-items: stretch; margin-top: 14px; }
   .actions .el-button { width: 100%; min-height: 44px; }
-  .summary { padding: 14px 10px; }
-  .sum-num { font-size: 20px; }
+  .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary > div { border-bottom: 1px solid #cfc6b3; }
+  .summary > div:nth-child(2n) { border-right: 1px solid #cfc6b3; }
+  .summary > div:nth-child(3n) { border-right: 0; }
+  .summary > div:nth-child(n+4) { border-bottom: 0; }
+  .graded.q-card { padding: 18px 16px; }
+  .again { margin-left: 0; text-align: center; }
 }
-.opt-mark { font-size: 12px; font-weight: 600; }
-.opt-correct { background: var(--c-success-light); border-color: var(--c-success); }
-.opt-correct .opt-key { background: var(--c-success); color: #fff; border-color: var(--c-success); }
-.opt-correct .opt-mark { color: var(--c-success); }
-.opt-wrong { background: var(--c-danger-light); border-color: var(--c-danger); }
-.opt-wrong .opt-key { background: var(--c-danger); color: #fff; border-color: var(--c-danger); }
-.opt-wrong .opt-mark { color: var(--c-danger); }
+.opt-mark { font: 600 12px -apple-system, 'PingFang SC', sans-serif; margin-left: auto; }
+.opt-correct { color: var(--green); }
+.opt-correct .opt-key { background: var(--green); color: #fff; box-shadow: 0 0 0 1px #24553e; transform: translateY(var(--travel)); }
+.opt-correct .opt-mark { color: var(--green); }
+.opt-wrong { color: var(--red-text); }
+.opt-wrong .opt-key { background: var(--red); color: #fff; box-shadow: 0 0 0 1px #8f2e25; transform: translateY(var(--travel)); }
+.opt-wrong .opt-mark { color: var(--red-text); }
 
-.feedback { margin-top: 16px; padding: 14px; border-radius: var(--r-sm); font-weight: 500; }
-.feedback.ok { background: var(--c-success-light); color: #15803d; }
-.feedback.bad { background: var(--c-danger-light); color: var(--c-danger); }
-.feedback p { margin: 8px 0 0; font-weight: 400; }
-.actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+.feedback {
+  margin-top: 16px; padding: 14px 16px; border-radius: 8px; font-weight: 600;
+  background: var(--paper-card); box-shadow: 0 0 0 1px var(--rule);
+  animation: feedback-in .28s cubic-bezier(.2, .8, .2, 1);
+}
+.feedback.ok { color: var(--green); }
+.feedback.bad { color: var(--red-text); }
+.feedback p { margin: 8px 0 0; font-weight: 400; color: var(--ink); line-height: 1.8; }
+@keyframes feedback-in { from { opacity: 0; transform: translateY(6px); } }
+.actions { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .actions .el-button + .el-button { margin-left: 0; }
 .analysis {
-  margin-top: 14px; padding: 12px; background: var(--c-bg);
-  border-radius: var(--r-sm); color: var(--c-ink-2); font-size: 13px; line-height: 1.6;
+  margin-top: 14px; padding: 4px 0 4px 14px; border-left: 2px solid var(--rule);
+  color: var(--ink-2); font-size: 14px; line-height: 1.8;
 }
 .more { text-align: center; margin: 16px 0; }
+@media (prefers-reduced-motion: reduce) { .feedback { animation: none; } }
 </style>

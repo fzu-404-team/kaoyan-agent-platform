@@ -60,8 +60,8 @@ async def test_unrealistic_daily_hours_are_not_planned_as_given():
     service = engine()
     result = await ConversationWorkflow(service).run(study_request("安排3天复习计划，每天18小时", model=False))
     basis = result["studyPlan"]["basis"]
-    assert any("每天18小时超出可持续上限12小时" in line for line in basis)
-    assert not any("按你提供的每天18小时" in line for line in basis)
+    assert any("超过每日 12 小时上限" in line for line in basis)
+    assert all("分钟" not in task for day in result["studyPlan"]["days"] for task in day["tasks"])
 
 
 @pytest.mark.asyncio
@@ -78,19 +78,26 @@ async def test_model_plans_breaking_constraints_fall_back(text, plan, code):
     result = await ConversationWorkflow(service).run(study_request(text))
     section = study_section(result)
     assert section["explanationMode"] == "fallback" and section["fallbackReason"] == code
-    assert result["studyPlan"]["days"][0]["tasks"][0] == "复习审核资料中的定义与适用条件"
+    assert "用自己的话写出定义和适用条件" in result["studyPlan"]["days"][0]["tasks"][0]
 
 
 @pytest.mark.asyncio
-async def test_compliant_model_plan_is_kept():
+async def test_compliant_model_tasks_receive_authoritative_combined_time_without_model_statistics():
     service = engine()
-    plan = model_plan("学习线程1.5小时，再练习30分钟", basis=("近期作答12次，正确5次，样本不足。",))
+    plan = model_plan("用自己的话解释线程和进程的关系", basis=("近期作答12次，正确5次，错误5次。",))
+    plan.days[0].tasks.extend(["手画线程状态图", "做题并记录易错步骤"])
     service.model.generate.return_value = plan
-    result = await ConversationWorkflow(service).run(study_request("安排3天复习计划，每天2小时"))
+    result = await ConversationWorkflow(service).run(study_request("安排3天复习计划，每天1小时30分钟"))
     assert study_section(result)["explanationMode"] == "ai"
-    assert result["studyPlan"] == plan.model_dump()
+    assert result["studyPlan"]["days"][0]["tasks"] == [
+        "30 分钟 · 用自己的话解释线程和进程的关系",
+        "30 分钟 · 手画线程状态图",
+        "30 分钟 · 做题并记录易错步骤",
+    ]
+    assert "错误5次" not in str(result["studyPlan"]) and "错误5次" not in result["answer"]
+    assert "90 分钟" in result["answer"]
     sent = service.model.generate.call_args.args[1]["constraints"]
-    assert sent == {"hoursKnown": True, "availableMinutesPerDay": 120.0, "maxMinutesPerDay": 720}
+    assert sent == {"hoursKnown": True, "availableMinutesPerDay": 90, "maxMinutesPerDay": 720}
 
 
 @pytest.mark.asyncio
@@ -111,7 +118,8 @@ async def test_quantity_based_plan_without_stated_hours_is_kept():
     service.model.generate.return_value = plan
     result = await ConversationWorkflow(service).run(study_request("分析我的薄弱点，安排3天复习"))
     assert study_section(result)["explanationMode"] == "ai"
-    assert result["studyPlan"] == plan.model_dump()
+    assert result["studyPlan"]["days"] == plan.model_dump()["days"]
+    assert "补充每天可用时间" in result["answer"]
     sent = service.model.generate.call_args.args[1]["constraints"]
     assert sent == {"hoursKnown": False, "availableMinutesPerDay": None, "maxMinutesPerDay": 720}
 

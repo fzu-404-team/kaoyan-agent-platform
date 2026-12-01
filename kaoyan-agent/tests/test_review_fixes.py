@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 import agents.planning as planning
 import core.admission_client as admission_client
 from agents.coordinator import ANSWER_LIMIT, EXCERPT_MARK, ConversationCoordinator, merge_answers
+from agents.learning_overview import LearningOverview
 from agents.results import ExpertResult
 from config import Settings, provider_identifier
 from conversation import ConversationWorkflow
@@ -194,9 +195,13 @@ async def test_compound_summary_cannot_invent_numbers_without_references():
 
 @pytest.mark.asyncio
 async def test_learning_answer_cannot_invent_numbers():
-    model = ScriptedModel({LearningAnswer: LearningAnswer(answer="你的正确率为98%。")})
+    model = ScriptedModel({LearningOverview: LearningOverview(priorities=[
+        {"topic": "虚拟内存", "nextStep": "你的正确率为98%。"},
+    ])})
     flow, config = enabled_flow(model)
-    context = {"statistics": {"questionCount": 12, "correctCount": 5}}
+    context = {"statistics": {"questionCount": 12, "correctCount": 5, "knowledgePoints": [
+        {"knowledgePoint": "虚拟内存", "questionCount": 12, "correctCount": 5},
+    ]}}
     plan = await flow.plan(request("分析我的学情", privacy=consent(config, "stats")))
     result = await flow.run(request("分析我的学情", privacy=consent(config, "stats"),
                                     preparedPlan=plan.model_dump(by_alias=True), learningContext=context))
@@ -296,8 +301,9 @@ LONG_STATS = {"statistics": {"questionCount": 900, "correctCount": 500, "from": 
                                                  for i in range(366)]}}
 
 
+@pytest.mark.usefixtures("legacy_sample_threshold")
 @pytest.mark.asyncio
-@pytest.mark.parametrize("text", ["分析我的学情", "分析我的学情并制定3天复习计划"])
+@pytest.mark.parametrize("text", ["分析我的学情统计明细", "分析我的学情统计明细并制定3天复习计划"])
 async def test_long_rule_learning_answers_stay_within_the_result_limit(text):
     flow = workflow()
     privacy = {"modelAllowed": False, "scopes": ["stats"]}
@@ -333,7 +339,9 @@ async def test_practice_summary_accepts_provider_extra_fields():
 
 def compound_model(summary_text):
     return ScriptedModel({
-        LearningAnswer: LearningAnswer(suggestions=[{"action": "PRACTICE_RELATED"}]),
+        LearningOverview: LearningOverview(priorities=[
+            {"topic": "死锁", "nextStep": "手画资源分配图，找出形成循环等待的一步。"},
+        ]),
         StudyPlan: lambda payload: StudyPlan(days=[{"day": d, "topic": "死锁", "tasks": ["复习死锁的必要条件"]}
                                                    for d in range(1, payload["days"] + 1)]),
         CombinedAnswer: CombinedAnswer(answer=summary_text),
@@ -343,8 +351,8 @@ def compound_model(summary_text):
 async def run_compound(model):
     flow, config = enabled_flow(model)
     context = {"statistics": {"questionCount": 12, "correctCount": 5,
-                              "knowledgePoints": [{"knowledgePoint": "死锁", "questionCount": 6},
-                                                  {"knowledgePoint": "TCP拥塞控制", "questionCount": 6}]}}
+                              "knowledgePoints": [{"knowledgePoint": "死锁", "questionCount": 6, "correctCount": 2},
+                                                  {"knowledgePoint": "TCP拥塞控制", "questionCount": 6, "correctCount": 3}]}}
     text = "分析我的学情并制定3天复习计划"
     plan = await flow.plan(request(text, privacy=consent(config, "stats")))
     return await flow.run(request(text, privacy=consent(config, "stats"),
@@ -356,8 +364,13 @@ async def test_compound_learning_facts_are_joined_without_model_rewriting():
     model = compound_model("不应调用的综合解释")
     result = await run_compound(model)
     assert result["explanationMode"] == "rules"
-    assert "有效作答12次，正确5次" in result["answer"]
+    assert "手画资源分配图，找出形成循环等待的一步。" in result["answer"]
+    assert "有效作答12次" not in result["answer"]
     assert "已安排3天" in result["answer"]
+    payload, = [payload for schema, payload in model.payloads if schema is LearningOverview]
+    assert payload["learningContext"]["statistics"]["wrongAttempts"] == 7
+    assert any("死锁" in chapter["points"] for chapter in payload["learningContext"]["examReference"]["priorities"])
+    assert not payload.get("references")
     assert CombinedAnswer not in [schema for schema, _ in model.payloads]
 
 

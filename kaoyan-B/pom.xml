@@ -166,7 +166,14 @@
             </resource>
             <resource>
                 <directory>${project.basedir}/../config</directory>
-                <includes><include>reference-hosts.json</include><include>admission-sources.json</include><include>assistant-navigation.json</include></includes>
+                <includes>
+                    <include>reference-hosts.json</include>
+                    <include>admission-sources.json</include>
+                    <include>assistant-navigation.json</include>
+                    <include>exam-analysis-408.json</include>
+                    <include>exam-408-chapter-map.json</include>
+                    <include>estimate-v1.json</include>
+                </includes>
                 <filtering>false</filtering>
             </resource>
         </resources>

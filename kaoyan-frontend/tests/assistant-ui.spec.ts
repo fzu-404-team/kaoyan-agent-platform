@@ -51,7 +51,7 @@ test('conversation rows stay equal, truncate titles and preserve accessible sele
   await page.screenshot({ path: info.outputPath('conversation-titles.png'), fullPage: true, animations: 'disabled' })
 })
 
-test('chat and saved history hide internal metadata while retaining attempts and sources', async ({ page }, info) => {
+test('chat and saved history hide internal metadata while retaining attempts and hiding sources', async ({ page }, info) => {
   const attempts = [
     { taskId: 'internal-failed-id', attemptNo: 1, status: 'FAILED', version: 1, errorMessage: '本次生成失败，请重试' },
     { taskId: 'internal-cancelled-id', attemptNo: 2, status: 'CANCELLED', version: 2 },
@@ -71,9 +71,9 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await expect(page.getByText('已停止生成', { exact: true })).toBeVisible()
   const messages = page.locator('.messages')
   await expect(messages.getByText(result.answer, { exact: true })).toBeVisible()
-  await expect(messages.getByRole('link', { name: source.title })).toHaveAttribute('href', source.url)
-  await expect(messages).toContainText(source.version)
-  await expect(messages).toContainText(source.locator)
+  await expect(messages.getByRole('link', { name: source.title })).toHaveCount(0)
+  await expect(messages).not.toContainText(source.version)
+  await expect(messages).not.toContainText(source.locator)
   await expect(messages).not.toContainText(/尝试\s*\d|任务编号|rag-v1-|已完成|AI解释|规则 \/ 来源摘要|internal-.*-id/)
   await expect(messages.locator('.meta')).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('simplified-results.png'), fullPage: true, animations: 'disabled' })
@@ -81,7 +81,7 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await page.getByRole('button', { name: '查看', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '历史结果' })
   await expect(dialog).toContainText(result.answer)
-  await expect(dialog).toContainText(source.version)
+  await expect(dialog).not.toContainText(source.version)
   await expect(dialog).not.toContainText(/任务编号|rag-v1-|已完成|AI解释|internal-success-id/)
 })
 
@@ -103,3 +103,39 @@ for (const scenario of [
     await expect(page.locator('.task-result')).not.toContainText(releaseId)
   })
 }
+
+test('knowledge answers hide all evidence and keep the actual answer and fallback notice', async ({ page }) => {
+  const standard = {
+    ...source, id: 'web-rfc', title: '【IETF 官方标准 · 联网来源】RFC 9293',
+    url: 'https://www.rfc-editor.org/rfc/rfc9293.html', version: 'live-web', excerpt: '检索摘要明细'
+  }
+  const old = { ...source, id: 'stats408-example', title: '无关考情标题', url: 'https://www.408os.cn/analysis' }
+  const results = [
+    { ...result, outcome: 'COMPLETED', resolvedTaskType: 'KNOWLEDGE_QA', explanationMode: 'fallback',
+      answer: '以下为来源摘要：\n无关考情正文', references: [old], notice: '旧引用校验未通过，已保留来源摘要。' },
+    { ...result, outcome: 'COMPLETED', resolvedTaskType: 'KNOWLEDGE_QA', explanationMode: 'fallback',
+      answer: '本地资料覆盖不足，已降级为联网解答。\n\n客户端发送 SYN，服务端回复 SYN+ACK，客户端再回 ACK。',
+      references: [standard, old], citationSupport: { status: 'SUPPORTED', checked: 1, supported: 1, ratio: 1 } },
+    { ...result, outcome: 'COMPLETED', resolvedTaskType: 'CHAT', explanationMode: 'fallback',
+      answer: '已联网补查。招生简章已发布。', references: [standard], notice: undefined }
+  ]
+  await page.route('http://127.0.0.1:4173/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const data = path.endsWith('/users/me') ? user : path === '/api/conversations' ? { list: [conversations[0]], total: 1 }
+      : path.endsWith('/messages') ? { conversation: conversations[0], total: results.length, list: results.map((value, index) => ({
+        id: `knowledge-${index}`, sequenceNo: index + 1, content: '请举例说明 TCP 三次握手',
+        attempts: [{ taskId: `knowledge-task-${index}`, attemptNo: 1, status: 'SUCCESS', version: 1, result: value }]
+      })) } : { list: [], total: 0 }
+    await route.fulfill({ json: { code: 0, message: 'ok', data } })
+  })
+  await page.goto('/tasks?conversationId=short')
+  await expect(page.getByText('此历史回答的资料不足，请重新提问以获取新的解答。')).toBeVisible()
+  await expect(page.getByText('本地资料覆盖不足，已降级为联网解答。')).toBeVisible()
+  await expect(page.getByText('客户端发送 SYN，服务端回复 SYN+ACK，客户端再回 ACK。')).toBeVisible()
+  await expect(page.getByText('已联网补查。招生简章已发布。')).toBeVisible()
+  await expect(page.getByText('AI解释暂不可用，已保留资料与规则结果。')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: standard.title })).toHaveCount(0)
+  await expect(page.getByText(/查看依据|学习依据|逐条结论/)).toHaveCount(0)
+  await expect(page.locator('a[href*="408os.cn"]')).toHaveCount(0)
+  await expect(page.locator('.messages')).not.toContainText(/无关考情标题|无关考情正文|检索摘要明细|引用支持度/)
+})

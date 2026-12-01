@@ -46,12 +46,12 @@ assert.equal(new URL(base).hostname, '127.0.0.1');
         let card = turn.locator('.action-card').last();
         await card.getByRole('button', { name: '确认操作' }).waitFor();
         assert.ok((await card.innerText()).includes('涉及 2 题'));
-        assert.ok((await card.innerText()).includes('知识点匹配'));
-        assert.ok((await card.innerText()).includes('语义相关'));
+        // Action cards list targets only; match method stays in the answer text, not the card.
+        assert.equal(await card.locator('li').count(), 2);
         assert.equal((await api('GET', '/marks/favorite?pageNum=1&pageSize=20')).total, 0);
         assert.equal((await turn.innerText()).includes('不得用于检索的解析'), false);
         if (output) { fs.mkdirSync(output, { recursive: true }); await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(output, `questions-preview-${width}.png`), fullPage: true }); }
-        checks.push(`${width}: authorized_wrong_union_labels_and_semantics_preview_hides_answers`);
+        checks.push(`${width}: authorized_wrong_union_preview_lists_targets_hides_answers`);
         await card.getByRole('button', { name: '确认操作' }).click();
         await card.getByText('执行成功', { exact: false }).waitFor();
         const favorites = await api('GET', '/marks/favorite?pageNum=1&pageSize=20');
@@ -85,7 +85,7 @@ assert.equal(new URL(base).hostname, '127.0.0.1');
         card = turn.locator('.action-card').last();
         await card.getByRole('button', { name: '开始练习', exact: true }).waitFor();
         assert.ok((await card.innerText()).includes('排序专项练习'));
-        assert.ok((await card.innerText()).includes('涉及 5 题'));
+        assert.ok((await card.innerText()).includes('本批 5 题'));
         assert.equal(await turn.locator('.task-result .markdown').innerText().then(text => text.includes('隔离排序题')), false);
         assert.equal(await card.locator('details[open]').count(), 0);
         assert.equal((await api('GET', '/practice/sessions/page?pageNum=1&pageSize=20')).total, 1);
