@@ -3,10 +3,12 @@ package com.kaoyan.service.impl;
 import com.kaoyan.common.ApiException;
 import com.kaoyan.config.AgentProperties;
 import com.kaoyan.dto.agent.AgentResponse;
+import com.kaoyan.entity.Question;
 import com.kaoyan.entity.Task;
 import com.kaoyan.entity.PracticeRecord;
 import com.kaoyan.feign.AgentFeignClient;
 import com.kaoyan.mapper.*;
+import com.kaoyan.service.ResultResourceLinks;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -24,6 +26,7 @@ class TaskServiceImplTest {
     AgentFeignClient agent = mock(AgentFeignClient.class);
     PracticeRecordMapper records = mock(PracticeRecordMapper.class);
     TaskMapper tasks = mock(TaskMapper.class);
+    QuestionMapper questions = mock(QuestionMapper.class);
     TaskServiceImpl service;
     TaskStore store;
 
@@ -32,13 +35,15 @@ class TaskServiceImplTest {
         assistant.setCurrentNamespace("test");
         TableInfoHelper.initTableInfo(assistant, Task.class);
         TableInfoHelper.initTableInfo(assistant, PracticeRecord.class);
+        TableInfoHelper.initTableInfo(assistant, Question.class);
         var users = mock(UserMapper.class);
         var user = new com.kaoyan.entity.User(); user.setId(1L);
         when(users.selectById(1L)).thenReturn(user);
         store = new TaskStore(tasks, new AgentProperties());
         service = spy(new TaskServiceImpl(agent, new AgentProperties(), users, records, store,
             new WrongQuestionTutorContext(records, tasks),
-            new com.kaoyan.service.ReferenceSourcePolicy(new AgentProperties(), new com.fasterxml.jackson.databind.ObjectMapper())));
+            new com.kaoyan.service.ReferenceSourcePolicy(new AgentProperties(), new com.fasterxml.jackson.databind.ObjectMapper()),
+            new ResultResourceLinks(mock(DocumentMapper.class), questions, mock(SchoolMapper.class))));
         ReflectionTestUtils.setField(service, "baseMapper", tasks);
         when(tasks.insert(any(Task.class))).thenReturn(1);
         when(tasks.updateById(any(Task.class))).thenReturn(1);
@@ -85,6 +90,58 @@ class TaskServiceImplTest {
         assertDoesNotThrow(() -> TaskServiceImpl.validateResponse(task, valid));
         var invalid = response("test", Map.of("answer", "补充", "clarificationOptions", List.of(Map.of("label", "选择", "reply", " "))));
         assertThrows(IllegalStateException.class, () -> TaskServiceImpl.validateResponse(task, invalid));
+    }
+
+    @Test void relatedQuestionsAreOptionalAndMustMatchTheStrictItemSchema() {
+        var task = new Task(); task.setId("test"); task.setTaskType("KNOWLEDGE_QA");
+        var valid = Map.of("questionId", 3_000_000_000L, "version", 1, "title", "题".repeat(4000));
+        var second = Map.of("questionId", 1, "version", 2, "title", "第二题");
+        for (var items : List.of(List.of(), List.of(valid, second))) {
+            assertDoesNotThrow(() -> TaskServiceImpl.validateResponse(task,
+                    response("test", Map.of("answer", "解释", "relatedQuestions", items))));
+        }
+        for (Object invalid : List.of(valid, List.of(valid, second, second), List.of("题目"),
+                List.of(Map.of("questionId", 0, "version", 1, "title", "题")),
+                List.of(Map.of("questionId", 1, "version", -1, "title", "题")),
+                List.of(Map.of("questionId", 1.0, "version", 1, "title", "题")),
+                List.of(Map.of("questionId", 1, "version", "1", "title", "题")),
+                List.of(Map.of("questionId", 1, "version", 1, "title", " ")),
+                List.of(Map.of("questionId", 1, "version", 1, "title", "题".repeat(4001))),
+                List.of(Map.of("questionId", 1, "version", 1, "title", "题", "answer", "A")))) {
+            assertThrows(IllegalStateException.class, () -> TaskServiceImpl.validateResponse(task,
+                    response("test", Map.of("answer", "解释", "relatedQuestions", invalid))), invalid.toString());
+        }
+    }
+
+    @Test void synchronousResultDiscardsForgedLinksAndSavesOnlyRecheckedQuestionLinks() {
+        var question = new Question();
+        question.setId(91L);
+        question.setActive(1);
+        question.setReviewStatus("APPROVED");
+        question.setVersion(4);
+        when(questions.selectList(any())).thenReturn(List.of(question));
+        var related = List.of(Map.of("questionId", 91, "version", 4, "title", "相关题目"));
+        var json = new com.fasterxml.jackson.databind.ObjectMapper();
+        when(agent.chat(anyString(), any())).thenAnswer(call -> {
+            var request = (com.kaoyan.dto.agent.AgentRequest) call.getArgument(1);
+            String release = "rag-v1-1234567890abcdef";
+            return json.convertValue(Map.of("taskId", request.getTaskId(), "status", "SUCCESS", "releaseId", release,
+                    "references", List.of(), "result", Map.of("answer", "解释", "outcome", "COMPLETED",
+                            "resolvedTaskType", "KNOWLEDGE_QA", "explanationMode", "rules", "releaseId", release,
+                            "relatedQuestions", related, "resourceLinks", List.of(Map.of("type", "document", "id", 99)))),
+                    AgentResponse.class);
+        });
+        var saved = service.submit(1L, "KNOWLEDGE_QA", Map.of("query", "相关知识点"));
+        assertEquals("SUCCESS", saved.getStatus());
+        assertEquals(related, saved.getResultPayload().get("relatedQuestions"));
+        assertEquals(List.of(Map.of("type", "question", "id", 91L, "title", "相关题目")),
+                saved.getResultPayload().get("resourceLinks"));
+        verify(tasks).updateById(saved);
+
+        when(questions.selectList(any())).thenReturn(List.of());
+        var noMatches = service.submit(1L, "KNOWLEDGE_QA", Map.of("query", "相关知识点"));
+        assertEquals("SUCCESS", noMatches.getStatus());
+        assertFalse(noMatches.getResultPayload().containsKey("resourceLinks"));
     }
 
     @Test void candidateEvidenceLevelsAndScoreHistoryWithoutCitations() {

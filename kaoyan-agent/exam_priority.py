@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -27,7 +28,7 @@ HOT_SCORE_RANK = 10
 # 2026-11-19: lowered from 5 to 1 for classroom demos.
 SMALL_SAMPLE = 1
 HIGH_FREQUENCY_YEARS = 15
-SOURCE_NOTE = "真题累计分为第三方统计，口径未公开"
+SOURCE_NOTE = "第三方统计，口径未公开，仅宜比较相对高低"
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,26 @@ class ExamChapter:
     @property
     def label(self) -> str:
         """Display label `科目·章节`."""
+        return f"{self.subject}·{self.name}"
+
+
+@dataclass(frozen=True)
+class ExamPoint:
+    """One named knowledge point with the page's aggregate statistics."""
+
+    subject: str
+    name: str
+    total_score: int
+    present_years: int
+
+    @property
+    def high_frequency(self) -> bool:
+        """Use the same high-frequency threshold as the chapter trend."""
+        return self.present_years >= HIGH_FREQUENCY_YEARS
+
+    @property
+    def label(self) -> str:
+        """Display the subject and point together."""
         return f"{self.subject}·{self.name}"
 
 
@@ -107,6 +128,15 @@ class ExamReference:
         if {chapter for _, chapter in self.keywords} != set(chapters.values()):
             raise ValueError("EXAM_CHAPTER_MAP_INVALID")
         self.chapters = tuple(chapters.values())
+        points = []
+        for rows in data.get("knowledgePointTiers", {}).values():
+            for row in rows:
+                count, score = _int(row["yearCount"]), _int(row["score"])
+                if count is None or not 1 <= count <= len(years) or score is None:
+                    raise ValueError("EXAM_DATA_INVALID")
+                points.append(ExamPoint(row["subject"], row["name"], score, count))
+        points.extend(ExamPoint(row["subject"], row["name"], 0, 0) for row in data.get("neverTested", []))
+        self.points = tuple(points)
         self.max_score = max(chapter.total_score for chapter in self.chapters)
         self.top_scored = self.by_exam_score(HOT_SCORE_RANK)
 
@@ -128,6 +158,41 @@ class ExamReference:
     def by_exam_score(self, limit: int) -> tuple[ExamChapter, ...]:
         """Chapters with the highest third-party cumulative score."""
         return tuple(sorted(self.chapters, key=lambda c: (-c.total_score, c.subject, c.name))[:limit])
+
+    def exam_focus(self, question: str) -> ExamChapter | ExamPoint | None:
+        """Find one named topic, preferring the longest overlapping configured name."""
+        hits: dict[tuple[int, int], set[ExamChapter | ExamPoint]] = {}
+        for topic in (*self.chapters, *self.points):
+            for match in _named_matches(question, topic.name):
+                hits.setdefault(match.span(), set()).add(topic)
+        spans: set[int] = set()
+        topics: set[ExamChapter | ExamPoint] = set()
+        # Equal spans can represent names shared by different subjects.
+        for start, end in sorted(hits, key=lambda hit: hit[0] - hit[1]):
+            if spans.isdisjoint(range(start, end)):
+                spans.update(range(start, end))
+                topics.update(hits[start, end])
+        if topics:
+            return next(iter(topics)) if len(topics) == 1 else None
+        chapter = self.chapter_of(question)
+        if chapter and any(
+            mapped == chapter and len(word) > 1 and _named_matches(question, word)
+            for word, mapped in self.keywords
+        ):
+            return chapter
+        return None
+
+
+def _named_matches(question: str, name: str) -> list[re.Match[str]]:
+    """Keep short chapter names and ASCII tokens from matching inside other words."""
+    pattern = re.escape(name)
+    if name[0].isascii():
+        pattern = r"(?<![a-z0-9])" + pattern
+    if name[-1].isascii():
+        pattern += r"(?![a-z0-9])"
+    if len(name) == 1:
+        pattern += r"(?=\s*(?:在|考|常考|历年|真题|的?(?:考情|考频)|章|累计|高频|[？?]|$))"
+    return list(re.finditer(pattern, question, re.I))
 
 
 @lru_cache(maxsize=1)

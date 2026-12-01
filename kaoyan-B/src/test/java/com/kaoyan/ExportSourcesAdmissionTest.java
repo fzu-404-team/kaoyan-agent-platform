@@ -173,6 +173,8 @@ class ExportSourcesAdmissionTest {
         var result = json.readTree("""
             {"outcome":"COMPLETED","explanationMode":"rules","resolvedTaskType":"CHAT","answer":"已找到库内信息。",
              "references":[],"admissionLinks":{"schoolCode":"pku"},
+             "resourceLinks":[{"type":"document","id":45231,"title":"PRIVATE_RESOURCE_LINK"}],
+             "relatedQuestions":[{"questionId":45232,"version":1,"title":"PRIVATE_RELATED_QUESTION"}],
              "schoolCatalog":{"school":{"id":17,"name":"北京大学","province":"北京","level":"985"},
                "targetYear":2027,"availableYears":[2027],"total":1,"warnings":[],
                "details":[{"id":1,"year":2027,"majorCode":"081200","majorName":"计算机科学与技术","remark":"采集待核实",
@@ -211,6 +213,10 @@ class ExportSourcesAdmissionTest {
             assertTrue(text.contains("专业合计，各方向共用"), format);
             assertTrue(text.contains("采集待核实"), format);
             assertTrue(text.indexOf("库内信息") < text.indexOf("招生官网链接"), format);
+            for (String hidden : List.of("resourceLinks", "relatedQuestions", "PRIVATE_RESOURCE_LINK",
+                    "PRIVATE_RELATED_QUESTION", "45231", "45232")) {
+                assertFalse(text.contains(hidden), format + ": " + hidden);
+            }
         }
     }
 

@@ -79,6 +79,11 @@ export interface AssistantEvidence {
   matchMethod?: 'LABEL' | 'SEMANTIC'; matchTopic?: string; summary?: string
   resource?: { type: 'question' | 'document' | 'practice' | 'stats'; id?: string | number }
 }
+export interface ResourceLink {
+  type: 'document' | 'question' | 'school'
+  id: number | string
+  title: string
+}
 export interface HistoricalComparison {
   programId: string; status: string; year?: number; score?: number; gap?: number; notice: string
   source?: { title: string; url: string; locator: string; version: string; retrievedAt: string }
@@ -117,6 +122,7 @@ export interface TaskResult {
   outcome: 'COMPLETED' | 'NEEDS_INPUT' | 'UNSUPPORTED'; answer: string
   resolvedTaskType: Task['taskType']; explanationMode: 'rules' | 'ai' | 'fallback'; fallbackReason?: FallbackReason
   releaseId: string; references: SourceReference[]; followUp?: string[]; notice?: string
+  resourceLinks?: ResourceLink[]
   candidates?: SchoolCandidate[]; unverifiedCandidates?: SchoolCatalogCandidate[]
   profileSnapshot?: { examYear?: number }
   coverage?: string; weakPoints?: string[]; accuracy?: number

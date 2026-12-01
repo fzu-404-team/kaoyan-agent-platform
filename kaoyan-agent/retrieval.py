@@ -6,18 +6,32 @@ import math
 import os
 import re
 from collections import Counter
-from threading import Lock
 from pathlib import Path
-from typing import Literal
+from threading import Lock
+from typing import Literal, Self
 from urllib.parse import urlparse
 from uuid import NAMESPACE_URL, uuid5
+
 from pydantic import Field, model_validator
+
 from core.errors import ToolUnavailable
 from schemas import Reference, StrictModel
 from source_policy import ReferenceSourcePolicy, exam_statistics_url, knowledge_source_label
 
 log = logging.getLogger(__name__)
 SEARCHABLE_STATUSES = frozenset({"verified", "user_approved"})
+
+
+class QuestionStemMetadata(StrictModel):
+    """Whitelist the fields exported with a reviewed question stem."""
+
+    kind: Literal["question_stem"]
+    questionId: int = Field(gt=0, strict=True)
+    version: int = Field(gt=0, strict=True)
+    subject: str = Field(min_length=1)
+    knowledgePoint: str
+    difficulty: str = Field(min_length=1)
+    sourceType: str = Field(min_length=1)
 
 
 class Document(StrictModel):
@@ -42,28 +56,34 @@ class Document(StrictModel):
         return self.originalReviewStatus or self.reviewStatus
 
     @model_validator(mode="after")
-    def trusted_metadata(self):
+    def trusted_metadata(self) -> Self:
+        """Enforce publication, source and domain-specific data requirements."""
         if self.originalReviewStatus is not None and self.reviewStatus != "verified":
             raise ValueError("只有统一状态的资料可保存原审核状态")
         status = self.source_review_status
         catalog = status == "catalog_approved" and self.domain == "school"
         scores = status == "user_approved" and self.domain == "school"
-        if self.domain not in {"knowledge", "school"} or (status != "verified" and not catalog and not scores):
+        if self.domain not in {"knowledge", "school", "question"} or (status != "verified" and not catalog and not scores):
             raise ValueError("资料领域与审核状态不兼容")
+        if not all((self.id, self.title, self.locator, self.version, self.retrievedAt, self.license)):
+            raise ValueError("来源元数据不完整")
+        if self.domain == "question":
+            if self.url:
+                raise ValueError("题干资料不得携带链接")
+            stem = QuestionStemMetadata.model_validate(self.metadata)
+            self.subject = stem.subject
+            self.metadata = stem.model_dump()
+            return self
         if scores:
             # User-provided statistics have no public source page; an empty URL
             # keeps them out of link rendering and formal citations.
             if self.url or self.metadata.get("kind") != "score_statistics":
                 raise ValueError("用户批准的分数统计不得携带链接且须标明类型")
-            if not all((self.id, self.title, self.locator, self.version, self.retrievedAt, self.license)):
-                raise ValueError("来源元数据不完整")
             return self
         parsed = urlparse(self.url)
         schemes = {"https", "http"} if catalog else {"https"}
         if parsed.scheme not in schemes or not parsed.hostname or parsed.username is not None or parsed.password is not None:
             raise ValueError("来源链接格式不合法")
-        if not all((self.id, self.title, self.locator, self.version, self.retrievedAt, self.license)):
-            raise ValueError("来源元数据不完整")
         return self
 
     def evidence_level(self) -> str | None:
@@ -72,7 +92,7 @@ class Document(StrictModel):
         Catalog records qualify only for ordinary admission with an https source;
         special plans and http sources remain catalog clues (2026-11-19 contract).
         """
-        if self.domain == "knowledge" and self.archived_exam_statistics:
+        if self.domain == "question" or (self.domain == "knowledge" and self.archived_exam_statistics):
             return None
         if self.source_review_status == "verified":
             return "OFFICIAL_VERIFIED"
@@ -90,9 +110,10 @@ class Document(StrictModel):
         """Keep imported third-party statistics for provenance, outside evidence."""
         return self.id.startswith("stats408-") or exam_statistics_url(self.url)
 
-    def reference(self):
+    def reference(self) -> Reference:
+        """Build a formal citation only for documents eligible as evidence."""
         if self.evidence_level() is None:
-            raise ValueError("目录线索不能用作正式引用")
+            raise ValueError("资料不能用作正式引用")
         fields = self.model_dump(include=set(Reference.model_fields) - {"excerpt"})
         label = knowledge_source_label(self.url) if self.domain == "knowledge" else None
         if label:
@@ -131,13 +152,18 @@ class BM25Index:
             self.doc_freq.update(set(values))
         self.total = len(chunks)
 
-    def search(self, query, limit=5, subject=None):
+    def search(
+        self, query: str, limit: int = 5, subject: str | None = None, *,
+        short_topics: tuple[str, ...] = (),
+    ) -> list[Document]:
+        """Rank domain chunks, permitting selected one-character question topics."""
         if not self.total:
             return []
         candidates = set(bm25_tokens(query))
         # Multi-character queries must match a bigram or ASCII word. Single
         # Chinese characters are too common ("次" in "层次") to be useful.
         wanted = {term for term in candidates if len(term) > 1} or candidates
+        wanted.update(short_topics)
         ranked = []
         for index, chunk in enumerate(self.chunks):
             if subject and chunk.subject != subject:
@@ -234,6 +260,7 @@ class Corpus:
         if not self.documents or len({d.id for d in self.documents}) != len(self.documents):
             raise ValueError("资料为空或编号重复")
         self.by_id = {d.id: d for d in self.documents}
+        self.has_question_stems = any(d.domain == "question" for d in self.documents)
         self.archived_exam_ids = frozenset(d.id for d in self.documents if d.archived_exam_statistics)
         self.chunks = []
         for d in self.documents:
@@ -267,7 +294,11 @@ class Corpus:
                 if index is None:
                     index = BM25Index([chunk for chunk in self.chunks if chunk.domain == domain])
                     self._bm25[domain] = index
-        return index.search(query, limit, subject)
+        short_topics = (
+            tuple(term for term in subject_terms(query)[1] if len(term) == 1)
+            if domain == "question" else ()
+        )
+        return index.search(query, limit, subject, short_topics=short_topics)
 
 
 class FastEmbedEncoder:
@@ -291,8 +322,10 @@ class VectorIndex:
         from qdrant_client import QdrantClient
         self.settings, self.corpus, self.encoder = settings, corpus, encoder
         self.local_files_only = local_files_only
+        self.domains = frozenset(chunk.domain for chunk in corpus.chunks)
         fingerprint = hashlib.sha256((corpus.checksum + settings.EMBEDDING_MODEL).encode()).hexdigest()[:24]
         self.collection = "kaoyan_" + fingerprint
+        self.question_collection = self.collection + "_question"
         self.marker = settings.RAG_INDEX / (self.collection + ".ready.json")
         if local_files_only and not self.marker.is_file():
             raise ToolUnavailable("向量索引尚未构建，请先执行 ingest.py")
@@ -313,39 +346,55 @@ class VectorIndex:
                 local_files_only=self.local_files_only)
         return self.encoder.encode(texts)
 
-    def build(self):
-        from qdrant_client import models as m
+    def build(self) -> None:
+        """Index question stems separately, publishing readiness after both writes."""
         archive = self.marker.with_suffix(".corpus.json")
         if not archive.exists():
             with archive.open("x", encoding="utf-8") as out:
                 json.dump(self.corpus.records, out, ensure_ascii=False, indent=2)
+        groups = {
+            self.collection: [d for d in self.corpus.chunks if d.domain != "question"],
+            self.question_collection: [d for d in self.corpus.chunks if d.domain == "question"],
+        }
+        populated = {name: chunks for name, chunks in groups.items() if chunks}
         if self.marker.exists():
-            if not self.client.collection_exists(self.collection):
+            if any(not self.client.collection_exists(name) for name in populated):
                 raise ToolUnavailable("集合缺失，请使用新索引目录重建")
             return
-        if self.client.collection_exists(self.collection):
-            self.client.delete_collection(self.collection)
-        vectors = self.encode([d.content for d in self.corpus.chunks])
-        self.client.create_collection(self.collection,
-            vectors_config=m.VectorParams(size=len(vectors[0]), distance=m.Distance.COSINE))
-        self.client.upsert(self.collection, wait=True, points=[m.PointStruct(
-            id=str(uuid5(NAMESPACE_URL, d.id)), vector=v, payload={"chunkId": d.id,
-                "domain": d.domain, "subject": d.subject, "releaseId": self.corpus.release_id})
-            for d, v in zip(self.corpus.chunks, vectors)])
+        for name, chunks in populated.items():
+            self._build_collection(name, chunks)
         temp = self.marker.with_suffix(".tmp")
         temp.write_text(json.dumps({"checksum": self.corpus.checksum,
-            "model": self.settings.EMBEDDING_MODEL, "chunks": len(vectors)}), encoding="utf-8")
+            "model": self.settings.EMBEDDING_MODEL, "chunks": len(self.corpus.chunks)}), encoding="utf-8")
         os.replace(temp, self.marker)
+
+    def _build_collection(self, name: str, chunks: list[Document]) -> None:
+        from qdrant_client import models as m
+
+        if self.client.collection_exists(name):
+            self.client.delete_collection(name)
+        vectors = self.encode([d.content for d in chunks])
+        self.client.create_collection(name,
+            vectors_config=m.VectorParams(size=len(vectors[0]), distance=m.Distance.COSINE))
+        self.client.upsert(name, wait=True, points=[m.PointStruct(
+            id=str(uuid5(NAMESPACE_URL, d.id)), vector=v, payload={"chunkId": d.id,
+                "domain": d.domain, "subject": d.subject, "releaseId": self.corpus.release_id})
+            for d, v in zip(chunks, vectors, strict=True)])
 
     def search(self, query, domain, limit=5, subject=None):
         from qdrant_client import models as m
         if not self.marker.exists():
             raise ToolUnavailable("向量索引尚未构建，请先执行 ingest.py")
+        if domain not in self.domains:
+            return []
+        collection = self.question_collection if domain == "question" else self.collection
+        if domain == "question" and not self.client.collection_exists(collection):
+            raise ToolUnavailable("题干向量索引缺失，请先执行 ingest.py")
         conditions = [m.FieldCondition(key="domain", match=m.MatchValue(value=domain)),
                       m.FieldCondition(key="releaseId", match=m.MatchValue(value=self.corpus.release_id))]
         if subject:
             conditions.append(m.FieldCondition(key="subject", match=m.MatchValue(value=subject)))
-        hits = self.client.query_points(self.collection, query=self.encode([query])[0],
+        hits = self.client.query_points(collection, query=self.encode([query])[0],
             query_filter=m.Filter(must=conditions), limit=limit,
             score_threshold=self.settings.RAG_MIN_SCORE).points
         # Archived indexes can still return points for withdrawn statistics.

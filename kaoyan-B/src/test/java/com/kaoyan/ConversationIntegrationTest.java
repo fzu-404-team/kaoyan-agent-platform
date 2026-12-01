@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kaoyan.config.AgentProperties;
 import com.kaoyan.service.ConversationService;
+import com.kaoyan.service.ResultResourceLinks;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -16,6 +17,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 import java.io.*;
 import java.net.*;
 import java.net.http.*;
@@ -41,6 +43,7 @@ class ConversationIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired ConversationService service;
+    @Autowired ResultResourceLinks resourceLinks;
     @Autowired AgentProperties agentProperties;
     @MockitoBean StringRedisTemplate redis;
     static Process python;
@@ -270,6 +273,91 @@ class ConversationIntegrationTest {
                 "input",Map.of("query","source-policy-fixture:"+mode)),200);
             assertEquals("SUCCESS",sync.path("status").asText(),sync.toString());
             assertEquals(saved.path("result").path("references"),sync.path("resultPayload").path("references"));
+        }
+    }
+
+    @Test void publishedReferenceLinkIsSavedByBothPathsAndHistoryKeepsItsSnapshot() throws Exception {
+        String token = privateAccount(), id = conversation(token);
+        String query = "source-policy-fixture:github";
+        int documentId = 981200;
+        jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                documentId, "合成来源", "https://github.com/PRIVATE_URL_MARKER", "PUBLISHED");
+        try {
+            String task = send(token, id, query, "published-reference").path("taskId").asText();
+            var chat = finish(token, id);
+            assertEquals("SUCCESS", chat.path("status").asText(), chat.toString());
+            var expected = json.valueToTree(List.of(Map.of("type", "document", "id", documentId, "title", "合成来源")));
+            assertEquals(expected, chat.path("result").path("resourceLinks"));
+            assertEquals(json.valueToTree(List.of(Map.of("target", "DOCUMENTS"))), chat.path("result").path("navigation"));
+
+            var sync = call(token, "POST", "/tasks", Map.of("taskType", "KNOWLEDGE_QA", "input", Map.of("query", query)), 200);
+            assertEquals("SUCCESS", sync.path("status").asText(), sync.toString());
+            assertEquals(expected, sync.path("resultPayload").path("resourceLinks"));
+
+            jdbc.update("UPDATE document SET status='DRAFT' WHERE id=?", documentId);
+            assertEquals(expected, latest(token, id).path("result").path("resourceLinks"));
+            for (String taskId : List.of(task, sync.path("id").asText())) {
+                assertEquals(expected, call(token, "GET", "/tasks/" + taskId, null, 200)
+                        .path("resultPayload").path("resourceLinks"));
+            }
+            var fresh = call(token, "POST", "/tasks", Map.of("taskType", "KNOWLEDGE_QA", "input", Map.of("query", query)), 200);
+            assertEquals("SUCCESS", fresh.path("status").asText());
+            assertFalse(fresh.path("resultPayload").has("resourceLinks"));
+        } finally {
+            jdbc.update("DELETE FROM document WHERE id=?", documentId);
+        }
+    }
+
+    @Test
+    @Transactional
+    void resourceLinksRequireExactCatalogMatchesAndRespectEachLimit() {
+        long base = 981300L;
+        String url = "https://github.com/catalog-link/";
+        List<Map<String, Object>> references = new ArrayList<>(List.of(
+                Map.of("title", "Catalog 0", "url", url + "lowercase-title"),
+                Map.of("title", "Catalog 0", "url", url + "LOWERCASE-URL"),
+                Map.of("title", "Catalog draft", "url", url + "draft")));
+        jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                base + 20, "catalog 0", url + "lowercase-title", "PUBLISHED");
+        jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                base + 21, "Catalog 0", url + "lowercase-url", "PUBLISHED");
+        jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                base + 22, "Catalog draft", url + "draft", "DRAFT");
+        for (int i = 0; i < 4; i++) {
+            jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                    base + i, "Catalog " + i, url + i, "PUBLISHED");
+            jdbc.update("INSERT INTO school(id,name) VALUES(?,?)", base + i, "Catalog School " + i);
+            references.add(Map.of("title", "Catalog " + i, "url", url + i));
+        }
+        for (int i = 0; i < 5; i++) {
+            jdbc.update("INSERT INTO question(id,version,active,review_status) VALUES(?,?,?,?)",
+                    base + i, 2, i == 3 ? 0 : 1, i == 2 ? "PENDING_REVIEW" : "APPROVED");
+        }
+        var result = new LinkedHashMap<String, Object>();
+        result.put("references", references);
+        result.put("relatedQuestions", List.of(Map.of("questionId", base, "version", 2, "title", "题干甲"),
+                Map.of("questionId", base + 1, "version", 2, "title", "题干乙")));
+        result.put("candidates", List.of(Map.of("school", "catalog school 0"), Map.of("school", "Catalog School 0 "),
+                Map.of("school", "Catalog School 0")));
+        result.put("unverifiedCandidates", List.of(Map.of("school", "未收录的院校"), Map.of("school", "Catalog School 0"),
+                Map.of("school", "Catalog School 1"), Map.of("school", "Catalog School 2"), Map.of("school", "Catalog School 3")));
+        resourceLinks.attachTo(result);
+        assertEquals(List.of(
+                Map.of("type", "document", "id", base, "title", "Catalog 0"),
+                Map.of("type", "document", "id", base + 1, "title", "Catalog 1"),
+                Map.of("type", "document", "id", base + 2, "title", "Catalog 2"),
+                Map.of("type", "question", "id", base, "title", "题干甲"),
+                Map.of("type", "question", "id", base + 1, "title", "题干乙"),
+                Map.of("type", "school", "id", base, "title", "Catalog School 0"),
+                Map.of("type", "school", "id", base + 1, "title", "Catalog School 1"),
+                Map.of("type", "school", "id", base + 2, "title", "Catalog School 2")), result.get("resourceLinks"));
+
+        for (long invalidId : List.of(base + 2, base + 3, base + 4, base + 5)) {
+            var invalid = new LinkedHashMap<String, Object>();
+            invalid.put("relatedQuestions", List.of(Map.of("questionId", invalidId,
+                    "version", invalidId == base + 4 ? 1 : 2, "title", "不匹配的题目")));
+            resourceLinks.attachTo(invalid);
+            assertFalse(invalid.containsKey("resourceLinks"), Long.toString(invalidId));
         }
     }
 

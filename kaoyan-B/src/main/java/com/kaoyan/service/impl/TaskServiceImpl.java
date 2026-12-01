@@ -12,6 +12,7 @@ import com.kaoyan.entity.*;
 import com.kaoyan.feign.AgentFeignClient;
 import com.kaoyan.mapper.*;
 import com.kaoyan.service.RecommendationScoreReferences;
+import com.kaoyan.service.ResultResourceLinks;
 import com.kaoyan.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +43,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements Ta
     private final TaskStore store;
     private final WrongQuestionTutorContext tutorContext;
     private final com.kaoyan.service.ReferenceSourcePolicy sourcePolicy;
+    private final ResultResourceLinks resourceLinks;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private com.kaoyan.service.AssistantPrivacyService privacy;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
@@ -98,6 +100,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements Ta
                     learningRecommendations.getObject().enrich(userId,result,request.getLearningSnapshot(),"MANUAL");
                 if ("SCHOOL_RECOMMEND".equals(taskType) && recommendationScores != null)
                     recommendationScores.enrich(result, mock);
+                resourceLinks.attachTo(result);
                 task.setResultPayload(result);
             } else task.setErrorMessage("Agent处理失败，请稍后重试");
         } catch (Exception e) {
@@ -272,6 +275,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, Task> implements Ta
                 || response.getReferences() == null || response.getReferences().size() > 20)
             throw new IllegalStateException("Agent result mismatch");
         if (!validFallbackReason(result)) throw new IllegalStateException("Invalid fallback reason");
+        ResultResourceLinks.validateRelatedQuestions(result);
         if (result.containsKey("clarificationOptions")) {
             if (!(result.get("clarificationOptions") instanceof List<?> options) || options.isEmpty() || options.size() > 3)
                 throw new IllegalStateException("Invalid clarification options");

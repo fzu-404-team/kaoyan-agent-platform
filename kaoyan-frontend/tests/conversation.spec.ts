@@ -29,7 +29,7 @@ test('persistent chat, IME input, streaming final, history and responsive drawer
       data = { taskId: 'task-one', messageId: 'message-one' }
     } else if (path.endsWith('/stream')) {
       const proposal = { operation: 'create', title: '线程笔记', content: '# 新笔记\n<script>alert(1)</script>' }
-      const value = { ...result, documentProposal: proposal }
+      const value = { ...result, documentProposal: proposal, resourceLinks: [{ type: 'document', id: 42, title: '进程与线程讲义' }] }
       messages[0].attempts[0] = { taskId: 'task-one', attemptNo: 1, status: 'SUCCESS', version: 3, result: value, draft: {} }
       final = true
       await route.fulfill({ contentType: 'text/event-stream', body:
@@ -53,6 +53,9 @@ test('persistent chat, IME input, streaming final, history and responsive drawer
   expect(sends).toBe(0)
   await input.press('Enter')
   await expect(page.getByText('线程共享地址空间。', { exact: true })).toBeVisible()
+  const documentLink = page.getByRole('link', { name: '在备考资料中查看《进程与线程讲义》', exact: true })
+  await expect(documentLink).toBeVisible()
+  await expect(documentLink).toHaveAttribute('href', '/documents?documentId=42')
   expect(final).toBe(true); expect(sends).toBe(1)
   await page.getByRole('button', { name: '预览笔记建议' }).click()
   const dialog = page.getByRole('dialog')
@@ -64,6 +67,7 @@ test('persistent chat, IME input, streaming final, history and responsive drawer
   expect(saved).toBe(true)
   await page.reload()
   await expect(page.getByText('线程共享地址空间。', { exact: true })).toBeVisible()
+  await expect(documentLink).toHaveAttribute('href', '/documents?documentId=42')
   expect(sends).toBe(1)
   if (info.project.name === 'mobile') {
     await page.getByRole('button', { name: '会话', exact: true }).click()

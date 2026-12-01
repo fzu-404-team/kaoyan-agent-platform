@@ -9,6 +9,7 @@ from time import monotonic
 from agents.base import StructuredAgent
 from agents.clarification import clarification_options
 from agents.guidance import GENERIC_CLARIFICATION, bare_school, bare_school_message, clarification_with_example
+from agents.knowledge import contains_question_answer, local_exam_focus
 from agents.results import ExpertSection, StepContext, contribute, finalize_result
 from core.errors import MODEL_FAILURES, InvalidModelOutput, failure_reason
 from agents.resolver import PlanResolver, validate_plan
@@ -331,6 +332,8 @@ class ConversationCoordinator(StructuredAgent):
                         ),
                         timeout=self.settings.CONVERSATION_SUMMARY_TIMEOUT,
                     )
+                if result.get("relatedQuestions") and contains_question_answer(answer.answer):
+                    raise InvalidModelOutput("question_answer_in_summary")
                 ids = set(answer.sourceIds)
                 if not ids <= set(references):
                     raise InvalidModelOutput("unknown_source")
@@ -468,6 +471,15 @@ class ConversationCoordinator(StructuredAgent):
         """Delegate the existing answer branch and preserve its result contract."""
         req, resolution = state
         original = req.userInput
+        if (resolution.action == "KNOWLEDGE_QA" and not resolution.clarification
+                and original == resolution.standaloneQuery and req.attempt is None
+                and (focus := local_exam_focus(original)) is not None):
+            conditions = self.base(req, resolution)
+            result = await self.engine.run(
+                req.model_copy(update={"taskType": "KNOWLEDGE_QA"}), exam_focus=focus,
+            )
+            result.update(conditions=conditions, standaloneQuery=resolution.standaloneQuery)
+            return self.finish(result, resolution)
         public = (
             public_subquestion(original)
             if self.settings.knowledge_web_enabled and original == resolution.standaloneQuery else None

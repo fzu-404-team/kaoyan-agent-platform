@@ -23,9 +23,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:chain;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER",
+    "spring.datasource.url=jdbc:h2:mem:chain;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER,YEAR",
     "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa", "spring.datasource.password=",
-    "spring.sql.init.mode=always", "spring.sql.init.schema-locations=classpath:schema-chain.sql",
+    "spring.sql.init.mode=always",
+    "spring.sql.init.schema-locations=classpath:schema-chain.sql,classpath:schema-practice.sql,classpath:schema-school-test.sql",
     "jwt.secret=test-only-jwt-secret-0123456789abcdefghijklmnopqrstuvwxyz",
     "kaoyan.agent.internal-key=test-only-internal-key-123456", "kaoyan.agent.minute-task-limit=100",
     "kaoyan.agent.daily-task-limit=100", "oss.endpoint=", "oss.access-key-id=", "oss.access-key-secret="

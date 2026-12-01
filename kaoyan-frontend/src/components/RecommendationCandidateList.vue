@@ -29,11 +29,16 @@
       <p v-if="'explanation' in program && (showLegacyExplanation || ['SUPPORTED', 'PARTIAL'].includes(program.citationSupport?.status ?? ''))">
         {{ program.explanation }}
       </p>
+      <p v-if="schoolLinks?.has(program.school)">
+        <router-link :to="schoolLinks.get(program.school)!">院校详情</router-link>
+      </p>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
+
 import type { RecommendationScoreReference, SchoolCandidate, SchoolCatalogCandidate, ScoreMatch } from '@/types/api'
 import { TIER_LABELS, scoreMatchLine, signed } from '@/utils/score-match'
 
@@ -44,6 +49,7 @@ const TIER_TAG_TYPES: Record<ScoreMatch['tier'], 'danger' | 'primary' | 'success
 defineProps<{
   programs: (SchoolCandidate | SchoolCatalogCandidate)[]
   scores: Record<string, RecommendationScoreReference>
+  schoolLinks?: ReadonlyMap<string, RouteLocationRaw>
   showLegacyExplanation?: boolean
 }>()
 

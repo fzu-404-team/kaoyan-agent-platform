@@ -6,6 +6,7 @@ import com.kaoyan.entity.*;
 import com.kaoyan.feign.AgentFeignClient;
 import com.kaoyan.mapper.*;
 import com.kaoyan.common.ApiException;
+import com.kaoyan.service.ResultResourceLinks;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -21,7 +22,8 @@ class TaskServiceTest {
     TaskStore store = mock(TaskStore.class);
     TaskServiceImpl service = new TaskServiceImpl(agent, new AgentProperties(), users, attempts, store,
         new WrongQuestionTutorContext(attempts, mock(TaskMapper.class)),
-        new com.kaoyan.service.ReferenceSourcePolicy(new AgentProperties(), new com.fasterxml.jackson.databind.ObjectMapper()));
+        new com.kaoyan.service.ReferenceSourcePolicy(new AgentProperties(), new com.fasterxml.jackson.databind.ObjectMapper()),
+        new ResultResourceLinks(mock(DocumentMapper.class), mock(QuestionMapper.class), mock(SchoolMapper.class)));
 
     @BeforeEach void setup() {
         User user = new User(); user.setId(1L); user.setExamYear(2027); user.setTargetMajor("081200");

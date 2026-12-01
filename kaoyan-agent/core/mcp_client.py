@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from typing import Literal
 
 from mcp import StdioServerParameters, types
 
@@ -18,8 +19,9 @@ from core.mcp_contract import (
 from core.mcp_runtime import OwnedMcpClient
 from core.runtime import retrieval_budget
 from retrieval import Corpus, Document
+from schemas import RELATED_QUESTION_LIMIT
 from source_policy import ReferenceSourcePolicy
-from tools.knowledge import RetrievalHit, SearchParameters
+from tools.knowledge import McpSearchParameters, RetrievalHit, SearchParameters
 from tools.registry import ValidatedTool
 
 
@@ -57,27 +59,31 @@ class McpKnowledgeClient(OwnedMcpClient):
         if tool.name != TOOL_NAME:
             raise ValueError("MCP_TOOL_CATALOG_CHANGED")
         if (
-            tool.inputSchema != input_schema()
+            tool.inputSchema not in (input_schema(), input_schema(allow_questions=True))
             or tool.outputSchema != output_schema()
         ):
             raise ValueError("MCP_TOOL_SCHEMA_CHANGED")
 
-    def validate_result(self, value: object) -> list[Document]:
+    def validate_result(
+        self, value: object, domain: Literal["knowledge", "question"] = "knowledge",
+    ) -> list[Document]:
         """Check bounds, version, provenance and exact current corpus membership."""
         checked_size(value)
         result = KnowledgeResult.model_validate(value)
         if (
             result.releaseId != self.corpus.release_id
             or result.retrievalBackend != self.config.RAG_BACKEND
+            or (domain == "question" and len(result.documents) > RELATED_QUESTION_LIMIT)
         ):
             raise ValueError("MCP_EVIDENCE_VERSION_MISMATCH")
         seen: set[str] = set()
         for document in result.documents:
-            self.policy.validate_url(document.url)
+            if domain == "knowledge":
+                self.policy.validate_url(document.url)
             expected = self.corpus.chunk_by_id.get(document.id)
             base_id = document.id.split("#", 1)[0]
             if (
-                document.domain != "knowledge"
+                document.domain != domain
                 or expected is None
                 or document != expected
                 or base_id in seen
@@ -86,17 +92,28 @@ class McpKnowledgeClient(OwnedMcpClient):
             seen.add(base_id)
         return result.documents
 
-    async def search(self, query: str, subject: str | None = None) -> list[Document]:
+    async def search(
+        self, query: str, subject: str | None = None, *, domain: Literal["knowledge", "question"] = "knowledge",
+    ) -> list[Document]:
         """Make one bounded attempt; cancellation never replaces the shared session."""
-        parameters = SearchParameters(query=query, subject=subject)
+        parameters = McpSearchParameters(query=query, subject=subject, domain=domain)
 
         def decode(value: object) -> list[Document]:
-            documents = self.validate_result(value)
+            documents = self.validate_result(value, domain)
             if subject and any(document.subject != subject for document in documents):
                 raise ValueError("MCP_EVIDENCE_SCOPE_MISMATCH")
             return documents
 
-        return await self.invoke(parameters.model_dump(), retrieval_budget.get(), decode)
+        # The question expert makes a single optional read. Keep the existing
+        # knowledge allowance available even when two experts run concurrently.
+        budget = retrieval_budget.get() if domain == "knowledge" else None
+        return await self.invoke(parameters.model_dump(exclude_defaults=True), budget, decode)
+
+    async def search_questions(self, query: str, subject: str | None = None) -> list[Document]:
+        """Search the question-only index through the existing owned MCP session."""
+        if not self.corpus.has_question_stems:
+            return []
+        return await self.search(query, subject, domain="question")
 
 
 class McpKnowledgeSearchTool(ValidatedTool):

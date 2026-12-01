@@ -24,6 +24,7 @@ from llm_client import ModelClient, quota_exempt, request_model_calls, stream_si
 from question_search import IndexRequest, QuestionIndex, SearchRequest
 from retrieval import Corpus, Retriever
 from schemas import ChatRequest, ChatResponse, ConversationRequest
+from tools.knowledge import QuestionStemSearchTool
 from workflows import Workflows
 
 log = logging.getLogger(__name__)
@@ -61,7 +62,12 @@ def create_app(settings=None, model=None, retriever=None, question_index=None):
             log.warning("admissionMcpConfigFailure=%s", type(error).__name__)
             admission_status = McpStatus(True, McpState.UNAVAILABLE, McpErrorCode.START_FAILED)
     admission_tool = AdmissionLinksTool(admission_client) if admission_client is not None else None
-    engine = Workflows(settings, corpus, retriever, model, knowledge_search, admission_tool)
+    question_search = (
+        QuestionStemSearchTool(retriever, client_search=mcp_client.search_questions)
+        if mcp_client is not None else None
+    )
+    engine = Workflows(settings, corpus, retriever, model, knowledge_search, admission_tool,
+                       question_search=question_search)
     conversation = ConversationWorkflow(engine)
     question_index = question_index or QuestionIndex(settings)
 

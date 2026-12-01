@@ -71,6 +71,7 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await expect(page.getByText('已停止生成', { exact: true })).toBeVisible()
   const messages = page.locator('.messages')
   await expect(messages.getByText(result.answer, { exact: true })).toBeVisible()
+  await expect(messages.getByRole('navigation', { name: '相关页面' })).toHaveCount(0)
   await expect(messages.getByRole('link', { name: source.title })).toHaveCount(0)
   await expect(messages).not.toContainText(source.version)
   await expect(messages).not.toContainText(source.locator)
@@ -81,8 +82,62 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await page.getByRole('button', { name: '查看', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '历史结果' })
   await expect(dialog).toContainText(result.answer)
+  await expect(dialog.getByRole('navigation', { name: '相关页面' })).toHaveCount(0)
   await expect(dialog).not.toContainText(source.version)
   await expect(dialog).not.toContainText(/任务编号|rag-v1-|已完成|AI解释|internal-success-id/)
+})
+
+test('saved resource links use internal pages and exact candidate names', async ({ page }) => {
+  const candidate = {
+    programId: 'program-one', school: '南京审计大学', college: '计算机学院', major: '计算机科学与技术',
+    majorCode: '081200', year: 2027, degreeType: 'academic', region: '江苏', studyMode: 'full_time',
+    examSubjects: ['408'], matchedConditions: [], pendingChecks: [], sourceIds: [], explanation: '',
+  }
+  const resultPayload = {
+    ...result, resolvedTaskType: 'CHAT',
+    candidates: [candidate, { ...candidate, programId: 'program-two', school: '南京审计大学（分校）' }],
+    resourceLinks: [
+      { type: 'document', id: 18, title: '队列讲义' },
+      { type: 'question', id: '19', title: '循环队列' },
+      { type: 'school', id: '20', title: candidate.school },
+      { type: 'school', id: 0, title: '无效院校' },
+      { type: 'school', id: '../documents', title: '非法路径' },
+    ],
+  }
+  const question = {
+    id: 19, subject: '数据结构', content: '循环队列如何区分队空与队满？',
+    optionA: '选项一', optionB: '选项二', optionC: '选项三', optionD: '选项四',
+    answer: 'B', analysis: '这是一段不应显示的解析。',
+  }
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const data = path.endsWith('/users/me') ? user
+      : path === '/api/tasks' ? { total: 1, list: [{ id: 'linked-task', taskType: 'CHAT', status: 'SUCCESS', resultPayload }] }
+      : path === '/api/questions/19' ? question : { list: [], total: 0 }
+    await route.fulfill({ json: { code: 0, message: 'ok', data } })
+  })
+  await page.goto('/tasks/history')
+  await page.getByRole('button', { name: '查看', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '历史结果' })
+  const links = dialog.getByRole('navigation', { name: '相关页面' })
+  await expect(links.getByRole('link')).toHaveCount(3)
+  await expect(links.getByRole('link', { name: '在备考资料中查看《队列讲义》', exact: true })).toHaveAttribute('href', '/documents?documentId=18')
+  const questionLink = links.getByRole('link', { name: '在题库中查看：循环队列', exact: true })
+  await expect(questionLink).toHaveAttribute('href', '/practice?questionId=19')
+  await expect(links.getByRole('link', { name: '查看院校详情：南京审计大学', exact: true })).toHaveAttribute('href', '/schools/20')
+  const cards = dialog.locator('.program')
+  await expect(cards.filter({ has: page.getByRole('heading', { name: candidate.school, exact: true }) })
+    .getByRole('link', { name: '院校详情', exact: true })).toHaveAttribute('href', '/schools/20')
+  await expect(cards.filter({ has: page.getByRole('heading', { name: '南京审计大学（分校）', exact: true }) })
+    .getByRole('link', { name: '院校详情', exact: true })).toHaveCount(0)
+  await expect(dialog.getByText(source.locator, { exact: true })).toHaveCount(0)
+  await questionLink.click()
+  await expect(page).toHaveURL('/practice?questionId=19')
+  const preview = page.getByRole('dialog', { name: '题目（未作答不展示答案）' })
+  await expect(preview).toContainText(question.content)
+  await expect(preview).toContainText(question.optionD)
+  await expect(preview).not.toContainText(question.analysis)
+  await expect(preview).not.toContainText(/答案\s*[：:]\s*B/)
 })
 
 for (const scenario of [
