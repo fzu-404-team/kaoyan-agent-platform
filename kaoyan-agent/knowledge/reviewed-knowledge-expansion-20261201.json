@@ -1,0 +1,576 @@
+[
+  {
+    "id": "expansion-ds-graph-representation",
+    "domain": "knowledge",
+    "title": "图的邻接矩阵与邻接表",
+    "subject": "数据结构",
+    "url": "https://github.com/krahets/hello-algo/blob/e6bd76fb753374929829a9cfb1d330d4c85ad82e/docs/chapter_graph/graph.md",
+    "locator": "9.1「图的表示」下的「邻接矩阵」「邻接表」（作者 靳宇栋（krahets）与《Hello 算法》贡献者）",
+    "version": "git-blob-c38240b0f75e7d554f7a997dfd0a0a514e9b59b2",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://creativecommons.org/licenses/by-nc-sa/4.0/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "图",
+      "邻接矩阵",
+      "邻接表",
+      "顶点",
+      "无向图"
+    ],
+    "metadata": {
+      "author": "靳宇栋（krahets）与《Hello 算法》贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "docs/chapter_graph/graph.md",
+      "chapter": "图"
+    },
+    "content": "表示图时，可先给每个顶点分配一个下标。对于无权图，邻接矩阵用两个下标定位行和列，在对应格子保存是否存在边。若图无向，同一条边在交换行列后仍然存在，因此矩阵沿主对角线对称。已知两个顶点的下标，直接读一个格子就能判断它们是否相邻。但即使许多顶点互不相邻，矩阵也要为所有顶点对分配位置，空间随顶点数的平方增长。邻接表则给每个顶点保存实际相邻的顶点，空缺的边不占表项。逐项访问一个顶点的邻居时，可直接走它的表；采用普通链表实现时，判断指定顶点是不是邻居通常需要扫描这张表。边很少时，节省空间与查询单条边的代价可以分别比较。"
+  },
+  {
+    "id": "expansion-ds-graph-traversal",
+    "domain": "knowledge",
+    "title": "图的广度优先遍历与访问标记",
+    "subject": "数据结构",
+    "url": "https://github.com/krahets/hello-algo/blob/e6bd76fb753374929829a9cfb1d330d4c85ad82e/docs/chapter_graph/graph_traversal.md",
+    "locator": "9.3「广度优先遍历」的算法实现、顺序问答与复杂度分析（作者 靳宇栋（krahets）与《Hello 算法》贡献者）",
+    "version": "git-blob-d98272b90d5e2693574612ce77be0ba59a9abf70",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://creativecommons.org/licenses/by-nc-sa/4.0/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "图",
+      "广度优先遍历",
+      "BFS",
+      "顶点",
+      "访问标记",
+      "队列"
+    ],
+    "metadata": {
+      "author": "靳宇栋（krahets）与《Hello 算法》贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "docs/chapter_graph/graph_traversal.md",
+      "chapter": "图"
+    },
+    "content": "用广度优先遍历从一个顶点出发时，先把起点记为已发现并加入队列。每次取出队首，再按邻接表顺序检查它的邻居。遇到尚未发现的顶点，先做标记，再排到队尾。这样若两个已发现的顶点都与同一个新顶点相邻，后一次检查就不会重复把它入队。队列先进先出，离起点较近的一层会先处理，同一层内部的访问顺序随邻居的检查顺序变化。队列清空时，起点可达的部分已经遍历完。若无向图连通且采用邻接表表示，每个顶点入队和出队各一次，每条边从两端各扫描一次，总时间与顶点数和边数之和同阶；保存队列和访问标记的额外空间与顶点数同阶。"
+  },
+  {
+    "id": "expansion-ds-sort-quicksort",
+    "domain": "knowledge",
+    "title": "快速排序的基准划分",
+    "subject": "数据结构",
+    "url": "https://github.com/krahets/hello-algo/blob/e6bd76fb753374929829a9cfb1d330d4c85ad82e/docs/chapter_sorting/quick_sort.md",
+    "locator": "11.5 开头的哨兵划分及「算法流程」「算法特性」（作者 靳宇栋（krahets）与《Hello 算法》贡献者）",
+    "version": "git-blob-3ba71abfaaf967cbe29cec2fc207b9f149f47967",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://creativecommons.org/licenses/by-nc-sa/4.0/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "快速排序",
+      "基准数",
+      "哨兵划分",
+      "分治",
+      "不稳定排序"
+    ],
+    "metadata": {
+      "author": "靳宇栋（krahets）与《Hello 算法》贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "docs/chapter_sorting/quick_sort.md",
+      "chapter": "排序"
+    },
+    "content": "快速排序先选出一个基准数，再重新排列当前区间。划分结束后，基准左边的元素不大于它，右边的元素不小于它，左右两边此时各自仍可能无序。接下来独立处理基准左右的子区间，只剩一个元素或没有元素时就结束。划分时会交换元素，最后把基准放到分界处的一次交换就可能改变相等元素的先后位置，所以原文给出的实现不保证排序稳定。若各层划分较均衡，递归层数随元素个数的对数增长，每层合计处理的元素数与原数组长度同阶。若每次只有一边有元素且只少掉一个基准，递归层数会随数组长度线性增长，总比较工作量可达到平方量级。"
+  },
+  {
+    "id": "expansion-ds-sort-mergesort",
+    "domain": "knowledge",
+    "title": "归并排序如何合并两个有序区间",
+    "subject": "数据结构",
+    "url": "https://github.com/krahets/hello-algo/blob/e6bd76fb753374929829a9cfb1d330d4c85ad82e/docs/chapter_sorting/merge_sort.md",
+    "locator": "11.6「算法流程」「算法特性」（作者 靳宇栋（krahets）与《Hello 算法》贡献者）",
+    "version": "git-blob-ae8254dc19cd423cd9c8958a21b7781051a469ed",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://creativecommons.org/licenses/by-nc-sa/4.0/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "归并排序",
+      "有序区间",
+      "辅助数组",
+      "稳定排序"
+    ],
+    "metadata": {
+      "author": "靳宇栋（krahets）与《Hello 算法》贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "docs/chapter_sorting/merge_sort.md",
+      "chapter": "排序"
+    },
+    "content": "数组版归并排序先把待排序区间从中间分成左右两段，递归处理到每段只剩一个元素，再从下往上归并。当左右两段都已有序时，各用一个指针指向下一项，比较这两项并把较小的写入临时数组，然后推进对应指针。一段先用完，就顺序接上另一段剩下的元素。遇到相等键时，先收左段中的元素，可以保留这些元素在原数组中的相对次序。合并结束再把临时结果放回当前区间。整个数组在同一递归层上合并的总工作量与元素数同阶，二分产生对数级层数，所以总时间是线性对数量级。这一数组实现还需要线性大小的辅助空间。"
+  },
+  {
+    "id": "expansion-co-isa-format",
+    "domain": "knowledge",
+    "title": "Beta 指令格式中的操作码、寄存器和立即数",
+    "subject": "计算机组成原理",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+    "locator": "9.1.1「Beta ALU Instructions」「Beta ALU Instructions with Constant」（作者 Chris Terman / MIT OpenCourseWare）",
+    "version": "sha256-c637d80a03aaa9f144af20fc5fe5df9a61d78b019822aa78eb3c6a32b9dc599a",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "指令系统",
+      "指令格式",
+      "操作码",
+      "立即数",
+      "Beta",
+      "符号扩展"
+    ],
+    "metadata": {
+      "author": "Chris Terman / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+      "chapter": "指令系统"
+    },
+    "content": "Beta 的两种指令格式都占 32 位。以算术逻辑操作为例，最高端的 6 位是操作码，用于区分运算及所用的格式。两个操作数都来自寄存器时，用 3 个各 5 位的编号分别指定 2 个源寄存器和 1 个目的寄存器。带立即数的格式仍然保留目的寄存器编号和第一个源寄存器编号，改用低 16 位保存第二个操作数。这个常量采用补码，能直接写入的范围是 -32768～32767。参与 32 位运算前，要将立即数的最高位复制到新增加的高 16 位，原来的低 16 位保持原样。解题时可以先判断第二个操作数的来源，再解释怎样读取这一段编码。"
+  },
+  {
+    "id": "expansion-co-isa-effective-address",
+    "domain": "knowledge",
+    "title": "Beta 装载和存储指令怎样计算有效地址",
+    "subject": "计算机组成原理",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+    "locator": "9.1.1「Beta Load and Store Instructions」「Using LD and ST」（作者 Chris Terman / MIT OpenCourseWare）",
+    "version": "sha256-c637d80a03aaa9f144af20fc5fe5df9a61d78b019822aa78eb3c6a32b9dc599a",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "指令系统",
+      "寻址",
+      "有效地址",
+      "基址",
+      "偏移",
+      "Beta"
+    ],
+    "metadata": {
+      "author": "Chris Terman / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-004-computation-structures-spring-2017/pages/c9/c9s1/",
+      "chapter": "指令系统"
+    },
+    "content": "在 Beta 的装载与存储指令中，指令里的寄存器编号先用来选中一个基址寄存器，再读取该寄存器中的值。随后把指令低 16 位的有符号常量扩展到 32 位，与基址相加，所得结果作为发往内存的字节地址。偏移为负时，符号扩展使它参加加法时仍表示负数。两条指令共用这个有效地址计算方法。装载把该地址上的数据交给指令指定的数据寄存器，存储从同一字段选出的寄存器取数据，再将数据写往该地址。做题时可先写出基址与偏移的和，再按装载或存储确定数据从哪里来、到哪里去。"
+  },
+  {
+    "id": "expansion-co-bus-multiplexing",
+    "domain": "knowledge",
+    "title": "总线地址与数据分时复用",
+    "subject": "计算机组成原理",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/726c2f408a9e086ecfcd14b65211676f_MIT6_004s09_lec20.pdf#page=5",
+    "locator": "第20讲，第5页，幻灯片13–14「Multiplexed Bus」（作者 MIT 6.004 课程团队 / MIT OpenCourseWare）",
+    "version": "sha256-69eb265086f12845ad8281b4e97fb5c4dacdee3a5b633149ab70404ae53e6ce4",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "总线",
+      "地址总线",
+      "数据总线",
+      "分时复用",
+      "总线事务",
+      "等待状态"
+    ],
+    "metadata": {
+      "author": "MIT 6.004 课程团队 / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-004-computation-structures-spring-2009/726c2f408a9e086ecfcd14b65211676f_MIT6_004s09_lec20.pdf",
+      "chapter": "总线"
+    },
+    "content": "分时复用总线把地址和数据安排到不同的时段，让两者使用同一组物理连线。以讲义中的同步总线为例，写事务由主模块先驱动地址和写命令，再在共享线上驱动要写入的数据，从模块在结束时给出状态。读事务起初也是主模块驱动地址，但返回的数据要由从模块驱动，因此地址发送后，总线需要留出 1 个周期切换收发方向。如果从模块来不及返回数据，可以延后发出完成信号，让主模块继续等候。在分析这类时序图时，先标出地址阶段和数据阶段，再看各阶段由哪个模块驱动线路。转向周期用来切换驱动方，额外的等待周期则来自从模块尚未完成操作。"
+  },
+  {
+    "id": "expansion-co-bus-arbitration",
+    "domain": "knowledge",
+    "title": "总线仲裁的链式授予与优先顺序",
+    "subject": "计算机组成原理",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/726c2f408a9e086ecfcd14b65211676f_MIT6_004s09_lec20.pdf#page=5",
+    "locator": "第20讲，第5页，幻灯片15「Bus Arbitration: Multiple Bus Masters」（作者 MIT 6.004 课程团队 / MIT OpenCourseWare）",
+    "version": "sha256-69eb265086f12845ad8281b4e97fb5c4dacdee3a5b633149ab70404ae53e6ce4",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "总线",
+      "总线仲裁",
+      "链式查询",
+      "菊花链",
+      "请求",
+      "授予"
+    ],
+    "metadata": {
+      "author": "MIT 6.004 课程团队 / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-004-computation-structures-spring-2009/726c2f408a9e086ecfcd14b65211676f_MIT6_004s09_lec20.pdf",
+      "chapter": "总线"
+    },
+    "content": "多个主模块要使用同一条总线发起事务时，需要先决定由谁获得使用权。链式仲裁用请求线提出请求，再沿模块的连接顺序传递授予信号。每个模块收到上一级送来的授予后，根据自己是否正在请求，决定取得使用权还是把授予传给下一级。因此，两个模块同时等待时，位于授予链前端的请求者会先获准，后面的请求者要等下一次机会。这个例子把模块在链上的位置变成了优先次序。评价这种总线仲裁时，可考虑请求情况相近的模块能否公平地分享总线，单个请求要等多久才会获准，以及模块增多后授予路径和仲裁开销怎样变化。"
+  },
+  {
+    "id": "expansion-os-file-inode-links",
+    "domain": "knowledge",
+    "title": "文件目录项、inode 与硬链接",
+    "subject": "操作系统",
+    "url": "https://ocw.mit.edu/courses/6-828-operating-system-engineering-fall-2012/d5f27426148804c23010be61a49667d7_MIT6_828F12_lec9_notes.pdf#page=2",
+    "locator": "第9讲第1–2页「implications of the API」「directory contents」（作者 MIT 6.828 课程团队 / MIT OpenCourseWare）",
+    "version": "sha256-3b44a5f24f3100f006a0473bf6cc5841a9803f729ca5264378a7b8386fd3a0d3",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "文件管理",
+      "文件目录",
+      "inode",
+      "硬链接",
+      "文件描述符",
+      "目录项"
+    ],
+    "metadata": {
+      "author": "MIT 6.828 课程团队 / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-828-operating-system-engineering-fall-2012/d5f27426148804c23010be61a49667d7_MIT6_828F12_lec9_notes.pdf",
+      "chapter": "文件管理"
+    },
+    "content": "以 xv6 的文件系统为例，目录项保存一个文件名以及对应的索引节点编号。若给同一个文件增加一个硬链接，两个目录项可以有不同的名字，但都指向同一个索引节点。文件的大小等信息集中在这个节点中，两个名称访问的仍是同一个文件。程序已经打开文件时，文件描述符所引用的对象也不会因为目录项被删除而立刻消失。文件系统判断什么时候可以回收，需要同时考虑还有没有目录项指向它，以及打开的引用是否都已释放。做题时可把目录项、打开引用和索引节点画成三种对象，分别标出删除一个名字与关闭一次打开操作会去掉哪条引用。"
+  },
+  {
+    "id": "expansion-os-file-block-bitmap",
+    "domain": "knowledge",
+    "title": "文件管理的空闲块位示图",
+    "subject": "操作系统",
+    "url": "https://ocw.mit.edu/courses/6-828-operating-system-engineering-fall-2012/d5f27426148804c23010be61a49667d7_MIT6_828F12_lec9_notes.pdf#page=2",
+    "locator": "第9讲第2页「on-disk layout」，第3页「how does xv6 write data to a file?」（作者 MIT 6.828 课程团队 / MIT OpenCourseWare）",
+    "version": "sha256-3b44a5f24f3100f006a0473bf6cc5841a9803f729ca5264378a7b8386fd3a0d3",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "文件管理",
+      "位示图",
+      "位图",
+      "空闲块",
+      "存储空间管理",
+      "xv6"
+    ],
+    "metadata": {
+      "author": "MIT 6.828 课程团队 / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-828-operating-system-engineering-fall-2012/d5f27426148804c23010be61a49667d7_MIT6_828F12_lec9_notes.pdf",
+      "chapter": "文件管理"
+    },
+    "content": "在 xv6 的磁盘布局中，文件系统把数据块的使用状态集中存放在位示图中。每个受管理的块对应一个状态位，本例用 0 标记空闲，用 1 标记已占用。写入文件需要新的块时，先在位示图中寻找空闲位置，由位置确定可以分配的块，并把相应位改成占用。文件系统还要把已分配的块记入文件自己的索引信息。位示图的职责是回答哪些块可用，索引信息的职责是回答某个文件从哪些块读取内容。删除文件后，已不再使用的块可以回到空闲集合。读磁盘布局图时，可把保存位示图的区域和保存文件内容的区域分开，再跟踪分配前后改变的是哪一位。"
+  },
+  {
+    "id": "expansion-os-io-disk-scheduling",
+    "domain": "knowledge",
+    "title": "机械磁盘调度为何调整请求顺序",
+    "subject": "操作系统",
+    "url": "https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/pages/week-4/lecture-7-outline/",
+    "locator": "第7讲大纲第7项「Disk Throughput」相关说明与第9项「Concurrency/Scheduling」（作者 MIT 6.033 课程团队 / MIT OpenCourseWare）",
+    "version": "sha256-cfd8a20c996ab43e120b7ca2023bd5774d7855af87b4974115a5a2f919678341",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "磁盘调度",
+      "机械磁盘",
+      "寻道",
+      "吞吐量",
+      "公平性",
+      "设备"
+    ],
+    "metadata": {
+      "author": "MIT 6.033 课程团队 / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-033-computer-system-engineering-spring-2018/pages/week-4/lecture-7-outline/",
+      "chapter": "输入输出管理"
+    },
+    "content": "机械磁盘接到多个读请求时，处理顺序会影响磁头在不同磁道之间移动的开销。直接按到达次序处理，可能使磁头在相隔较远的磁道之间来回移动。讲义举出 5 个并发发出的读请求，用按磁道排列后依次处理来对比逐个按原顺序寻道。多个请求同时待处理时，按位置重排可以减少来回寻道，有机会提高单位时间完成的读请求数量。但重排也会让原本先到达的某些请求等得更久，吞吐量的改善不能直接说明每个请求的等待都缩短。分析这类磁盘调度题时，先确定给出的顺序是请求到达顺序还是磁道访问顺序，再分别比较磁头移动与请求等待。"
+  },
+  {
+    "id": "expansion-os-io-disk-scheduling-policies",
+    "domain": "knowledge",
+    "title": "磁盘调度的 FCFS、SSTF、SCAN 与 C-SCAN",
+    "subject": "操作系统",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-disks.pdf",
+    "locator": "第 37 章 §37.5，第 10–11 页，以及第 16 页 Homework（Simulation）第 4 题（作者 Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau）",
+    "version": "sha256-8bebaab15858c28b7d70c72d97d685103714f423b4581b2e0d5fbb1671764e2b",
+    "retrievedAt": "2026-12-01",
+    "license": "作者免费公开，未采用开放许可；仅依据原文自行撰写中文摘要，不复制原文",
+    "reviewStatus": "verified",
+    "keywords": [
+      "磁盘调度",
+      "机械磁盘",
+      "FCFS",
+      "FIFO",
+      "SSTF",
+      "SCAN",
+      "C-SCAN",
+      "先来先服务",
+      "最短寻道时间优先",
+      "扫描",
+      "循环扫描"
+    ],
+    "metadata": {
+      "author": "Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/~remzi/OSTEP/file-disks.pdf",
+      "chapter": "输入输出管理"
+    },
+    "content": "机械磁盘有多个待处理请求时，FCFS（先来先服务，亦称 FIFO）按请求到达顺序处理。相邻到达的请求可能分布在相距较远的磁道，按到达顺序处理会增加寻道开销。SSTF（最短寻道时间优先）每次从当前磁头位置出发，选择所在磁道最近的请求。如果近处持续有新请求，远处的请求可能一直等不到服务。SCAN（扫描）沿当前方向依次服务沿途请求，到达磁盘端点后掉头，反向行程也服务。C-SCAN（循环扫描）只在固定方向服务，到达端点后回到另一端，回程不服务。因而 SCAN 的往返会让中间磁道相对受益，C-SCAN 可使内外侧磁道的服务机会更均衡。比较调度次序时，需要同时看请求的到达顺序、磁头当前位置及扫描方向。"
+  },
+  {
+    "id": "expansion-os-io-keyboard-buffer",
+    "domain": "knowledge",
+    "title": "键盘设备的中断与内核输入缓冲",
+    "subject": "操作系统",
+    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c18/c18s1/",
+    "locator": "18.1.1「Asynchronous I/O Handling」「Interrupt-based Asynch I/O」（作者 Chris Terman / MIT OpenCourseWare）",
+    "version": "sha256-d77c249c684e737da3b45c4f6e83e31a2511ca8eec160113f807693236936746",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY-NC-SA 4.0；https://ocw.mit.edu/pages/privacy-and-terms-of-use/；保留原作者署名，以相同许可提供自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "设备",
+      "键盘",
+      "内核缓冲",
+      "输入输出管理",
+      "中断",
+      "输入缓冲"
+    ],
+    "metadata": {
+      "author": "Chris Terman / MIT OpenCourseWare",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "/courses/6-004-computation-structures-spring-2017/pages/c18/c18s1/",
+      "chapter": "输入输出管理"
+    },
+    "content": "在讲义的键盘输入例子中，用户按键后，由键盘向处理器发出中断请求。内核的中断处理程序读取字符，把它放进接收键盘输入的进程所对应的内核缓冲区，然后结束本次中断处理。用户程序稍后用读键系统调用取走缓冲中的下一个字符，因此程序取得字符的时刻可以晚于设备发出通知的时刻。字符缓冲区容量有限。如果缓冲区已经满了，讲义倾向保留先前积累的字符，丢弃新的字符并给用户提示。这个缓冲区在设备事件和程序读取之间保存暂时未消费的字符，而设备中断负责通知内核有新事件，两者承担不同的工作。"
+  },
+  {
+    "id": "expansion-net-phy-manchester",
+    "domain": "knowledge",
+    "title": "曼彻斯特编码如何恢复时钟",
+    "subject": "计算机网络",
+    "url": "https://github.com/SystemsApproach/book/blob/ed40b37e5e5845ddc22671c231b57764753fb213/direct/encoding.rst",
+    "locator": "§2.2「Encoding」，NRZ、Manchester 及码元速率段落（作者 Larry Peterson、Bruce Davie 与 Systems Approach 贡献者）",
+    "version": "git-blob-e50139b2a234c369d03d9abaac90cf149f8cda89",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY 4.0；https://creativecommons.org/licenses/by/4.0/；保留原作者署名，依据原文自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "物理层",
+      "曼彻斯特",
+      "时钟恢复",
+      "比特率",
+      "波特率",
+      "NRZ"
+    ],
+    "metadata": {
+      "author": "Larry Peterson、Bruce Davie 与 Systems Approach 贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "direct/encoding.rst",
+      "chapter": "物理层"
+    },
+    "content": "用不归零编码直接把 1 和 0分别表示成两个电平时，连续的相同比特会让线路电平保持不变。接收方若依靠信号跳变来校准采样时刻，这段缺少跳变的时间就可能让时钟逐渐偏离。曼彻斯特编码把每个比特周期分成两个半段，在周期中间安排一次跳变，跳变方向表示比特值。按本书的约定，0 在中点由低变高，1 由高变低。接收方可以利用这个跳变识别比特和恢复时钟。按教材采用的信号速率口径，每个比特需要 2 个信号间隔，因而数据比特率为波特率的 1/2。读题时先确定题面采用哪种方向约定，再解释跳变的作用。"
+  },
+  {
+    "id": "expansion-net-phy-media",
+    "domain": "knowledge",
+    "title": "传输介质如何承载信号",
+    "subject": "计算机网络",
+    "url": "https://github.com/SystemsApproach/book/blob/ed40b37e5e5845ddc22671c231b57764753fb213/direct/perspective.rst",
+    "locator": "§2.1「Technology Landscape」，传输介质分类、波长与调制段落（作者 Larry Peterson、Bruce Davie 与 Systems Approach 贡献者）",
+    "version": "git-blob-260a932b19182731a716e3becd548ec24d8b1cc5",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY 4.0；https://creativecommons.org/licenses/by/4.0/；保留原作者署名，依据原文自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "物理层",
+      "传输介质",
+      "双绞线",
+      "同轴电缆",
+      "光纤",
+      "无线信号",
+      "调制"
+    ],
+    "metadata": {
+      "author": "Larry Peterson、Bruce Davie 与 Systems Approach 贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "direct/perspective.rst",
+      "chapter": "物理层"
+    },
+    "content": "网络传输介质提供信号传播的路径。铜线链路有双绞线和同轴电缆等形式，可用于某些以太网接入或有线连接。光纤既可用于光纤到户，也可作为互联网骨干网的长距离链路。无线链路则让电磁信号在自由空间传播。实际发送的是随时间变化的物理信号，接收端再根据可分辨的变化还原比特。一种理解方法是先看调制怎样利用振幅、频率或相位承载信息，再看编码如何把 二进制数据映射到可区分的信号。对某个确定的传播环境，波长等于信号的传播速度除以频率。比较不同链路时，介质种类与选用的信号表示方法需要分别说明。"
+  },
+  {
+    "id": "expansion-net-link-crc",
+    "domain": "knowledge",
+    "title": "CRC 循环冗余校验的模二除法",
+    "subject": "计算机网络",
+    "url": "https://github.com/SystemsApproach/book/blob/ed40b37e5e5845ddc22671c231b57764753fb213/direct/error.rst",
+    "locator": "§2.4 的「Cyclic Redundancy Check」，生成多项式及除法例图（作者 Larry Peterson、Bruce Davie 与 Systems Approach 贡献者）",
+    "version": "git-blob-527ffbe50ffc044e0e669e460de516d8853bfc73",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY 4.0；https://creativecommons.org/licenses/by/4.0/；保留原作者署名，依据原文自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "数据链路层",
+      "CRC",
+      "循环冗余校验",
+      "模二除法",
+      "生成多项式",
+      "检错"
+    ],
+    "metadata": {
+      "author": "Larry Peterson、Bruce Davie 与 Systems Approach 贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "direct/error.rst",
+      "chapter": "数据链路层"
+    },
+    "content": "循环冗余校验把比特串看成系数只有 0 和 1的多项式。发送方和接收方先约定同一个生成多项式。若生成多项式的次数是 k，就在原消息后补上 k 个 0，再用生成多项式做模二长除法。每步消去最高项时用按位异或运算，求得的余数按约定宽度写到消息尾部。这样生成的发送码字可以被生成多项式整除。接收方对整个收到的码字做同样的除法，余数非 0 即可检出错误。如果错误形成的多项式本身也能被生成多项式整除，即使接收端余数为 0，错误仍可能漏检。练习时可分开写清补 0 位置、余数宽度和接收方参加除法的全部比特。"
+  },
+  {
+    "id": "expansion-net-link-ethernet-collision",
+    "domain": "knowledge",
+    "title": "共享以太网 CSMA/CD 与最小帧长",
+    "subject": "计算机网络",
+    "url": "https://github.com/SystemsApproach/book/blob/ed40b37e5e5845ddc22671c231b57764753fb213/direct/ethernet.rst",
+    "locator": "§2.6 开头的经典共享适用范围与 §2.6.2「Access Protocol」发送算法（作者 Larry Peterson、Bruce Davie 与 Systems Approach 贡献者）",
+    "version": "git-blob-300dee091a6d420c2a22d50928b6ddda037892fa",
+    "retrievedAt": "2026-12-01",
+    "license": "CC BY 4.0；https://creativecommons.org/licenses/by/4.0/；保留原作者署名，依据原文自行撰写的中文摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "数据链路层",
+      "以太网",
+      "CSMA/CD",
+      "冲突检测",
+      "最小帧长",
+      "传播时延"
+    ],
+    "metadata": {
+      "author": "Larry Peterson、Bruce Davie 与 Systems Approach 贡献者",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "direct/ethernet.rst",
+      "chapter": "数据链路层"
+    },
+    "content": "经典共享以太网中，各站先监听线路是否空闲。即使两个站都判断线路空闲，信号从一个站传播到另一个站也需要时间，因此两站仍可能各自开始发送，造成冲突。发送站会在发送期间检测冲突，检测到后先发出干扰序列，再停止当前发送。若两站位于共享网络的两端，近端要等到冲突信息传回来，才能发现本次发送失败。因此要给帧规定最小长度，使发送站在最坏情况下仍有时间发现冲突。教材给出的经典以太网例子中，最小帧为 64 字节，由 14 字节首部、46 字节数据和 4 字节校验组成。这是经典共享链路的分析前提。"
+  },
+  {
+    "id": "expansion-net-ip-fragmentation",
+    "domain": "knowledge",
+    "title": "IPv4 分片偏移、DF 与 MF 标志",
+    "subject": "计算机网络",
+    "url": "https://www.rfc-editor.org/rfc/rfc791.html#section-3.1",
+    "locator": "RFC 791 §§3.1–3.2，首部字段及 Fragmentation and Reassembly（作者 Jon Postel（编））",
+    "version": "RFC 791（1981-09）",
+    "retrievedAt": "2026-12-01",
+    "license": "IETF Trust Legal Provisions；https://trustee.ietf.org/documents/trust-legal-provisions/；依据 RFC 原文自行撰写的中文事实摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "网络层",
+      "IPv4",
+      "IP分片",
+      "分片偏移",
+      "DF",
+      "MF",
+      "重组"
+    ],
+    "metadata": {
+      "author": "Jon Postel（编）",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "RFC 791",
+      "chapter": "网络层"
+    },
+    "content": "当原数据报放不进下一段网络允许的长度时，若允许 IPv4 分片，可以将数据切成若干段发送。分片偏移给出该片数据在原数据报数据部分中的位置，单位是 8 字节，计数从 0 起。切分发生在 8 字节边界，所以除最后一片外，各片的数据部分以 8 字节为整倍数。MF 标志用于标识后面是否还有片，最后一片把它清 0。若 DF 标志置位，则不能做 IPv4 分片。目的端可用标识字段，连同源地址、目的地址和协议字段区分需要合并的各片，再用偏移将数据放回正确的位置。看首部时应分别判断是否允许切分、该片处在何处以及是否还会有后续分片。"
+  },
+  {
+    "id": "expansion-net-ip-longest-prefix",
+    "domain": "knowledge",
+    "title": "IPv4 路由选择的最长前缀匹配",
+    "subject": "计算机网络",
+    "url": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3",
+    "locator": "RFC 1812 §5.2.4.3「Next Hop Address」，Basic Match 与 Longest Match（作者 Fred Baker（编））",
+    "version": "RFC 1812（1995-06）",
+    "retrievedAt": "2026-12-01",
+    "license": "IETF Trust Legal Provisions；https://trustee.ietf.org/documents/trust-legal-provisions/；依据 RFC 原文自行撰写的中文事实摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "网络层",
+      "IPv4",
+      "路由",
+      "最长前缀",
+      "路由表",
+      "前缀长度",
+      "默认路由"
+    ],
+    "metadata": {
+      "author": "Fred Baker（编）",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "RFC 1812",
+      "chapter": "网络层"
+    },
+    "content": "路由器为 IPv4 数据报选择下一跳时，可以先用目的地址筛选路由表。对每项路由，取该路由规定的前缀长度，比较路由前缀与目的地址的相应高位。一项路由只有这些位全部相同才进入候选。若保留的候选覆盖范围有交叠，再取前缀最长的那些路由，因为它们对目的地址限定了更多的位。比如目的地址是 10.0.4.9，同时匹配 10.0.0.0/8 和 10.0.4.0/24，就保留后者；即使另有一个更长的前缀，如果高位对不上，也应在第一步排除。在这一步仍有多条同样长的路由时，最长前缀规则本身还没有决定唯一的下一跳，仍需继续应用后续的选路规则。"
+  },
+  {
+    "id": "expansion-net-app-dns-recursion",
+    "domain": "knowledge",
+    "title": "DNS 递归查询与非递归应答",
+    "subject": "计算机网络",
+    "url": "https://www.rfc-editor.org/rfc/rfc1034.html#section-4.3.1",
+    "locator": "RFC 1034 §4.3.1「Queries and responses」（作者 Paul Mockapetris）",
+    "version": "RFC 1034（1987-11）",
+    "retrievedAt": "2026-12-01",
+    "license": "IETF Trust Legal Provisions；https://trustee.ietf.org/documents/trust-legal-provisions/；依据 RFC 原文自行撰写的中文事实摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "应用层",
+      "DNS",
+      "递归查询",
+      "非递归查询",
+      "迭代查询",
+      "RD",
+      "RA",
+      "转介"
+    ],
+    "metadata": {
+      "author": "Paul Mockapetris",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "RFC 1034",
+      "chapter": "应用层"
+    },
+    "content": "DNS 请求者可以把递归查询交给愿意代查的名字服务器。双方采用递归方式时，服务器负责把查询处理到可返回的结果，可能是所求答案、名称不存在或暂时错误。若使用非递归方式，服务器可以用本地资料回答，也可能返回转介，指向负责更接近目标名称的区域的名字服务器，由请求者决定怎样继续查询。DNS 报文中的 RD 位表达本次查询是否希望递归，RA 位表达回复方对该客户端是否提供递归服务。RA 单独置位只说明服务可用，并不表示本次已经用了递归。标准给出的检查方法是看回复中 RD 与 RA 是否同时置位。区分两种方式时，关注的是由谁继续追踪转介。"
+  },
+  {
+    "id": "expansion-net-app-http-idempotence",
+    "domain": "knowledge",
+    "title": "HTTP 请求方法的幂等性",
+    "subject": "计算机网络",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+    "locator": "RFC 9110 §§9.2.1–9.2.2「Safe Methods」「Idempotent Methods」（作者 Roy T. Fielding、Mark Nottingham、Julian Reschke（编））",
+    "version": "RFC 9110（2022-06）",
+    "retrievedAt": "2026-12-01",
+    "license": "IETF Trust Legal Provisions；https://trustee.ietf.org/documents/trust-legal-provisions/；依据 RFC 原文自行撰写的中文事实摘要。",
+    "reviewStatus": "verified",
+    "keywords": [
+      "应用层",
+      "HTTP",
+      "幂等性",
+      "PUT",
+      "DELETE",
+      "安全方法",
+      "自动重试"
+    ],
+    "metadata": {
+      "author": "Roy T. Fielding、Mark Nottingham、Julian Reschke（编）",
+      "adaptation": "自行撰写的中文摘要",
+      "sourcePath": "RFC 9110",
+      "chapter": "应用层"
+    },
+    "content": "判断一个 HTTP 方法是否幂等，要比较一次请求与多次相同请求对服务器所要求的预期效果。效果相同的方法是幂等的。规范把安全方法以及 PUT、DELETE 列入这一类。例如同一个 PUT 请求在连接断开前可能已经执行，却未能把响应交给客户端。客户端重连并重复同一请求，仍然要求服务器达到原来的目标效果。即使每次返回的响应有所差别，或者服务器为每次请求分别写日志，方法的幂等性也可以成立。对于非幂等请求，客户端通常不应自动重试，除非能确认实际请求语义具有幂等性，或能确认原请求从未生效。判断时应把请求预期效果与附带的记录区分开。"
+  }
+]

@@ -82,7 +82,6 @@ def build_catalog_row(row: dict) -> dict:
         catalogReview=APPROVED_LABEL if pending else REVIEWED_LABEL,
     )
     title = f"{program.school}{program.year}年{program.major} · {program.college}"
-    status = "用户批准接入，原登记待官网核实" if pending else "此前核对过官方目录，以当年官方文件为准"
     if pending:
         locator += "；日期为旧记录接入日期"
     return {
@@ -94,10 +93,39 @@ def build_catalog_row(row: dict) -> dict:
         "version": version,
         "retrievedAt": recorded,
         "license": "保存招生目录短字段和出处供院校查询，原文版权归来源方。",
-        "content": f"{title}，专业代码{program.majorCode}，方向{program.track or '未登记'}。{status}。",
+        "content": catalog_content(program),
         "reviewStatus": "catalog_approved",
         "metadata": program.model_dump(exclude_none=True),
     }
+
+
+DEGREE_TEXT = {"academic": "学术学位", "professional": "专业学位"}
+STUDY_MODE_TEXT = {"full_time": "全日制", "part_time": "非全日制"}
+CATEGORY_TEXT = {"ordinary": "普通统考", "special": "专项计划"}
+
+
+def catalog_content(program: Admission) -> str:
+    """Render the catalog summary from structured fields only.
+
+    Study mode, admission category and exam subjects are spelled out so that
+    full-time/part-time, special-plan and foreign-language variants of the same
+    direction no longer share identical text. Whitespace runs collapse to one
+    space; the metadata itself stays untouched.
+    """
+    status = (
+        "用户批准接入，原登记待官网核实" if program.catalogReview == APPROVED_LABEL
+        else "此前核对过官方目录，以当年官方文件为准"
+    )
+    facts = [
+        f"专业代码{program.majorCode}",
+        DEGREE_TEXT.get(program.degreeType, "学位类型未登记"),
+        STUDY_MODE_TEXT.get(program.studyMode, "学习方式未登记"),
+        CATEGORY_TEXT.get(program.admissionCategory or "", "招考类别未登记"),
+        f"方向{program.track or '未登记'}",
+        "初试" + ("、".join(program.examSubjects) if program.examSubjects else "科目未登记"),
+    ]
+    text = f"{program.school}{program.year}年{program.major} · {program.college}，{'，'.join(facts)}。{status}。"
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def main() -> None:

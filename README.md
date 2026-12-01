@@ -40,6 +40,14 @@ python scripts/build-reviewed-concept-corpus.py \
   --out-dir .cache/reviewed-knowledge
 ```
 
+2026-12-01 起可追加用户批准的资料：用 `--concepts` 传入一个或多个 verified 资料文件，此时不再刷新内置概念。目录正文要换成新模板时，先在现有语料上运行 `scripts/refresh-catalog-content.py`，这一步只重写目录记录的 `content`。同一批资料写入学习资料页使用 `scripts/import-knowledge-documents.py`，流程是默认只读预览，再 `--rehearse` 隔离库预演，最后 `--apply --expected-sha`。本轮补全了院校层次（`scripts/import-school-levels.py`）、扩展了 21 篇知识资料并清洗了目录正文，见[验证记录](docs/data-corpus-cleanup-verification-2026-12-01.md)。
+
+```bash
+python scripts/refresh-catalog-content.py --base <当前语料> --out-dir <输出目录>
+python scripts/build-reviewed-concept-corpus.py --base <上一步输出> \
+  --concepts kaoyan-agent/knowledge/reviewed-knowledge-expansion-20261201.json --out-dir <输出目录>
+```
+
 将 `RAG_DATA` 指向脚本输出的绝对路径。使用 `qdrant` 或 `hybrid` 时，先在独立索引目录离线运行 `kaoyan-agent/ingest.py`，加载时使用同一 `RAG_INDEX`。更新 Agent、Java 和前端后生效。早期版本也可在新版 Agent 上加载，历史第三方统计会被排除出问答检索。
 
 当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端组装的公开问题，并按当前模型授权和原有预算校验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
