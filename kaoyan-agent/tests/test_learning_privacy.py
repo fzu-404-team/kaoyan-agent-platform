@@ -495,4 +495,4 @@ async def test_learning_model_cannot_fabricate_public_sources():
     assert result["references"][0]["id"]=="os-threads#0"
     # 2026-11-03: the excerpt is shown once under the references, not pasted into the body.
     assert "共享地址空间" in result["references"][0]["excerpt"]
-    assert "共享地址空间" not in result["answer"] and "见下方“查看依据”" in result["answer"]
+    assert "共享地址空间" not in result["answer"] and "查看依据" not in result["answer"]

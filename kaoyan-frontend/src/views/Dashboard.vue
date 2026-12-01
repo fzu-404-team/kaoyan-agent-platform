@@ -1,221 +1,215 @@
 <template>
   <div class="page home">
-    <section class="hero">
-      <svg class="hero-art" viewBox="0 0 420 420" aria-hidden="true">
-        <g fill="none" stroke="#2b5ae6" stroke-opacity=".22">
-          <circle cx="210" cy="210" r="60" />
-          <circle cx="210" cy="210" r="100" />
-          <circle cx="210" cy="210" r="140" stroke-dasharray="4 8" />
-          <circle cx="210" cy="210" r="180" />
-        </g>
-        <g fill="#2b5ae6">
-          <circle cx="310" cy="210" r="5" fill-opacity=".55" />
-          <circle cx="140" cy="111" r="4" fill-opacity=".4" />
-          <circle cx="250" cy="383" r="3.5" fill-opacity=".35" />
-          <circle cx="70" cy="250" r="3" fill-opacity=".3" />
-        </g>
-        <circle cx="210" cy="210" r="22" fill="#6d5cff" fill-opacity=".14" />
-      </svg>
-      <div class="hero-head">
-        <h2 class="page-title hero-title">{{ greeting }}，{{ userStore.userInfo?.username }}</h2>
-        <p class="page-sub">今天也要加油上岸</p>
+    <div class="greet">
+      <h2 class="page-title">{{ greeting }}，{{ userStore.userInfo?.username }}</h2>
+    </div>
+
+    <!-- 主角：接着上次做。批次号只是本机便利记录，状态与进度一律向服务端确认 -->
+    <section v-if="resume" class="card resume" aria-labelledby="resume-title">
+      <div class="resume-main">
+        <div class="label">接着上次做</div>
+        <h3 id="resume-title" class="resume-title">{{ resume.title }}</h3>
+        <p class="resume-sub">
+          第 {{ resume.current + 1 }} / {{ resume.cells.length }} 题 · 已提交 {{ resume.submitted }} 题<template v-if="resume.drafts"> · {{ resume.drafts }} 份草稿</template>
+        </p>
+        <div class="cells" aria-hidden="true">
+          <span v-for="(c, i) in resume.cells" :key="i" class="cell" :class="[c, { now: i === resume.current }]">{{ String(i + 1).padStart(2, '0') }}</span>
+        </div>
       </div>
-      <DiagnosticEntry embedded />
+      <div class="resume-act">
+        <el-button type="primary" size="large" @click="continuePractice">继续作答<span class="glyph" aria-hidden="true">↵</span></el-button>
+        <router-link to="/practice">换一组题</router-link>
+      </div>
+    </section>
+    <section v-else class="card resume" aria-labelledby="resume-title">
+      <div class="resume-main">
+        <div class="label">开始今天的一组</div>
+        <h3 id="resume-title" class="resume-title">按科目和难度抽题</h3>
+        <p class="resume-sub">刷题设置会自动带入你上次的选择。</p>
+      </div>
+      <div class="resume-act">
+        <el-button type="primary" size="large" @click="router.push('/practice')">开始刷题<span class="glyph" aria-hidden="true">↵</span></el-button>
+      </div>
     </section>
 
-    <section class="panel" aria-labelledby="today-title">
-      <h3 id="today-title" class="sec-title">今日</h3>
-      <div class="stats">
-        <div v-for="s in stats" :key="s.label" class="stat">
-          <el-icon class="stat-deco" :class="s.tone" :size="120" aria-hidden="true"><component :is="s.icon" /></el-icon>
-          <span class="stat-icon" :class="s.tone" aria-hidden="true"><el-icon :size="20"><component :is="s.icon" /></el-icon></span>
-          <div>
-            <div class="num" :class="{ muted: s.value === '未记录' }">
-              {{ s.value }}<span v-if="s.unit" class="unit">{{ s.unit }}</span>
-            </div>
+    <DiagnosticEntry embedded />
+
+    <div class="home-grid">
+      <section class="plain-sec" aria-labelledby="today-title">
+        <h3 id="today-title" class="sec-title">今日</h3>
+        <div class="kpis">
+          <div v-for="s in stats" :key="s.label" class="kpi">
+            <div class="num">{{ s.value }}<small>{{ s.unit }}</small></div>
             <div class="lbl">{{ s.label }}</div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="quick-title">
-      <h3 id="quick-title" class="sec-title">快捷入口</h3>
-      <div class="grid">
-        <router-link v-for="q in quick" :key="q.path" :to="q.path" class="quick">
-          <span class="q-icon" aria-hidden="true"><el-icon :size="20"><component :is="q.icon" /></el-icon></span>
-          <span class="q-text">
+      </section>
+      <section class="plain-sec" aria-labelledby="quick-title">
+        <h3 id="quick-title" class="sec-title">快捷入口</h3>
+        <nav class="quick-list">
+          <router-link v-for="q in quick" :key="q.path" :to="q.path" class="quick">
             <span class="q-title">{{ q.title }}</span>
             <span class="q-desc">{{ q.desc }}</span>
-          </span>
-          <el-icon class="q-arrow" aria-hidden="true"><ArrowRight /></el-icon>
-        </router-link>
-      </div>
-    </section>
+          </router-link>
+        </nav>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import DiagnosticEntry from '@/components/DiagnosticEntry.vue'
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getTodayStat } from '@/api/stat'
-import {
-  ArrowRight, CircleCheck, EditPen, Folder, Notebook, School, Star, Timer, TrendCharts
-} from '@element-plus/icons-vue'
+import { peekManagedState } from '@/api/learning'
+import { peekSessionDetail } from '@/api/practice'
+import { clearLastSession, loadLastSession } from '@/utils/practice-preferences'
 
+type CellState = 'ok' | 'bad' | 'done' | 'draft' | 'skip' | ''
+
+interface Resume {
+  sessionId: string
+  title: string
+  cells: CellState[]
+  current: number
+  submitted: number
+  drafts: number
+}
+
+const router = useRouter()
 const userStore = useUserStore()
+const account = () => userStore.userInfo?.id ?? userStore.userInfo?.username
 const today = reactive({ questionCount: 0, correctCount: 0, studyMinutes: null as number | null })
+const resume = ref<Resume | null>(null)
 
 // 按本地时间切换问候语
 const hour = new Date().getHours()
 const greeting = hour >= 5 && hour < 11 ? '早上好' : hour >= 11 && hour < 13 ? '中午好' : hour >= 13 && hour < 18 ? '下午好' : '晚上好'
 
-const stats = computed(() => [
-  { label: '今日做题', value: String(today.questionCount || 0), icon: EditPen, tone: 'blue' },
-  { label: '今日答对', value: String(today.correctCount || 0), icon: CircleCheck, tone: 'green' },
-  {
-    label: '今日学习',
-    value: today.studyMinutes == null ? '未记录' : String(today.studyMinutes),
-    unit: today.studyMinutes == null ? undefined : '分钟',
-    icon: Timer,
-    tone: 'gray'
-  }
-])
+// 只展示后端已有的数据：学习时长没有记录时不显示这一项
+const stats = computed(() => {
+  const rate = today.questionCount ? Math.round(today.correctCount / today.questionCount * 100) : 0
+  const list = [
+    { label: '已判作答', value: String(today.questionCount || 0), unit: '题' },
+    { label: '答对', value: String(today.correctCount || 0), unit: '题' },
+    { label: '正确率', value: String(rate), unit: '%' }
+  ]
+  if (today.studyMinutes != null) list.push({ label: '学习', value: String(today.studyMinutes), unit: '分钟' })
+  return list
+})
 
 const quick = [
-  { title: '开始刷题', desc: '按科目和难度抽题', icon: EditPen, path: '/practice' },
-  { title: '错题本', desc: '回看已判错的题目', icon: Notebook, path: '/wrong' },
-  { title: '收藏题目', desc: '重点题目回看', icon: Star, path: '/favorite' },
-  { title: '学习统计', desc: '近 30 天作答趋势', icon: TrendCharts, path: '/stat' },
-  { title: '院校查询', desc: '院校信息与招生链接', icon: School, path: '/schools' },
-  { title: '备考资料', desc: '浏览已发布的资料', icon: Folder, path: '/documents' }
+  { title: '错题本', desc: '回看已判错的题目', path: '/wrong' },
+  { title: '学习统计', desc: '学情画像与作答趋势', path: '/stat' },
+  { title: '院校查询', desc: '院校信息与招生链接', path: '/schools' },
+  { title: '备考资料', desc: '浏览已发布的资料', path: '/documents' }
 ]
 
+/** 向服务端确认上次批次是否仍可继续；已结束、已删除或读取失败时不显示。 */
+async function loadResume() {
+  const last = loadLastSession(account())
+  if (!last) return
+  try {
+    if (last.sessionId.startsWith('L-')) {
+      const state = await peekManagedState(last.sessionId)
+      if (state.state !== 'RUNNING') { clearLastSession(account()); return }
+      const cells: CellState[] = state.items.map(item => item.withdrawn ? 'skip'
+        : item.submitted ? (item.isCorrect === 1 ? 'ok' : item.isCorrect === 0 ? 'bad' : 'done')
+          : item.draftAnswer ? 'draft' : '')
+      resume.value = {
+        sessionId: last.sessionId, title: state.kind === 'DIAGNOSTIC' ? '单选诊断' : last.title, cells,
+        current: Math.min(state.currentIndex, Math.max(cells.length - 1, 0)),
+        submitted: state.items.filter(item => item.submitted).length,
+        drafts: state.items.filter(item => !item.submitted && item.draftAnswer).length
+      }
+    } else {
+      const list = (await peekSessionDetail(last.sessionId)).slice().sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0))
+      if (!list.length || list.every(r => r.isCorrect != null)) { clearLastSession(account()); return }
+      const cells: CellState[] = list.map(r => r.isCorrect === 1 ? 'ok' : r.isCorrect === 0 ? 'bad' : '')
+      resume.value = {
+        sessionId: last.sessionId, title: last.title, cells,
+        current: Math.max(cells.findIndex(c => c === ''), 0),
+        submitted: list.filter(r => r.isCorrect != null).length,
+        drafts: 0
+      }
+    }
+  } catch {
+    resume.value = null
+  }
+}
+
+function continuePractice() {
+  if (resume.value) void router.push(`/practice/session/${resume.value.sessionId}`)
+}
+
+// 主按键上印着 ↵：焦点不在输入框、按钮、链接或弹窗时，回车等同于点主按钮
+function onEnter(event: KeyboardEvent) {
+  if (event.key !== 'Enter' || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return
+  const target = event.target instanceof HTMLElement ? event.target : null
+  if (target?.closest('input, textarea, select, button, a, [role="dialog"]')) return
+  event.preventDefault()
+  if (resume.value) continuePractice()
+  else void router.push('/practice')
+}
+
 onMounted(async () => {
+  window.addEventListener('keydown', onEnter)
+  void loadResume()
   try { Object.assign(today, await getTodayStat()) } catch { /* ignore */ }
 })
+onBeforeUnmount(() => window.removeEventListener('keydown', onEnter))
 </script>
 
 <style scoped lang="scss">
-.home { display: flex; flex-direction: column; gap: 24px; }
+/* 答题纸首页：只有“接着上次做”是卡片，其余直接落在纸面上，用细线分组 */
+.home { display: flex; flex-direction: column; gap: 18px; }
+.greet .page-title { font-size: 28px; }
 
-/* 顶部大卡片：问候语 + 诊断入口 */
-.hero {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; gap: 20px;
-  padding: 28px; border-radius: 20px;
-  background: linear-gradient(120deg, #ffffff 0%, #f5f7ff 52%, #f2f0ff 100%);
-  border: 1px solid #dde5ff;
-  box-shadow: 0 1px 2px rgba(31, 35, 41, .04), 0 18px 40px -28px rgba(43, 90, 230, .45);
+.resume { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: 26px 24px; }
+.label { font-size: 12px; color: var(--ink-3); letter-spacing: .12em; margin-bottom: 8px; }
+.resume-title { font-family: var(--serif); font-size: 26px; line-height: 1.25; margin: 0; }
+.resume-sub { color: var(--ink-2); margin: 6px 0 16px; }
+.cells { display: flex; flex-wrap: wrap; gap: 6px; }
+.cell {
+  position: relative; width: 36px; height: 36px; border-radius: 4px;
+  display: grid; place-items: center; font: 12px var(--mono); color: var(--ink-2);
+  border: 1px solid var(--rule);
 }
-.hero-art {
-  position: absolute; right: -70px; top: -90px; width: 420px; height: 420px; pointer-events: none;
-  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
-}
-.hero-head, .hero :deep(.diagnosis) { position: relative; }
-.hero-title { font-size: 24px; }
+.cell.ok, .cell.bad, .cell.done { background: var(--paper-3); border-color: var(--paper-3); color: var(--ink); }
+.cell.bad { color: var(--red-text); }
+/* 判错：红色 ✕ 填满整格，题号仍可读 */
+.cell.bad::after { content: ""; position: absolute; inset: 4px; pointer-events: none; opacity: .85;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--red) calc(50% - 1px), var(--red) calc(50% + 1px), transparent calc(50% + 1px)); }
+.cell.draft { border-style: dashed; border-color: var(--pen); color: var(--pen); }
+.cell.skip { color: var(--ink-3); background: repeating-linear-gradient(135deg, transparent 0 4px, rgba(35, 33, 29, .06) 4px 6px); }
+.cell.now { border: 2px solid var(--ink); color: var(--ink); font-weight: 700; }
+.resume-act { display: grid; gap: 12px; justify-items: end; }
+.resume-act a { font-weight: 600; font-size: 14px; }
 
-/* 半透明分区面板，背后的布局光晕可以透出 */
-.panel {
-  padding: 20px; border-radius: 20px;
-  background: var(--fx-panel);
-  border: 1px solid rgba(255, 255, 255, .85);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 16px 40px -32px rgba(43, 90, 230, .45);
-}
-.sec-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+.plain-sec { padding-top: 16px; border-top: 1px solid var(--rule); }
+.sec-title { font-family: var(--serif); font-size: 17px; margin: 0 0 14px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 28px; }
+.kpi .num { font-family: var(--serif); font-size: 32px; font-weight: 700; line-height: 1; }
+.kpi .num small { font-family: inherit; font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 3px; }
+.kpi .lbl { color: var(--ink-3); font-size: 12px; margin-top: 6px; }
+.quick-list { display: grid; }
+.quick { display: flex; align-items: baseline; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--paper-2); color: var(--ink); }
+.quick:hover { text-decoration: none; background: var(--paper-2); }
+.quick:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.q-title { font-weight: 600; min-width: 72px; }
+.q-desc { color: var(--ink-3); font-size: 13px; }
 
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.stat {
-  position: relative; overflow: hidden;
-  display: flex; align-items: center; gap: 14px; padding: 18px 20px;
-  background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 14px;
-  box-shadow: var(--fx-shadow-card);
-}
-.stat-deco {
-  position: absolute; right: -18px; bottom: -26px; opacity: .09; pointer-events: none;
-  mask-image: linear-gradient(135deg, transparent 15%, #000 75%);
-}
-.stat-icon {
-  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-  display: grid; place-items: center;
-}
-.blue { color: var(--c-primary-strong); }
-.green { color: #15803d; }
-.gray { color: var(--c-ink-2); }
-.stat-icon.blue { background: linear-gradient(145deg, #f1f5ff, #dde6ff); box-shadow: inset 0 0 0 1px rgba(43, 90, 230, .12); }
-.stat-icon.green { background: linear-gradient(145deg, #eff9f2, #d8efe0); box-shadow: inset 0 0 0 1px rgba(21, 128, 61, .12); }
-.stat-icon.gray { background: linear-gradient(145deg, #f5f6f8, #e6e9ee); box-shadow: inset 0 0 0 1px rgba(31, 35, 41, .06); }
-.stat .num { font-size: 28px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.stat .num.muted { font-size: 18px; font-weight: 600; color: var(--c-ink-2); padding-top: 4px; }
-.stat .num .unit { font-size: 13px; color: var(--c-ink-2); margin-left: 4px; font-weight: 400; }
-.stat .lbl { color: var(--c-ink-2); font-size: 13px; margin-top: 2px; }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-.quick {
-  display: flex; align-items: center; gap: 14px; padding: 18px;
-  color: var(--c-ink); background: var(--c-surface);
-  border: 1px solid var(--c-line); border-radius: 14px;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.quick:hover {
-  color: var(--c-ink);
-  transform: translateY(-2px);
-  border-color: transparent;
-  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #7f9cff, #b3a6ff) border-box;
-  box-shadow: 0 14px 30px -18px rgba(43, 90, 230, .55);
-}
-.quick:focus-visible { outline: 3px solid var(--c-primary-strong); outline-offset: 2px; }
-.q-icon {
-  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
-  display: grid; place-items: center; color: var(--c-primary-strong);
-  background: linear-gradient(145deg, #f1f5ff, #dde6ff); box-shadow: inset 0 0 0 1px rgba(43, 90, 230, .12);
-}
-.q-text { flex: 1; min-width: 0; }
-.q-title { display: block; font-weight: 600; }
-.q-desc { display: block; color: var(--c-ink-2); font-size: 12px; margin-top: 4px; }
-.q-arrow {
-  color: var(--c-primary-strong); opacity: 0; transform: translateX(-4px);
-  transition: opacity .18s ease, transform .18s ease;
-}
-.quick:hover .q-arrow, .quick:focus-visible .q-arrow { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .quick, .q-arrow { transition: none; }
-  .quick:hover { transform: none; }
-}
-
-/* 平板及以下：统计合并为一张三栏卡片，避免 2+1 留空 */
-@media (max-width: 900px) {
-  .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
-    background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 14px;
-    box-shadow: var(--fx-shadow-card);
-  }
-  .stat {
-    flex-direction: column; justify-content: center; text-align: center; gap: 0;
-    padding: 14px 8px; border: 0; border-radius: 0; box-shadow: none; background: transparent;
-  }
-  .stat + .stat { border-left: 1px solid #eef0f3; }
-  .stat-icon, .stat-deco { display: none; }
-  .stat .num { font-size: 22px; }
-  .stat .num.muted { font-size: 15px; }
-  .stat .num .unit { display: block; margin: 0; font-size: 12px; }
-  .stat .lbl { font-size: 12px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* 手机宽度：收紧间距，快捷入口两列 */
-@media (max-width: 640px) {
-  .page.home { padding: 16px; gap: 16px; }
-  .hero { padding: 16px; border-radius: 16px; gap: 12px; }
-  .hero-art { width: 220px; height: 220px; right: -110px; top: -90px; }
-  .hero-title { font-size: 20px; }
-  .hero :deep(.diag-icon) { display: none; }
-  .panel { padding: 12px; border-radius: 18px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .quick { padding: 12px; gap: 10px; min-height: 56px; box-sizing: border-box; }
-  .q-icon { width: 32px; height: 32px; border-radius: 8px; }
-  .q-desc, .q-arrow { display: none; }
+@media (max-width: 760px) {
+  .greet .page-title { font-size: 22px; }
+  .resume { grid-template-columns: 1fr; padding: 18px; }
+  .resume-act { justify-items: stretch; }
+  .resume-act .el-button { width: 100%; }
+  .resume-act a { text-align: center; }
+  .home-grid { grid-template-columns: 1fr; gap: 20px; }
 }
 </style>

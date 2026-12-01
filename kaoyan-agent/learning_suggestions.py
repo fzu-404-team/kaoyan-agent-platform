@@ -6,7 +6,7 @@ from typing import Literal
 
 from core.context import JsonValue, wire_json
 import exam_priority
-from exam_priority import SOURCE_NOTE, try_analyze
+from exam_priority import try_analyze
 
 MAX_CANDIDATES_PER_KIND = 5
 DIFFICULTIES = {"EASY": "简单", "MEDIUM": "中等", "HARD": "困难"}
@@ -130,16 +130,14 @@ def suggestion_candidates(
         for item in exam.priorities[:3]:
             candidates.append(SuggestionCandidate(
                 "PRACTICE_RELATED",
-                f"建议优先复习{item.chapter.label}：本轮区间作答{item.attempts}次、错{item.wrong}次，"
-                f"408真题该章累计{item.chapter.total_score}分（{SOURCE_NOTE}）；先复习相关概念，再通过练习入口预览并确认后作答。",
+                f"建议优先复习{item.chapter.label}：先整理错因，再做同类题检验。",
                 stats_refs,
             ))
         for chapter in exam.untouched_hot[:2]:
             # COLLECT_SAMPLES is reserved for small-sample statements; this is a practice suggestion.
             candidates.append(SuggestionCandidate(
                 "PRACTICE_RELATED",
-                f"{chapter.label}：408真题累计{chapter.total_score}分（{SOURCE_NOTE}），本轮区间没有可对应到该章的作答；"
-                "建议补充该章练习，暂不判断掌握程度。",
+                f"可以补做{chapter.label}的基础题，先摸底再判断是否需要复习。",
                 stats_refs,
             ))
     for source_id, source in list(sources.items())[:MAX_CANDIDATES_PER_KIND]:

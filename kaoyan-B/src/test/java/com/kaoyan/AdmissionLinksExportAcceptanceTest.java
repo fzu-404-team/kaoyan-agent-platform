@@ -114,9 +114,52 @@ class AdmissionLinksExportAcceptanceTest {
         payload.put("candidates", List.of(Map.of("school", "南京审计大学", "major", "计算机科学与技术",
                 "college", "计算机学院", "year", 2027, "explanation", "保留原规则候选说明")));
         String text = export(payload).markdown();
-        assertTrue(text.contains("保留原规则候选说明"));
+        assertFalse(text.contains("保留原规则候选说明"));
+        assertTrue(text.contains("报考年候选"));
         assertTrue(text.contains("计算机科学与技术"));
         assertTrue(text.contains(ENTRY));
         assertFalse(text.contains(OLD_CONCLUSION));
+    }
+
+    @Test void mixedRecommendationsAndHiddenEvidenceUseTheSameProjectionInAllFormats() throws Exception {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("outcome", "COMPLETED");
+        payload.put("explanationMode", "rules");
+        payload.put("answer", "请选择院校。 [S1]\n\n### 查看依据\n附带材料");
+        payload.put("profileSnapshot", Map.of("examYear", 2027));
+        payload.put("candidates", List.of(
+                Map.of("school", "当年样例大学", "major", "计算机科学与技术", "college", "计算机学院",
+                        "year", 2027, "evidenceLevel", "USER_APPROVED"),
+                Map.of("school", "往年样例大学", "major", "计算机科学与技术", "college", "计算机学院",
+                        "year", 2026, "evidenceLevel", "SCORE_HISTORY")));
+        payload.put("unverifiedCandidates", List.of(Map.of("school", "线索样例大学", "major", "计算机科学与技术",
+                "college", "计算机学院", "year", 2027, "catalogReview", "USER_APPROVED")));
+        payload.put("references", List.of(Map.of("url", "https://www.408os.cn/analysis", "excerpt", OLD_EXCERPT)));
+        payload.put("evidence", List.of(Map.of("title", OLD_EXCERPT)));
+        Content content = export(payload);
+        Preview preview = new Preview("groups", content.title(), "历史回答", "now", "later", content.markdown(), List.of());
+        ExportRenderer renderer = new ExportRenderer();
+        for (String format : List.of("md", "docx", "pdf")) {
+            byte[] bytes = renderer.render(preview, format);
+            String text;
+            if ("docx".equals(format)) {
+                try (var doc = new XWPFDocument(new ByteArrayInputStream(bytes));
+                     var reader = new XWPFWordExtractor(doc)) {
+                    text = reader.getText();
+                }
+            } else if ("pdf".equals(format)) {
+                try (var doc = Loader.loadPDF(bytes)) {
+                    text = new PDFTextStripper().getText(doc);
+                }
+            } else text = new String(bytes, StandardCharsets.UTF_8);
+            int current = text.indexOf("报考年候选");
+            int history = text.indexOf("往年分数参考");
+            int clues = text.indexOf("其他目录线索");
+            assertTrue(current >= 0 && current < history && history < clues, format);
+            for (String visible : List.of("当年样例大学", "往年样例大学", "线索样例大学", "2026", "2027"))
+                assertTrue(text.contains(visible), format + " missing " + visible);
+            for (String hidden : List.of("查看依据", "附带材料", "[S1]", OLD_EXCERPT, "408os.cn"))
+                assertFalse(text.contains(hidden), format + " exposed " + hidden);
+        }
     }
 }

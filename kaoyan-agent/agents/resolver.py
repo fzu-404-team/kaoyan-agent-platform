@@ -7,7 +7,9 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
+from agents.knowledge import missing_example_topic
 from agents.planning import (
+    ADMISSION_SPLIT,
     ModelConversationResolution,
     admission_links_plan,
     admission_scope_requested,
@@ -24,6 +26,7 @@ from agents.school_input import (
     stated_conditions,
 )
 from core.errors import MODEL_FAILURES, InvalidModelOutput, failure_reason
+from core.public_questions import ADMISSION_FACT, EXAM_FACT, EXAM_SCOPE, EXPLICIT_LINK, multiple_public_parts, public_subquestion
 from intents import (
     REGIONS,
     YEAR,
@@ -132,7 +135,7 @@ class PlanResolver:
         """Reuse immutable resources and the application's only model adapter."""
         self.engine = engine
         self.keywords = tuple(
-            word for doc in engine.corpus.documents if doc.domain == "knowledge"
+            word for doc in engine.corpus.documents if doc.domain == "knowledge" and not doc.archived_exam_statistics
             for word in doc.keywords
         )
 
@@ -208,13 +211,38 @@ class PlanResolver:
         self, req: ConversationRequest, *, allow_model: bool,
     ) -> ConversationResolution:
         """Build and validate one new plan from local rules or one model parse."""
+        if missing_example_topic(req.userInput):
+            return ConversationResolution(
+                action="KNOWLEDGE_QA", standaloneQuery=req.userInput,
+                clarification="请填写要讲解的知识点。",
+            )
         if admission_scope_requested(req.userInput):
             return ConversationResolution(action="CHAT", standaloneQuery=req.userInput)
-        local = local_orchestration(req)
+        public = (
+            public_subquestion(req.userInput)
+            if self.engine.settings.knowledge_web_enabled and req.attempt is None else None
+        )
+        if (self.engine.settings.knowledge_web_enabled and req.attempt is None
+                and public is None and multiple_public_parts(req.userInput)):
+            return ConversationResolution(action="CHAT", standaloneQuery=req.userInput,
+                clarification="本轮有多项独立的公开问题，请先选一个问题查询。")
+        local = local_orchestration(req, public)
+        if (public and public.kind == "admission" and public.text == req.userInput.strip()
+                and local and local.clarification == ADMISSION_SPLIT):
+            local = ConversationResolution(action="KNOWLEDGE_QA", standaloneQuery=req.userInput)
         if local is None and req.attempt is not None:
             local = ConversationResolution(action="WRONG_QUESTION_TUTOR", standaloneQuery=req.userInput)
         if local is None:
             local = IntentResolver.local_plan(req.userInput, req.pageContext, req.document is not None)
+        if local is None and public:
+            local = ConversationResolution(action="KNOWLEDGE_QA", standaloneQuery=req.userInput)
+        if local is None and self.engine.settings.knowledge_web_enabled and req.attempt is None:
+            if ADMISSION_FACT.search(req.userInput) and not EXPLICIT_LINK.search(req.userInput):
+                local = ConversationResolution(action="CHAT", standaloneQuery=req.userInput,
+                    clarification="请补充要查询的院校全名、招生年份及专业名称或代码。")
+            elif EXAM_FACT.search(req.userInput) and EXAM_SCOPE.search(req.userInput):
+                local = ConversationResolution(action="CHAT", standaloneQuery=req.userInput,
+                    clarification="请明确要查询的考试、年份或统计范围。")
         if local is None and (self.condition_supplement(req.userInput) or combo_supplement(req.userInput)):
             # A generic model clarification must not discard explicit conditions.
             local = self.fallback(req)
@@ -263,8 +291,11 @@ class PlanResolver:
         if local is None:
             local = self.fallback(req)
         if school_route(local.action, {step.agent for step in local.steps}):
+            local_text = req.userInput
+            if local.steps and public and public.text != local_text.strip():
+                local_text = local_text.replace(public.text, "", 1)
             local = local.model_copy(update={
-                "conditionPatch": stated_conditions(req.userInput, self.engine.programs, quotes),
+                "conditionPatch": stated_conditions(local_text, self.engine.programs, quotes),
                 **({"standaloneQuery": req.userInput} if local.action == "SCHOOL_RECOMMEND" else {}),
             })
         elif isinstance(local, ModelConversationResolution) or local.conditionPatch.model_fields_set:
@@ -303,6 +334,11 @@ class PlanResolver:
         """Project a unified plan into the capabilities of the old sync endpoint."""
         conversation = ConversationRequest.model_validate(req.model_dump())
         plan = await self.resolve(conversation, allow_model=allow_model)
+        if (not plan.clarification and self.engine.settings.knowledge_web_enabled
+                and plan.action != "SCHOOL_RECOMMEND"
+                and (plan.action == "SCHOOL_LOOKUP" or any(step.agent == "KNOWLEDGE" for step in plan.steps))
+                and public_subquestion(req.userInput or "")):
+            return "KNOWLEDGE_QA"
         return plan.action if not plan.clarification and not plan.steps and plan.action in {
             "KNOWLEDGE_QA", "SCHOOL_RECOMMEND",
         } else "CHAT"

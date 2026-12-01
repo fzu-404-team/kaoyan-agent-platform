@@ -85,9 +85,9 @@ const upload = async (opt: any) => {
 
 <style scoped>
 .head { display: flex; align-items: center; padding: 24px; }
-.big { background: var(--c-primary); color: #fff; }
+.big { background: var(--paper-3); color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 26px; }
 .head-info { margin-left: 16px; flex: 1; }
-.uname { font-size: 18px; font-weight: 700; }
+.uname { font-family: var(--serif); font-size: 20px; font-weight: 700; }
 .sec-title { font-size: 15px; font-weight: 600; margin: 0 0 16px; }
 .form-hint { font-size: 12px; line-height: 1.5; color: var(--el-text-color-secondary); margin-top: 4px; }
 </style>

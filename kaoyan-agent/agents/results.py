@@ -76,6 +76,7 @@ EXPERT_FIELDS: Mapping[ExpertName, tuple[str, ...]] = {
         "preferences",
         "profileSnapshot",
         "unverifiedCandidates",
+        "scoreFilter",
         "citationSupport",
         "learningSnapshot",
         "resultSchemaVersion",

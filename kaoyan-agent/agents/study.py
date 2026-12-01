@@ -7,7 +7,7 @@ from decimal import Decimal
 
 from agents.base import StructuredAgent
 from core.errors import MODEL_FAILURES, InvalidModelOutput, fallback_reason, failure_reason
-from exam_priority import RULE_VERSION, model_reference, study_topics, try_analyze
+from exam_priority import model_reference, study_topics, try_analyze
 from grounding import trusted_numbers
 from learning import has_scope, model_allowed, model_messages, safe_learning_context
 from prompts import get
@@ -18,6 +18,10 @@ log = logging.getLogger(__name__)
 # A sustainable daily ceiling; longer stated availability is not planned as-is.
 MAX_DAILY_MINUTES = 720
 DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(小时|分钟|h(?![a-z])|min(?![a-z]))", re.I)
+DAILY_DURATION = re.compile(
+    r"每(?:天|日)\s*(?:(?:最多|只有|有|能学|可用|学习|可学习|大约|约)\s*)*"
+    r"(?P<duration>\d+(?:\.\d+)?\s*(?:小时(?:\s*\d+(?:\.\d+)?\s*分钟)?|分钟))"
+)
 # Scores and rates are facts, not suggestions (“分钟、分析、分类…” are not scores).
 SCORE = re.compile(
     r"(\d+(?:\.\d+)?)\s*(?:分(?!钟|析|类|别|布|配|解|支|组|层|块|段|享|开|割|治|成|期|批|片|量|步)|%|％)"
@@ -37,6 +41,29 @@ INTERNAL_FIELD = re.compile(
 def _minutes(value: str, unit: str) -> float:
     """Convert one stated duration to minutes."""
     return float(value) * (60 if unit.lower() in {"小时", "h"} else 1)
+
+
+def daily_minutes(text: str) -> float | None:
+    """Normalize a stated daily duration, preserving combined hours and minutes."""
+    values = {
+        sum(_minutes(value, unit) for value, unit in DURATION.findall(match["duration"]))
+        for match in DAILY_DURATION.finditer(text)
+    }
+    return next(iter(values)) if len(values) == 1 else None
+
+
+def schedule_tasks(plan: StudyPlan, minutes: int | None, basis: list[str]) -> StudyPlan:
+    """Apply one authoritative daily budget and preserve the approved task text."""
+    days = plan.model_dump()["days"]
+    if minutes is not None:
+        for day in days:
+            tasks = day["tasks"][:minutes]
+            allotted, remaining = divmod(minutes, len(tasks))
+            day["tasks"] = [
+                f"{allotted + (index < remaining)} 分钟 · {task}"
+                for index, task in enumerate(tasks)
+            ]
+    return StudyPlan(days=days, basis=basis)
 
 
 def check_study_plan(plan: StudyPlan, facts: str, available: float | None, days: int) -> None:
@@ -92,47 +119,39 @@ class StudyPlannerAgent(StructuredAgent):
         points += [item.get("knowledgePoint") for item in context.get("items", [])]
         points = list(dict.fromkeys(str(point)[:255] for point in points if point))
         exam = try_analyze(stats.get("knowledgePoints", []), context.get("items", []))
-        topics = (study_topics(exam, points) if exam else points[:10]) or ["408基础知识"]
-        available = re.search(r"每天\s*(\d+(?:\.\d+)?)\s*(小时|分钟)", req.userInput)
-        requested = _minutes(available[1], available[2]) if available else None
-        minutes = requested if requested and 0 < requested <= MAX_DAILY_MINUTES else None
+        no_attempts = stats.get("questionCount") == 0 and not context.get("items")
+        topics = ["408基础摸底"] if no_attempts else (
+            (study_topics(exam, points) if exam else points[:10]) or ["408基础知识"]
+        )
+        requested = daily_minutes(req.userInput)
+        minutes = int(requested) if requested is not None and 1 <= requested <= MAX_DAILY_MINUTES else None
         if minutes is not None:
-            time_basis = f"按你提供的每天{available[1]}{available[2]}安排任务，按实际进度调整。"
-        elif requested:
-            time_basis = (f"你提供的每天{available[1]}{available[2]}超出可持续上限12小时，未按该时长分配任务；"
-                          "请按实际可坚持的时长调整。")
-        elif available:
-            time_basis = "未提供有效的每日学习时间，未分配具体小时；每天按实际情况调整。"
+            time_basis = f"每天按 {minutes} 分钟安排任务。"
+        elif requested is not None and requested > MAX_DAILY_MINUTES:
+            time_basis = "提供的时长超过每日 12 小时上限。请补充每天实际可用时间。"
         else:
-            time_basis = "未提供可用学习时间，未分配具体小时；每天按实际情况调整。"
-        if exam and exam.priorities:
-            topic_basis = f"复习顺序综合错题记录与408真题章节累计分（第三方统计，口径未公开；规则{RULE_VERSION}）。"
-        elif exam and exam.untouched_hot:
-            topic_basis = "优先补练本区间未覆盖的真题高频章节（第三方统计，口径未公开）。"
-        elif points:
-            topic_basis = "按知识点顺序安排，依据是本轮可用的规则画像和学习记录。"
-        elif exam and not exam.has_evidence:
-            topic_basis = "尚无个人作答证据，先按408真题累计分较高的章节安排（第三方统计，口径未公开）。"
-        else:
-            topic_basis = "尚无可用于排序的个人知识点，先做408基础复习。"
+            time_basis = "你可以补充每天可用时间，再把任务排成时间块。"
+        topic_basis = "先做基础摸底，再按错因复练。" if no_attempts else "优先回顾近期错题，再做同类题自测。"
         basis = [topic_basis, time_basis]
         days = [
             {
                 "day": day,
                 "topic": topics[(day - 1) % len(topics)],
                 "tasks": [
-                    "复习审核资料中的定义与适用条件",
-                    "独立完成相关审核练习，记录不确定之处",
-                    "核对服务器判分并整理错因",
+                    "用自己的话写出定义和适用条件，各举一个例子",
+                    "独立做几道同类题，标出不确定的步骤",
+                    "对照判分整理一条错因，写下下次要检查的步骤",
                 ],
             }
             for day in range(1, resolution.studyDays + 1)
         ]
-        plan = StudyPlan(days=days, basis=basis)
+        if no_attempts:
+            days[0]["tasks"] = ["独立做一组基础题，标记卡住的知识点，再按错因决定下一次练什么"]
+        plan = schedule_tasks(StudyPlan(days=days), minutes, basis)
         mode = "rules"
         notice = None
         reason = None
-        if model_allowed(req, self.settings) and has_scope(req, "stats"):
+        if not no_attempts and model_allowed(req, self.settings) and has_scope(req, "stats"):
             external = safe_learning_context(req, plan=resolution)
             if exam and exam.has_evidence:
                 external["examReference"] = model_reference(exam)
@@ -154,7 +173,10 @@ class StudyPlannerAgent(StructuredAgent):
                 if len(candidate.days) != resolution.studyDays:
                     raise InvalidModelOutput("study_period_mismatch")
                 check_study_plan(candidate, json.dumps(payload, ensure_ascii=False), minutes, resolution.studyDays)
-                plan = candidate
+                for day in candidate.days:
+                    if any(DURATION.search(text) or SCORE.search(text) or STAT.search(text) for text in (day.topic, *day.tasks)):
+                        raise InvalidModelOutput("study_task_contains_metrics")
+                plan = schedule_tasks(candidate, minutes, basis)
                 mode = "ai"
             except MODEL_FAILURES as error:
                 log.warning("expert=STUDY_PLAN failure=%s reason=%s", type(error).__name__, failure_reason(error))
@@ -163,7 +185,7 @@ class StudyPlannerAgent(StructuredAgent):
                 notice = "AI规划不可用，已保留规则复习安排。"
         result = {
             "outcome": "COMPLETED",
-            "answer": f"已安排{len(plan.days)}天复习建议，可调整后保存为个人笔记。",
+            "answer": f"已安排{len(plan.days)}天复习建议。{time_basis}",
             "studyPlan": plan.model_dump(),
             "references": [],
             "explanationMode": mode,

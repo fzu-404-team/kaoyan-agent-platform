@@ -7,7 +7,7 @@ from time import monotonic
 
 from core.errors import MODEL_FAILURES, ToolUnavailable
 from core.mcp_runtime import McpCallError
-from core.runtime import CallBudget, execution_budget, model_timeout, step_model_allowed, step_rules_reason
+from core.runtime import CallBudget, execution_budget, model_start_deadline, model_timeout, step_deadline, step_model_allowed, step_rules_reason
 from schemas import ExpertStep
 
 log = logging.getLogger(__name__)
@@ -73,6 +73,8 @@ async def schedule_steps(
         gate = step_model_allowed.set(allow_model)
         why = step_rules_reason.set(reason)
         timeout = model_timeout.set(remaining)
+        deadline_token = step_deadline.set(started + remaining)
+        model_deadline_token = model_start_deadline.set(deadline - min_model_seconds)
         try:
             completed[step.agent] = await asyncio.wait_for(execute(step, completed), remaining)
         except asyncio.CancelledError:
@@ -88,6 +90,8 @@ async def schedule_steps(
             failure = type(error).__name__
             raise
         finally:
+            model_start_deadline.reset(model_deadline_token)
+            step_deadline.reset(deadline_token)
             model_timeout.reset(timeout)
             step_rules_reason.reset(why)
             step_model_allowed.reset(gate)

@@ -123,16 +123,16 @@ function segments(summary: SubjectSummary) {
   height: 100%;
 }
 .subject-segment.correct {
-  background: #7fcf9b;
+  background: #b5cbb9;
 }
 .subject-segment.wrong {
-  background: #f3b6b6;
+  background: #d6a75e;
 }
 .subject-segment.assisted {
-  background: #f6c177;
+  background: #e9d6ad;
 }
 .subject-segment.unknown {
-  background: #cbd2dc;
+  background: #e3ddcf;
 }
 .subject-legend,
 .subject-meta,

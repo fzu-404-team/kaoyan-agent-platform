@@ -5,6 +5,9 @@ import router from '@/router'
 
 declare module 'axios' {
   interface InternalAxiosRequestConfig { sessionToken?: string }
+  // 后台探测类请求（如首页确认上次批次是否还在进行）设为 true：失败不弹提示，由调用方自行处理。
+  // 401/403 仍按原逻辑处理。默认不设置，行为与原来一致。
+  interface AxiosRequestConfig { silentError?: boolean }
 }
 
 const request: AxiosInstance = axios.create({
@@ -44,7 +47,7 @@ request.interceptors.response.use(
     if (res.code === 0) {
       return res.data
     }
-    ElMessage.error(res.message || '请求失败')
+    if (!response.config.silentError) ElMessage.error(res.message || '请求失败')
     return Promise.reject(new Error(res.message || 'Error'))
   },
   async (error) => {
@@ -65,6 +68,8 @@ request.interceptors.response.use(
     }
     const status = error.response?.status
     if (handleAuthFailure(status, error.config?.sessionToken ?? useUserStore().token)) {
+      return Promise.reject(error)
+    } else if (error.config?.silentError) {
       return Promise.reject(error)
     } else if (error.code === 'ECONNABORTED') {
       ElMessage.error(error.config?.url?.startsWith('/schools/')

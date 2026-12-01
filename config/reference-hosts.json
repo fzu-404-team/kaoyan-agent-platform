@@ -2,7 +2,9 @@
   "allowedHosts": [
     "admission.pku.edu.cn",
     "admission.ucas.edu.cn",
+    "arxiv.org",
     "bm.cugb.edu.cn",
+    "cdn.openai.com",
     "docs.python.org",
     "github.com",
     "gmis.shu.edu.cn",
@@ -35,7 +37,6 @@
     "pages.cs.wisc.edu",
     "pgs.ruc.edu.cn",
     "sduyjs.sdu.edu.cn",
-    "www.408os.cn",
     "www.rfc-editor.org",
     "xspt.ustc.edu.cn",
     "yanzhao.bjut.edu.cn",
@@ -94,6 +95,23 @@
     "yzsbm.nuaa.edu.cn",
     "yzxc.ustb.edu.cn",
     "yzzyml.csu.edu.cn",
-    "zs.xmu.edu.cn"
+    "zs.xmu.edu.cn",
+    "www.moe.gov.cn",
+    "moe.gov.cn",
+    "www.chsi.com.cn",
+    "www.neea.edu.cn",
+    "www.neea.cn",
+    "science.nasa.gov",
+    "spaceplace.nasa.gov",
+    "svs.gsfc.nasa.gov",
+    "cloudatlas.wmo.int",
+    "www.noaa.gov",
+    "www.spaceweather.gov",
+    "www.cco.cma.cn",
+    "www.nesdis.noaa.gov",
+    "www.swpc.noaa.gov",
+    "developer.mozilla.org",
+    "learn.microsoft.com",
+    "docs.oracle.com"
   ]
 }

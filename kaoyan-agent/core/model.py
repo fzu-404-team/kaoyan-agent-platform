@@ -8,10 +8,13 @@ from contextlib import aclosing
 from typing import Any, TypeVar
 
 from openai import AsyncOpenAI
+from openai.types.chat import ChatCompletion
 from pydantic import BaseModel
 
 from config import Settings
 from core.context import AuthorizedContextBuilder, JsonValue, PreparedModelInput
+from core.public_questions import PublicQuestion
+from core.public_search import project_web_question
 from core.errors import InvalidModelOutput, ModelBudgetExceeded, ModelUnavailable
 from core.framework import HelloAgentsLLM
 from core.runtime import (
@@ -26,7 +29,10 @@ from core.runtime import (
     step_model_allowed,
 )
 from core.streaming import parse_result, partial_json, project
+from core.web_evidence import WebKnowledgeAnswer, verified_web_answer
+from prompts import get
 from schemas import GeneralKnowledgeAnswer
+from source_policy import ReferenceSourcePolicy
 
 T = TypeVar("T", bound=BaseModel)
 for logger_name in ("openai", "httpx", "httpcore"):
@@ -81,8 +87,8 @@ class AsyncHelloAgentsLLM(HelloAgentsLLM):
             return asyncio.run(self.ainvoke(messages, **kwargs))
         raise RuntimeError("use_ainvoke_in_async_context")
 
-    async def ainvoke(self, messages: list[dict[str, str]], **kwargs: Any) -> str:
-        """Return content without wrapping/logging a raw provider exception."""
+    async def complete(self, messages: list[dict[str, str]], **kwargs: Any) -> ChatCompletion:
+        """Keep provider metadata available to the native web-search path."""
         # max_tokens, not max_completion_tokens: the DeepSeek-compatible endpoint
         # ignores the latter (verified 2026-11-14), leaving output unbounded.
         response = await self.async_client.chat.completions.create(
@@ -94,10 +100,15 @@ class AsyncHelloAgentsLLM(HelloAgentsLLM):
             **kwargs,
         )
         # Some providers answer a filtered or rejected request with no choice at all.
-        if not response.choices:
+        if not getattr(response, "choices", None):
             raise InvalidModelOutput("model_output_missing")
         if response.choices[0].finish_reason == "length":
             raise InvalidModelOutput("model_output_truncated")
+        return response
+
+    async def ainvoke(self, messages: list[dict[str, str]], **kwargs: Any) -> str:
+        """Return content without wrapping/logging a raw provider exception."""
+        response = await self.complete(messages, **kwargs)
         return response.choices[0].message.content or ""
 
     def stream_invoke(
@@ -141,6 +152,10 @@ class ModelClient:
         self.client = None
         self.client_factory = client_factory or AsyncOpenAI
         self.budget = ModelBudget()
+        self.web_source_policy = (
+            ReferenceSourcePolicy(settings.RAG_SOURCE_POLICY_FILE)
+            if settings.knowledge_web_enabled else None
+        )
 
     async def generate(
         self, instruction: str, payload: dict, schema: type[T], router: bool = False
@@ -150,6 +165,57 @@ class ModelClient:
             raise ModelUnavailable("model_disabled")
         prepared = prepare_input(self.settings, instruction, payload, schema, router)
         _, output_limit = generation_limits(self.settings, schema, payload, router)
+        model, timeout = self._begin_attempt(output_limit, router)
+        options = {"response_format": {"type": "json_object"}, "timeout": timeout}
+        if self.settings.LLM_THINKING_MODE != "default":
+            options["extra_body"] = {
+                "thinking": {"type": self.settings.LLM_THINKING_MODE}
+            }
+        return await self._generate_result(model, prepared.messages, schema, router, options)
+
+    async def generate_web_answer(self, question: PublicQuestion) -> WebKnowledgeAnswer:
+        """Make one non-thinking search-enabled request to the configured provider."""
+        if (not self.settings.LLM_ENABLED or self.web_source_policy is None
+                or not step_model_allowed.get()):
+            raise ModelUnavailable("web_search_disabled")
+        approved = project_web_question(question)
+        if approved is None:
+            raise ModelUnavailable("web_question_not_public")
+        question = approved
+        instruction = get("zhishi_web")
+        if question.kind == "knowledge":
+            sites = self.web_source_policy.knowledge_search_sites()
+            if not sites:
+                raise ModelUnavailable("web_search_sources_unavailable")
+            instruction += "\n本轮可引用的原始出处检索范围：" + "、".join(sites)
+        else:
+            hosts = sorted(question.school_hosts)
+            instruction += (
+                "\n本轮是公开招生或统考资料查询。仅使用该院校和考试主管机构发布的原文。"
+                "按问题逐一核对年份、院校、专业代码、学院、统计口径和数值。"
+                "要求原文搜索片段中同时出现这些条件和所答事实。"
+                "答案只保留能核实的短句，每句话带覆盖该句的原生引用。"
+                "是否已发布之类的问题只用一句带院校和年份的完整句回答，省去未问到的招生人数或日期。"
+                "数字用阿拉伯数字，保留原文统计口径。查不到就说明未能核实，禁止猜测。"
+            )
+            if hosts:
+                instruction += "\n先把搜索限定在这些学校官网域名：" + "、".join(hosts)
+        prepared = AuthorizedContextBuilder(self.settings.MODEL_INPUT_TOKENS).prepare(
+            instruction, {"input": question.text},
+        )
+        model, timeout = self._begin_attempt(self.settings.MODEL_OUTPUT_TOKENS)
+        response = await model.complete(
+            prepared.messages, timeout=timeout, extra_body={
+                "thinking": {"type": "disabled"},
+                "tools": [{"type": "deepseek_web_search"}],
+            },
+        )
+        choice = response.choices[0]
+        if choice.finish_reason != "stop":
+            raise InvalidModelOutput("web_answer_incomplete")
+        return verified_web_answer(choice.message.model_dump(), self.web_source_policy, question)
+
+    def _begin_attempt(self, output_limit: int, router: bool = False) -> tuple[AsyncHelloAgentsLLM, float]:
         # Only after preflight, immediately before opening the SDK request, do
         # failed/cancelled requests become actual attempts. Pure rules cost zero.
         budget = execution_budget.get()
@@ -167,7 +233,6 @@ class ModelClient:
                 timeout=self.settings.LLM_TIMEOUT,
                 max_retries=0,
             )
-        messages = prepared.messages
         timeout = min(
             self.settings.LLM_TIMEOUT, model_timeout.get() or self.settings.LLM_TIMEOUT
         )
@@ -182,16 +247,17 @@ class ModelClient:
             max_tokens=output_limit,
             timeout=timeout,
         )
-        options = {"response_format": {"type": "json_object"}, "timeout": timeout}
-        if self.settings.LLM_THINKING_MODE != "default":
-            options["extra_body"] = {
-                "thinking": {"type": self.settings.LLM_THINKING_MODE}
-            }
-        sink = stream_sink.get() if not router else None
         CallBudget.reserve(budget, phase_budget.get(), daily=self.budget,
                            daily_limit=self.settings.MAX_MODEL_CALLS_PER_DAY, exempt=quota_exempt.get())
         if budget is None and request_model_calls.get() is not None:
             request_model_calls.set(request_model_calls.get() + 1)
+        return model, timeout
+
+    async def _generate_result(
+        self, model: AsyncHelloAgentsLLM, messages: list[dict[str, str]],
+        schema: type[T], router: bool, options: dict[str, Any],
+    ) -> T:
+        sink = stream_sink.get() if not router else None
         if sink is None:
             content = await model.ainvoke(messages, **options)
         else:

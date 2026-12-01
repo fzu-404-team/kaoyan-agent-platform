@@ -65,19 +65,19 @@ export interface HistoryPoint {
 }
 
 const SUBJECT_COLORS: Record<string, string> = {
-  数据结构: '#3b6cff',
-  计算机组成原理: '#7c5cff',
-  操作系统: '#0f9d8a',
-  计算机网络: '#d97706',
+  数据结构: '#6b5a8a',
+  计算机组成原理: '#9a7b3c',
+  操作系统: '#4a463f',
+  计算机网络: '#4f7d8c',
 }
 
 const BAND_COLORS: Record<MasteryBand, string> = {
-  undiagnosed: '#eef0f3',
-  insufficient: '#e5e8ee',
-  weak: '#f3b6b6',
-  developing: '#f6c177',
-  steady: '#8fb8f7',
-  strong: '#7fcf9b',
+  undiagnosed: '#f1ece1',
+  insufficient: '#e3ddcf',
+  weak: '#d6a75e',
+  developing: '#e9d6ad',
+  steady: '#c9d0db',
+  strong: '#b5cbb9',
 }
 
 const BAND_LABELS: Record<MasteryBand, string> = {
@@ -90,7 +90,7 @@ const BAND_LABELS: Record<MasteryBand, string> = {
 }
 
 export function subjectColor(subject: string): string {
-  return SUBJECT_COLORS[subject] ?? '#64748b'
+  return SUBJECT_COLORS[subject] ?? '#6f695f'
 }
 
 export function difficultyLabel(difficulty: string): string {

@@ -1,5 +1,6 @@
 package com.kaoyan.export;
 
+import com.kaoyan.service.ReferenceSourcePolicy;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.openhtmltopdf.outputdevice.helper.ExternalResourceControlPriority;
 import org.apache.poi.util.Units;
@@ -30,12 +31,16 @@ public class ExportRenderer {
 
     /** Normalizes the saved snapshot so even downloaded Markdown has no active HTML or remote images. */
     public String canonicalMarkdown(String input) {
+        return canonicalMarkdown(input, false);
+    }
+
+    public String canonicalMarkdown(String input, boolean taskResult) {
         Node tree = Parser.builder().extensions(EXTENSIONS).build().parse(input);
-        sanitize(tree);
+        sanitize(tree, taskResult);
         return org.commonmark.renderer.markdown.MarkdownRenderer.builder().extensions(EXTENSIONS).build().render(tree);
     }
 
-    private static void sanitize(Node parent) {
+    private static void sanitize(Node parent, boolean taskResult) {
         for (Node node = parent.getFirstChild(); node != null;) {
             Node next = node.getNext();
             if (node instanceof Image) {
@@ -45,9 +50,10 @@ public class ExportRenderer {
             } else if (node instanceof HtmlBlock html) {
                 Paragraph paragraph = new Paragraph(); paragraph.appendChild(new Text(html.getLiteral()));
                 node.insertBefore(paragraph); node.unlink();
-            } else if (node instanceof Link link && !safeLink(link.getDestination())) {
+            } else if (node instanceof Link link && (!safeLink(link.getDestination())
+                    || (taskResult && ReferenceSourcePolicy.isArchivedExamUrl(link.getDestination())))) {
                 node.insertBefore(new Text(plain(node))); node.unlink();
-            } else sanitize(node);
+            } else sanitize(node, taskResult);
             node = next;
         }
     }

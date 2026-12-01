@@ -16,20 +16,11 @@ CASES = json.loads(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("case", CASES, ids=lambda value: value["case"]["name"])
-async def test_frozen_legacy_behavior(case: dict, request: pytest.FixtureRequest) -> None:
-    if case["case"]["name"] == "learning_True":
-        request.getfixturevalue("legacy_sample_threshold")
+async def test_frozen_legacy_behavior(case: dict) -> None:
     actual = await execute(case["case"])
     # P0 adds provenance to model-visible sources. The historical fixtures stay
     # unchanged; compare their original logical fields and full public results.
     for call in actual["calls"]:
-        # 2026-11-03: the new internal advice menu is not a public contract change.
-        # This historical case has three attempts and no sources or snapshots.
-        if call["schema"] == "LearningAnswer":
-            menu = call["payload"].pop("suggestionCandidates")
-            assert [row["action"] for row in menu] == ["COLLECT_SAMPLES", "PRACTICE_RELATED"]
-            assert all(not row["sourceIds"] and not row["evidenceRefs"] for row in menu)
-            assert "本轮区间统计样本不足5次" in menu[0]["text"]
         for key in ("references", "sources"):
             if key in call["payload"]:
                 for row in call["payload"][key]:
@@ -46,6 +37,18 @@ async def test_frozen_legacy_behavior(case: dict, request: pytest.FixtureRequest
     if "profileSnapshot" in actual["result"]:
         assert actual["result"]["profileSnapshot"].pop("degreeType") is None
     expected = copy.deepcopy(case["expected"])
+    if case["case"]["name"] in {"schools_[]", "schools_['江苏']", "schools_ai"}:
+        size = len(expected["result"]["candidates"])
+        expected["result"]["answer"] = f"2027 年目录候选 {size} 所。"
+    if expected["result"]["resolvedTaskType"] == "KNOWLEDGE_QA":
+        knowledge = expected["result"]
+        knowledge["answer"] = knowledge["answer"].removeprefix("以下为来源摘要：\n")
+        for reference in knowledge["references"]:
+            reference["title"] = "【作者原版教材 · 已核对出处】" + reference["title"]
+        if case["case"]["name"] == "qa_failure":
+            knowledge["notice"] = "AI 解释暂不可用，已保留一条相关资料要点。"
+        if case["case"]["name"] == "qa_no_data":
+            knowledge["answer"] = "当前资料不足以回答这个问题。"
     # Keep the historical fixture and compare the new actionable clarification.
     if case["case"]["name"] == "schools_missing":
         missing = [
@@ -70,11 +73,6 @@ async def test_frozen_legacy_behavior(case: dict, request: pytest.FixtureRequest
     # 2026-11-02: the practice summary prompt now asks for only the summary field.
     if case["case"]["name"] == "summary_True":
         expected["calls"][0]["instruction"] = get("practice_summary")
-    # 2026-11-02: the learning prompt states each counting basis, and code supplies
-    # wrongAttempts so the model never subtracts counts that grounding would reject.
-    if case["case"]["name"] == "learning_True":
-        expected["calls"][0]["instruction"] = get("learning_expert_0")
-        expected["calls"][0]["payload"]["learningContext"]["statistics"]["wrongAttempts"] = 2
     # 2026-11-19: the note prompt uses the server's small-sample judgment.
     if case["case"]["name"] == "document_ai":
         expected["calls"][0]["instruction"] = get("note_expert_0")
@@ -83,20 +81,14 @@ async def test_frozen_legacy_behavior(case: dict, request: pytest.FixtureRequest
     for call in expected["calls"]:
         if call["schema"] == "Answer":
             call["instruction"] = get("zhishi_wenda")
-    # 2026-11-02: the fixed line no longer says independent attempts are unrecorded,
-    # because the rule profile below does count them under its own basis.
+    # A general review with interval totals alone cannot locate a weak knowledge point.
     if case["case"]["name"] in {"learning_False", "learning_True"}:
-        # 2026-11-03: the concise rule text merges totals into one line.
-        rule_answer = ("记录事实：至有效作答3次，正确1次，错误2次，去重题数未记录"
-                       "（同题重复作答分别计数；与错题本题数分别统计）。\n"
-                       "学习时长与提示辅助未记录。")
-        expected["result"]["answer"] = rule_answer
-        # 2026-11-03: the notice names the real blocker; this case has the model disabled on the server.
+        expected["calls"] = []
+        expected["result"]["answer"] = "现有记录还不足以定位具体薄弱点。先回看近期错题，按出错步骤归类，再挑一个最常出错的知识点复练。"
+        expected["result"]["explanationMode"] = "rules"
+        expected["result"].pop("notice", None)
         if case["case"]["name"] == "learning_False":
             expected["result"]["notice"] = "外部模型未在服务端启用，本项使用本地规则。"
-        if case["case"]["name"] == "learning_True":
-            expected["result"].update(explanationMode="fallback", fallbackReason="INVALID_OUTPUT",
-                                      notice="AI分析不可用，已保留本地记录摘要。")
     # 2026-11-02: clarification examples follow the scenario instead of one fixed TCP question.
     if case["case"]["name"] == "clarification":
         expected["result"]["answer"] = ("请说明你指的是哪个知识点或哪份文档。\n"

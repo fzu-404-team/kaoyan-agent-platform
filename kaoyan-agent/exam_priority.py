@@ -213,32 +213,6 @@ def try_analyze(points: list[Any], items: list[Any] | None = None) -> ExamAnalys
         return None
 
 
-def _tags(chapter: ExamChapter) -> str:
-    """Short frequency description used in prose."""
-    return "，高频必考" if chapter.high_frequency else ""
-
-
-def priority_lines(analysis: ExamAnalysis) -> list[str]:
-    """Render the rule answer section; empty when there is no learning evidence."""
-    if not analysis.has_evidence:
-        return []
-    lines: list[str] = []
-    if analysis.priorities:
-        lines.append(f"结合408真题考情的复习优先（错题证据为主，按真题章节累计分在0.5—1倍间加权；{SOURCE_NOTE}）：")
-        for index, item in enumerate(analysis.priorities, start=1):
-            chapter = item.chapter
-            involved = f"；涉及{'、'.join(item.points)}" if item.points else ""
-            sample = f"（样本不足{SMALL_SAMPLE}次，仅作排序参考）" if item.small_sample else ""
-            lines.append(f"{index}. {chapter.label}：区间作答{item.attempts}次，错{item.wrong}次{sample}；"
-                         f"真题累计{chapter.total_score}分{_tags(chapter)}{involved}。")
-    if analysis.untouched_hot:
-        lines.append("真题高频且本区间没有可对应到该章的作答，建议补充练习（暂不判断掌握程度）："
-                     + "、".join(f"{c.label}（真题累计{c.total_score}分）" for c in analysis.untouched_hot) + "。")
-    if analysis.unmapped:
-        lines.append(f"另有{len(analysis.unmapped)}个知识点未能对应到真题章节，未参与考情加权。")
-    return lines
-
-
 def model_reference(analysis: ExamAnalysis) -> dict[str, Any]:
     """Read-only structured summary for model context; no instructions, no identifiers."""
     return {

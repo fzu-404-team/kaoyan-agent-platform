@@ -9,6 +9,7 @@ from pydantic_core import CoreSchema
 
 from agents.school_input import SchoolConditionQuotes
 from core.admission_contract import AdmissionSource, load_sources
+from core.public_questions import YEAR as PUBLIC_YEAR, PublicQuestion
 from intents import ConditionExtractor, IntentResolver, chinese_number, local_learning_plan, positive_request
 from schemas import (
     AdmissionLinksQuery,
@@ -192,6 +193,7 @@ def admission_compound(text: str) -> bool:
 # SchoolCatalogService.SCORE / SCORE_EXCLUSION mirror both patterns exactly.
 SCORE_TRIGGER = r"复试线|分数线|录取分数|录取分|最低分|中位分|平均分|最高分|多少分|录取人数"
 SCORE_EXCLUSION = ADMISSION_EXCLUSION + r"|官网|网址|链接|核对|核验"
+ENROLLMENT_TRIGGER = r"招生计划|招生人数|拟招人数"
 
 
 def score_school_names(text: str) -> list[str]:
@@ -216,11 +218,14 @@ def school_lookup_plan(req: ConversationRequest) -> ConversationResolution | Non
     text = req.userInput
     admission = admission_requested(text)
     score = not admission and score_requested(text)
-    if not admission and not score:
+    enrollment = (not admission and not score and PUBLIC_YEAR.search(text)
+                  and re.search(ENROLLMENT_TRIGGER, text) and not re.search(SCORE_EXCLUSION, text)
+                  and bool(score_school_names(text)))
+    if not admission and not score and not enrollment:
         return None
     if admission and re.search(r"官网|网址|链接|核对|核验", text):
         return None
-    schools = [(name, None) for name in score_school_names(text)] if score else explicit_schools(text)
+    schools = [(name, None) for name in score_school_names(text)] if score or enrollment else explicit_schools(text)
     years = set(re.findall(r"(?<!\d)(20\d{2}|2100)(?:年)?(?!\d)", text))
     majors = set(re.findall(r"(?<!\d)\d{6}(?!\d)", text))
     clarification = None
@@ -295,22 +300,28 @@ def basic_dialogue(text: str) -> bool:
     )
 
 
-def local_orchestration(req: ConversationRequest) -> ConversationResolution | None:
+def local_orchestration(
+    req: ConversationRequest, public_part: PublicQuestion | None = None,
+) -> ConversationResolution | None:
     """Build only a bounded expert graph; writes still come from current intent."""
     text = req.userInput
     if admission_scope_requested(text):
         return ConversationResolution(action="CHAT", standaloneQuery=text)
-    lookup_plan = school_lookup_plan(req)
-    if lookup_plan is not None:
-        return lookup_plan
-    links_plan = admission_links_plan(req)
-    if links_plan is not None:
-        return links_plan
+    separated = public_part is not None and public_part.text != text.strip()
+    split_admission = separated and public_part.kind == "admission"
+    if not split_admission:
+        lookup_plan = school_lookup_plan(req)
+        if lookup_plan is not None:
+            return lookup_plan
+        links_plan = admission_links_plan(req)
+        if links_plan is not None:
+            return links_plan
     if basic_dialogue(text):
         return ConversationResolution(action="CHAT", standaloneQuery=text)
     if re.search(r"这句话|这个指令|示例|例如|假设|功能介绍|(?:如何|怎么).{0,12}(?:使用|按钮|功能|创建|收藏|查看|修改|制定|安排)|(?:出题|组题|练习)(?:功能|按钮|流程)", text):
         return ConversationResolution(action="CHAT", standaloneQuery=text)
-    signals = IntentResolver.inspect(text)
+    local_text = text.replace(public_part.text, "", 1) if separated else text
+    signals = IntentResolver.inspect(local_text)
     note, study = signals.note, signals.study
     practice_plan = local_learning_plan(text, req.pageContext)
     practice = (
@@ -325,7 +336,7 @@ def local_orchestration(req: ConversationRequest) -> ConversationResolution | No
     # Ordinary note editing preserves its selected version and write guards.
     if note and req.document is not None and not study and not practice and not signals.school and not signals.knowledge:
         return None
-    school, learning, knowledge = signals.school, signals.learning, signals.knowledge
+    school, learning, knowledge = signals.school, signals.learning, signals.knowledge or separated
     if practice and not re.search(r"分析|学情|学习情况|统计|诊断|正确率|掌握", positive_request(text)):
         learning = False
     selected = []
@@ -343,7 +354,7 @@ def local_orchestration(req: ConversationRequest) -> ConversationResolution | No
         selected.append("NOTE")
     if not study and (len(selected) < 2 or (note and not school and not knowledge and not practice)):
         return None
-    if re.search(r"如何|怎么|功能|是什么意思|例如|假设", text) and not study:
+    if re.search(r"如何|怎么|功能|是什么意思|例如|假设", local_text) and not study:
         return None
     steps = []
     for name in selected:
@@ -368,13 +379,13 @@ def local_orchestration(req: ConversationRequest) -> ConversationResolution | No
     fields["reads"] = sorted(reads)
     if not practice:
         fields.update(operation="NONE", target="selected")
-    if not school and ConditionExtractor.conflicting(text):
+    if not school and ConditionExtractor.conflicting(local_text):
         fields.update(
             clarification="本轮出现多个年份或学位条件，请明确希望采用的条件。",
             operation="NONE",
             reads=[],
         )
-    fields["conditionPatch"] = ConditionExtractor.extract(text)
+    fields["conditionPatch"] = ConditionExtractor.extract(local_text)
     counts = {
         chinese_number(value) for value in re.findall(
             r"([0-9零一二两三四五六七八九十百千]+)\s*天", positive_request(text)

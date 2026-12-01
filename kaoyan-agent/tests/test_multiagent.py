@@ -131,7 +131,7 @@ async def test_study_plan_appends_to_selected_note_as_versioned_proposal_only():
 @pytest.mark.asyncio
 async def test_user_time_is_retained_without_inventing_more_hours():
     result = await workflow().run(request("安排3天复习计划，每天2小时"))
-    assert "每天2小时" in result["studyPlan"]["basis"][1]
+    assert "120 分钟" in result["studyPlan"]["basis"][1]
     assert "未提供" not in result["studyPlan"]["basis"][1]
 
 

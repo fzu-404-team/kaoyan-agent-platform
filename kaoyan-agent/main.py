@@ -7,7 +7,7 @@ import re
 import secrets
 from contextlib import AsyncExitStack, asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -27,6 +27,12 @@ from schemas import ChatRequest, ChatResponse, ConversationRequest
 from workflows import Workflows
 
 log = logging.getLogger(__name__)
+
+
+async def wait_for_disconnect(request: Request) -> None:
+    """Watch an already parsed request for closure by its internal caller."""
+    while (await request.receive())["type"] != "http.disconnect":
+        continue
 
 
 def create_app(settings=None, model=None, retriever=None, question_index=None):
@@ -197,10 +203,15 @@ def create_app(settings=None, model=None, retriever=None, question_index=None):
         response_model=ChatResponse,
         dependencies=[Depends(authenticate)],
     )
-    async def chat(req: ChatRequest):
+    async def chat(req: ChatRequest, request: Request):
         quota_exempt.set(req.quotaExempt)
+        disconnected = asyncio.create_task(wait_for_disconnect(request))
+        worker = asyncio.create_task(asyncio.wait_for(engine.run(req), timeout=settings.AGENT_TASK_TIMEOUT))
         try:
-            result = await asyncio.wait_for(engine.run(req), timeout=settings.AGENT_TASK_TIMEOUT)
+            await asyncio.wait((worker, disconnected), return_when=asyncio.FIRST_COMPLETED)
+            if disconnected.done():
+                return JSONResponse({"detail": "request disconnected"}, status_code=499)
+            result = worker.result()
             if not isinstance(result, dict) or result.get("outcome") not in {
                 "COMPLETED",
                 "NEEDS_INPUT",
@@ -222,6 +233,10 @@ def create_app(settings=None, model=None, retriever=None, question_index=None):
                 releaseId=corpus.release_id,
                 errorMessage="检索或处理暂时不可用，请按任务编号检查服务日志。",
             )
+        finally:
+            disconnected.cancel()
+            worker.cancel()
+            await asyncio.gather(disconnected, worker, return_exceptions=True)
 
     @app.post("/internal/rag/conversation/stream", dependencies=[Depends(authenticate)])
     async def conversation_stream(req: ConversationRequest):

@@ -186,6 +186,12 @@ class AssistantLearningServiceTest {
             jdbc.update("UPDATE practice_record SET answered_at=? WHERE session_id=?",from.plusDays(i).atTime(23,50),s);
         }
         String unfinished=practice.startSession(owner,q.getSubject(),null,1);
+        marks.removeWrong(owner,q.getId());
+        var repeated=stats.learning(owner,from,to,q.getSubject());
+        assertEquals(3,repeated.get("questionCount"));
+        assertEquals(2,repeated.get("correctCount"));
+        assertEquals(1L,repeated.get("uniqueQuestions"));
+        assertEquals(0,repeated.get("wrongCount"));
         jdbc.update("UPDATE practice_record SET grading_status='withdrawn' WHERE user_id=? AND is_correct=0",owner);
         marks.markWrong(owner,q.getId());
         var aggregate=stats.learning(owner,from,to,q.getSubject());

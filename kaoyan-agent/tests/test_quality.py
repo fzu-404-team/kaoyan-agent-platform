@@ -142,7 +142,9 @@ def test_qa_downgrades_an_ungrounded_model_answer():
         result = post(client, qa_request("TCP如何保证可靠传输"))
     assert result["citationSupport"]["status"] == "UNSUPPORTED"
     assert result["explanationMode"] == "fallback"
-    assert result["answer"].startswith("以下为来源摘要")
+    assert result["outcome"] == "UNSUPPORTED"
+    assert result["answer"] == "当前资料不足以回答这个问题。"
+    assert result["references"] == []
 
 
 def test_short_sentences_are_merged_instead_of_skipped():
@@ -159,7 +161,9 @@ def test_qa_downgrades_an_answer_without_checkable_conclusions():
         result = post(client, qa_request("TCP如何保证可靠传输"))
     assert result["citationSupport"]["status"] == "UNSUPPORTED"
     assert result["explanationMode"] == "fallback"
-    assert result["answer"].startswith("以下为来源摘要")
+    assert result["outcome"] == "UNSUPPORTED"
+    assert result["answer"] == "当前资料不足以回答这个问题。"
+    assert result["references"] == []
 
 
 def test_qa_downgrades_short_fabricated_sentences():
@@ -207,7 +211,9 @@ def test_qa_rejects_a_claim_citing_an_unknown_source():
     with TestClient(create_app(settings(LLM_ENABLED=True, LLM_API_KEY="test-only"), model=model)) as client:
         result = post(client, qa_request("TCP如何保证可靠传输"))
     assert result["explanationMode"] == "fallback"
-    assert result["answer"].startswith("以下为来源摘要")
+    assert result["outcome"] == "UNSUPPORTED"
+    assert result["answer"] == "当前资料不足以回答这个问题。"
+    assert result["references"] == []
 
 
 def test_subject_filter_falls_back_instead_of_reporting_false_coverage_gap():

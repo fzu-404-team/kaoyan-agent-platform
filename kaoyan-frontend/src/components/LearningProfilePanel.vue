@@ -183,9 +183,10 @@ function openAnalysis(prompt?: string) {
 .profile-notices {
   margin: 12px 0 0;
   padding: 10px 12px 10px 28px;
-  border-radius: var(--r-sm);
-  background: var(--c-primary-light);
-  color: var(--c-ink-2);
+  border-radius: 0;
+  border-left: 3px solid var(--ochre);
+  background: var(--paper-2);
+  color: var(--ink-2);
   font-size: 12px;
   line-height: 1.7;
 }

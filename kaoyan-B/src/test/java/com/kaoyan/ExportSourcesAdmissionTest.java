@@ -73,7 +73,49 @@ class ExportSourcesAdmissionTest {
         String markdown = sources(task).build(
             1L, new Source("TASK_RESULT", null, null, task.getId(), "ANSWER")).markdown();
         assertTrue(markdown.contains(label + "\n\nDNS 可解析域名。"));
-        assertTrue(markdown.contains("本次回答已降级，回答范围见正文与提示。"));
+        assertFalse(markdown.contains("回答状态与依据"));
+    }
+
+    @Test void archivedKnowledgeExportOmitsCandidateDumpAndExamLinks() {
+        Task task = new Task();
+        task.setId("archived-knowledge");
+        task.setStatus("SUCCESS");
+        task.setReleaseId("rag-v1-0000000000000000");
+        task.setResultPayload(Map.of(
+            "outcome", "COMPLETED", "explanationMode", "fallback",
+            "resolvedTaskType", "KNOWLEDGE_QA", "answer", "以下为来源摘要：\nOLD_DUMP",
+            "notice", "模型回答未能与引用原文充分对齐，已保留来源摘要。",
+            "references", List.of(Map.of("id", "stats408-example",
+                "url", "https://www.408os.cn/analysis", "excerpt", "OLD_EXCERPT"))));
+        String markdown = sources(task).build(
+            1L, new Source("TASK_RESULT", null, null, task.getId(), "ANSWER")).markdown();
+        assertTrue(markdown.contains("请重新提问"));
+        for (String hidden : List.of("OLD_DUMP", "OLD_EXCERPT", "stats408", "408os.cn", "引用支持状态")) {
+            assertFalse(markdown.contains(hidden), hidden);
+        }
+    }
+
+    @Test void historicalAnswerMarkdownCannotLinkToArchivedExamSite() {
+        String markdown = new ExportRenderer().canonicalMarkdown(
+            "[历史链接](https://www.408os.cn/analysis) · [IETF](https://www.rfc-editor.org/rfc/rfc9293.html)", true);
+        assertTrue(markdown.contains("历史链接"));
+        assertFalse(markdown.contains("408os.cn"));
+        assertTrue(markdown.contains("[IETF](https://www.rfc-editor.org/rfc/rfc9293.html)"));
+    }
+
+    @Test void registryScopeAnswerKeepsExactOfficialLinkThroughExportProjection() {
+        Task task = new Task();
+        task.setId("registry-scope-export");
+        task.setStatus("SUCCESS");
+        String official = "https://gs.nau.edu.cn/2026/0920/c4397a161925/page.htm";
+        task.setResultPayload(Map.of(
+            "outcome", "COMPLETED", "explanationMode", "rules",
+            "answer", "南京审计大学：[官网入口1](" + official + ") · [其他资料](https://example.org/info)"));
+        String answer = sources(task).build(
+            1L, new Source("TASK_RESULT", null, null, task.getId(), "ANSWER")).markdown();
+        String markdown = new ExportRenderer().canonicalMarkdown(answer, true);
+        assertTrue(markdown.contains("[官网入口1](" + official + ")"));
+        assertFalse(markdown.contains("example.org"));
     }
 
     @Test void legacyExportUsesRegisteredLinksOnlyAndHidesOldCheckFields() {
@@ -84,7 +126,7 @@ class ExportSourcesAdmissionTest {
         assertTrue(markdown.contains("2027"));
         assertTrue(markdown.contains("https://gs.nau.edu.cn/2026/0920/c4397a161925/page.htm"));
         assertTrue(markdown.contains("请自行确认招生年份、专业及报考条件"));
-        assertTrue(markdown.contains("旧版招生核验的结论"));
+        assertFalse(markdown.contains("回答状态与依据"));
         for (String old : List.of("OLD_ANSWER", "OLD_NOTICE", "OLD_FOLLOWUP", "OLD_LIMITATION",
             "OLD_EXCERPT", "DIFFERENCES", "https://evil.invalid/old-admission", "处理结果")) {
             assertFalse(markdown.contains(old), old);

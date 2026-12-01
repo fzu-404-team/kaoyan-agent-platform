@@ -28,9 +28,10 @@ import static org.junit.jupiter.api.Assertions.*;
 /** Actual browser-facing HTTP -> Java -> FastAPI -> HelloAgents -> controlled SDK wire. */
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={
     "server.address=127.0.0.1",
-    "spring.datasource.url=jdbc:h2:mem:conversation;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER",
+    "spring.datasource.url=jdbc:h2:mem:conversation;MODE=MySQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=USER,YEAR",
     "spring.datasource.driver-class-name=org.h2.Driver","spring.datasource.username=sa","spring.datasource.password=",
-    "spring.sql.init.mode=always","spring.sql.init.schema-locations=classpath:schema-chain.sql,classpath:schema-practice.sql",
+    "spring.sql.init.mode=always",
+    "spring.sql.init.schema-locations=classpath:schema-chain.sql,classpath:schema-practice.sql,classpath:schema-school-test.sql",
     "jwt.secret=test-only-jwt-secret-0123456789abcdefghijklmnopqrstuvwxyz",
     "kaoyan.agent.internal-key=test-only-internal-key-123456"
 })
@@ -177,6 +178,33 @@ class ConversationIntegrationTest {
         String other=privateAccount();
         call(other,"GET","/conversations/"+id+"/messages",null,404);
         call(other,"GET","/tasks/"+task,null,404);
+    }
+
+    @Test void datedCatalogGapUsesPublicQaAndKeepsJavaSnapshotInHistory() throws Exception {
+        String query="查询南京大学2097年085404招生目录";
+        String token=account(),id=conversation(token);
+        send(token,id,query,"public-catalog-gap");
+        var result=finish(token,id).path("result");
+        assertEquals("COMPLETED",result.path("outcome").asText(),result.toString());
+        assertEquals("school-catalog-v1",result.path("releaseId").asText());
+        assertEquals(2097,result.path("schoolCatalog").path("targetYear").asInt());
+        assertEquals(0,result.path("schoolCatalog").path("total").asInt());
+        assertTrue(result.path("answer").asText().contains("合成招生答复"));
+        assertEquals("live-web",result.path("references").get(0).path("version").asText());
+        assertTrue(result.path("candidates").isMissingNode());
+
+        String local=privateAccount(),localConversation=conversation(local);
+        send(local,localConversation,query,"public-catalog-without-grant");
+        var localResult=finish(local,localConversation).path("result");
+        assertTrue(localResult.path("references").isEmpty());
+        assertTrue(localResult.path("notice").asText().contains("授权"));
+    }
+
+    @Test void liveWebReferencesCannotAuthorizeFormalCandidates() throws Exception {
+        String token=account(),id=conversation(token);
+        send(token,id,"source-policy-fixture:web-candidate","web-candidate");
+        var result=finish(token,id);
+        assertEquals("FAILED",result.path("status").asText(),result.toString());
     }
 
     /**
@@ -421,11 +449,14 @@ class ConversationIntegrationTest {
         send(token,id,"给我出几道有关排序的题","sorting-practice");
         var proposal=finish(token,id);assertEquals("SUCCESS",proposal.path("status").asText(),proposal.toString());
         var result=proposal.path("result");
-        assertTrue(result.path("answer").asText().contains("排序专项练习 · 5 题"));
+        assertEquals("本次组题已完成。", result.path("answer").asText());
+        // Other tests may have published sorting fixtures in the same isolated catalog.
+        assertTrue(result.path("total").asInt() >= 6);
         assertFalse(result.path("answer").asText().contains("隔离排序题"));
         assertEquals("rules",result.path("explanationMode").asText());
         assertEquals("PRACTICE",result.path("navigation").get(0).path("target").asText());
         var action=result.path("actions").get(0);assertEquals(5,action.path("count").asInt());
+        assertEquals("排序专项练习", action.path("title").asText());
         assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM practice_record WHERE user_id=?",Integer.class,owner));
         String path="/conversations/"+id+"/actions/"+action.path("id").asText()+"/confirm";
         var confirmed=call(token,"POST",path,null,200);

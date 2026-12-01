@@ -214,6 +214,13 @@ class Answer(StrictModel):
     claims: list[Claim] = Field(default_factory=list, max_length=10)
 
 
+class KnowledgeAnswer(Answer):
+    """Local explanation that may identify a gap eligible for public search."""
+
+    missingCoverage: bool = False
+    missingQuestion: str | None = Field(default=None, max_length=350)
+
+
 class GeneralKnowledgeAnswer(StrictModel):
     """Uncited explanation of a general 408 concept."""
 

@@ -6,7 +6,7 @@ import pytest
 
 from agents.study import StudyPlannerAgent
 from exam_priority import (
-    ExamReference, analyze, default_reference, model_reference, priority_lines, study_topics,
+    ExamReference, analyze, default_reference, model_reference, study_topics,
 )
 from learning import rule_learning_answer
 from learning_suggestions import suggestion_candidates
@@ -71,7 +71,6 @@ def test_wrong_book_items_are_used_when_statistics_are_absent():
 
 def test_no_evidence_produces_no_answer_lines_but_plan_starts_with_hot_chapters():
     analysis = analyze([])
-    assert priority_lines(analysis) == []
     topics = study_topics(analysis, [])
     assert topics[0] == "计算机网络·网络层"
     assert study_topics(analysis, ["栈"]) == ["栈"]
@@ -88,19 +87,19 @@ async def test_study_plan_basis_matches_profile_only_topic_order() -> None:
     study = result["studyPlan"]
 
     assert [day["topic"] for day in study["days"]] == ["栈", "栈", "栈"]
-    assert any("按知识点顺序" in line for line in study["basis"])
-    assert not any("真题累计分较高" in line for line in study["basis"])
+    assert all("真题累计分" not in line for line in study["basis"])
+    assert "补充每天可用时间" in result["answer"]
 
 
-def test_rule_answer_and_candidates_include_exam_priority_with_source_note():
+def test_rule_answer_and_candidates_use_exam_priority_without_showing_raw_statistics():
     plan = ConversationResolution(action="LEARNING_ANALYSIS", standaloneQuery="分析")
     stats = {"questionCount": 30, "correctCount": 18, "knowledgePoints": SAMPLE["points"]}
     answer = rule_learning_answer({"statistics": stats}, plan)
-    assert "结合408真题考情的复习优先" in answer and "第三方统计" in answer
-    assert f"1. {SAMPLE['expected']['priorities'][0]}" in answer
+    assert "真题累计" not in answer and "第三方统计" not in answer
     context = {"statistics": stats, "evidence": [{"ref": "S1", "kind": "stats"}]}
     texts = [c.text for c in suggestion_candidates(context, {}) if c.action == "PRACTICE_RELATED"]
-    assert any(SAMPLE["expected"]["priorities"][0] in text and "第三方统计" in text for text in texts)
+    assert any(SAMPLE["expected"]["priorities"][0] in text for text in texts)
+    assert all("真题累计" not in text and "第三方统计" not in text for text in texts)
 
 
 def test_model_reference_is_data_only():

@@ -16,11 +16,15 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.StreamSupport;
 import static com.kaoyan.export.ExportContracts.*;
 
 /** Builds reports exclusively from owner-authorized services, never client content or current question answers. */
 @Component
 public class ExportSources {
+    private static final Pattern ANSWER_LINK = Pattern.compile("\\[([^\\]\\n]+)\\]\\((https?://[^\\s)]+)\\)");
     private final PersonalDocumentService notes;
     private final StudyStatService stats;
     private final ObjectProvider<LearningProfiles> profiles;
@@ -67,6 +71,7 @@ public class ExportSources {
     private Content result(long owner, Source source) {
         Task task = task(owner, source.taskId());
         JsonNode data = json.valueToTree(task.getResultPayload());
+        boolean legacySummary = data.path("answer").asText().stripLeading().startsWith("以下为来源摘要");
         StringBuilder out = new StringBuilder();
         String title;
         switch (source.part()) {
@@ -93,7 +98,8 @@ public class ExportSources {
                             ? "该院校未在登记清单中，没有可展示的招生官网链接。请以院校官方渠道自行确认。"
                             : "已展示登记招生官网链接；请自行确认招生年份、专业及报考条件。").append("\n\n");
                 } else {
-                    out.append(data.path("answer").asText()).append("\n\n");
+                    out.append(legacySummary ? "此历史回答的资料不足，请重新提问以获取新的解答。" : answerWithoutSources(data))
+                            .append("\n\n");
                     if (data.path("schoolCatalog").path("school").isObject()) catalog(out, data.path("schoolCatalog"));
                 }
                 if (data.path("studyPlan").isObject()) plan(out, data.path("studyPlan"));
@@ -101,63 +107,108 @@ public class ExportSources {
                     out.append("\n## 笔记建议\n\n").append(proposalStatus(owner, task.getId())).append("\n\n")
                             .append(data.path("documentProposal").path("content").asText()).append("\n\n");
                 }
-                for (JsonNode candidate : data.path("candidates")) {
-                    out.append("\n### ").append(cell(candidate.path("school"))).append(" · ").append(cell(candidate.path("major"))).append("\n\n");
-                    for (String key : List.of("college", "year", "degreeType", "region", "explanation"))
-                        append(out, candidate.path(key));
-                    out.append("考试科目：").append(join(candidate.path("examSubjects"))).append("\n\n");
-                    strings(out, candidate.path("matchedConditions"), "符合条件：");
-                    strings(out, candidate.path("pendingChecks"), "待确认：");
-                }
+                recommendations(out, data);
+                append(out, data.path("scoreFilter").path("notice"));
                 if (links != null) linksBlock(out, links);
                 if (!legacyAdmission) {
-                    append(out, data.path("notice"));
-                    strings(out, data.path("followUp"), "待补充：");
+                    if (!legacySummary) append(out, data.path("notice"));
+                    for (JsonNode item : data.path("followUp"))
+                        if (!data.path("answer").asText().contains(item.asText()))
+                            out.append("- ").append(cell(item)).append("\n");
                 }
                 strings(out, data.path("weakPoints"), "本次薄弱点：");
                 if (data.hasNonNull("accuracy")) out.append("有效作答正确率：").append(cell(data.get("accuracy"))).append("%（不代表考试能力）\n\n");
                 if (data.hasNonNull("standardAnswer")) out.append("历史作答：题目版本 ").append(cell(data.path("questionVersion")))
                         .append("；你的选择 ").append(cell(data.path("userAnswer"))).append("；标准答案 ").append(cell(data.path("standardAnswer"))).append("。\n\n");
-                if (data.path("learningSnapshot").isObject()) {
-                    JsonNode snapshot = data.path("learningSnapshot");
-                    out.append("推荐依据画像 v").append(cell(snapshot.path("profileRevision"))).append("；蓝图覆盖 ").append(percent(snapshot.path("coverage")))
-                            .append("；408实验性参考分 ").append(cell(snapshot.path("referenceScore"))).append("（未经整卷校准，不代表录取概率）。\n\n");
-                }
-                for (JsonNode comparison : data.path("historicalComparisons")) {
-                    out.append("历史对照：").append(cell(comparison.path("programId"))).append(" · ").append(cell(comparison.path("year")))
-                            .append(" · 分数 ").append(cell(comparison.path("score"))).append(" · 实验性差值 ").append(cell(comparison.path("gap"))).append("\n\n");
-                    append(out, comparison.path("notice")); append(out, comparison.path("source").path("url"));
-                }
-                if (legacyAdmission) out.append("\n## 回答状态与依据\n\n").append("旧版招生核验的结论、差异、证据、时间与限制已隐藏；仅保留登记院校的安全网址。\n\n");
             }
         }
-        if (!data.path("admissionCheck").isObject()) {
-            out.append("\n## 回答状态与依据\n\n");
-            out.append("处理结果：").append(cell(data.path("outcome"))).append("；生成方式：").append(cell(data.path("explanationMode"))).append("。\n\n");
-            if (data.path("partial").asBoolean()) out.append("部分事项完成，其余事项以原回答提示为准。\n\n");
-            for (JsonNode section : data.path("sections")) out.append("- ").append(cell(section.path("agent"))).append("：")
-                    .append(cell(section.path("outcome"))).append(" · ").append(cell(section.path("notice"))).append("\n");
-            if (data.path("explanationMode").asText().equals("fallback")) out.append("\n本次回答已降级，回答范围见正文与提示。\n\n");
+        return new Content(title, "任务 " + task.getId(), out.toString(), List.of());
+    }
+
+    private static String answerWithoutSources(JsonNode data) {
+        String answer = data.path("answer").asText()
+                .replaceFirst("(?m)^\\s*(?:#{1,6} +|\\*\\*)?(?:查看依据|回答状态与依据|学习依据|参考来源|参考资料|参考文献)(?:[（(]\\d+[）)])?[：:]?(?:\\*\\*)? *$(?s:.*)", "")
+                .replaceAll("(?m)^相关审核资料\\d+条.*查看依据.*$", "")
+                .replaceAll("\\[(?:[Ss]\\d+|[\\w.-]+#\\d+)\\]", "");
+        answer = ANSWER_LINK.matcher(answer).replaceAll(link -> Matcher.quoteReplacement(
+                AdmissionLinksValidator.isRegisteredUrl(link.group(2)) ? link.group() : link.group(1)));
+        for (JsonNode action : data.path("actions")) {
+            if ("PRACTICE_CREATE".equals(action.path("type").asText())) {
+                answer = answer.replace("点击“开始练习”，即可进入刷题页面作答。", "");
+                break;
+            }
         }
-        JsonNode support = data.path("citationSupport");
-        if (support.isObject()) {
-            out.append("\n引用支持状态：").append(cell(support.path("status"))).append("；通过 ")
-                    .append(cell(support.path("supported"))).append(" / ").append(cell(support.path("checked"))).append(" 条。此为词项核对，不等同于事实审查。\n\n");
-            for (JsonNode item : support.path("items")) out.append("- ").append(cell(item.path("text"))).append(" · ")
-                    .append(item.path("supported").asBoolean() ? "核对通过" : "待核对").append(" · ").append(join(item.path("sourceIds"))).append("\n");
-            if (support.path("items").isEmpty()) for (JsonNode item : support.path("unsupported"))
-                out.append("- 待核对：").append(cell(item.path("text"))).append(" · ").append(cell(item.path("reason"))).append("\n");
+        if (!data.path("unverifiedCandidates").isEmpty())
+            answer = answer.replaceAll("(?m)^院校目录中有[^\\n]*(?:\\n- [^\\n]*)*", "");
+        if (!data.path("candidates").isEmpty()) {
+            int year = examYear(data);
+            boolean current = StreamSupport.stream(data.path("candidates").spliterator(), false)
+                    .anyMatch(candidate -> !isHistorical(candidate, year));
+            answer = answer.replaceAll("(?m)^以下为满足条件的候选清单.*$",
+                    current ? "报考年目录候选见下方。" : "本次展示的候选中暂无报考年目录记录。");
         }
-        for (JsonNode evidence : data.path("evidence")) {
-            out.append("\n- 学习依据 ").append(cell(evidence.path("ref"))).append("：").append(cell(evidence.path("title")))
-                    .append(" · ").append(cell(evidence.path("locator"))).append(" · ").append(cell(evidence.path("version"))).append("\n");
-            append(out, evidence.path("summary"));
+        return answer.strip();
+    }
+
+    private static int examYear(JsonNode data) {
+        return data.path("profileSnapshot").path("examYear").asInt(data.path("conditions").path("examYear").asInt());
+    }
+
+    private static boolean isHistorical(JsonNode candidate, int year) {
+        return "SCORE_HISTORY".equals(candidate.path("evidenceLevel").asText())
+                || (year != 0 && candidate.path("year").asInt() != year);
+    }
+
+    private static void recommendations(StringBuilder out, JsonNode data) {
+        List<JsonNode> candidates = new ArrayList<>();
+        data.path("candidates").forEach(candidates::add);
+        int year = examYear(data);
+        if (!candidates.isEmpty() && candidates.stream().allMatch(c -> c.path("scoreMatch").isObject())) {
+            for (String tier : List.of("REACH", "MATCH", "SAFE")) {
+                var rows = candidates.stream().filter(c -> tier.equals(c.path("scoreMatch").path("tier").asText())).toList();
+                if (rows.isEmpty()) continue;
+                String group = switch (tier) {
+                    case "REACH" -> "冲";
+                    case "MATCH" -> "稳";
+                    default -> "保";
+                };
+                out.append("\n## ").append(group).append(" · 历史分数分层\n\n");
+                recommendationGroup(out, "", rows.stream().filter(c -> !isHistorical(c, year)).toList());
+                recommendationGroup(out, "### 往年分数参考", rows.stream().filter(c -> isHistorical(c, year)).toList());
+            }
+        } else {
+            recommendationGroup(out, "## 报考年候选", candidates.stream().filter(c -> !isHistorical(c, year)).toList());
+            recommendationGroup(out, "## 往年分数参考", candidates.stream().filter(c -> isHistorical(c, year)).toList());
         }
-        for (JsonNode ref : data.path("references")) {
-            out.append("\n### 来源 ").append(cell(ref.path("id"))).append(" · ").append(cell(ref.path("title"))).append("\n\n");
-            for (String key : List.of("url", "locator", "version", "retrievedAt", "excerpt")) append(out, ref.path(key));
+        List<JsonNode> clues = new ArrayList<>();
+        data.path("unverifiedCandidates").forEach(clues::add);
+        recommendationGroup(out, "## 其他目录线索", clues);
+    }
+
+    private static void recommendationGroup(StringBuilder out, String title, List<JsonNode> rows) {
+        if (rows.isEmpty()) return;
+        if (!title.isEmpty()) out.append("\n").append(title).append("\n\n");
+        for (JsonNode candidate : rows) {
+            out.append("- ").append(cell(candidate.path("school"))).append(" · ").append(cell(candidate.path("major")))
+                    .append(" · ").append(cell(candidate.path("college"))).append(" · ")
+                    .append(cell(candidate.path("year"))).append(" 年");
+            if (candidate.hasNonNull("track")) out.append(" · ").append(cell(candidate.path("track")));
+            if ("special".equals(candidate.path("admissionCategory").asText())) out.append(" · 专项资格待核对");
+            var level = candidate.path("evidenceLevel").asText(candidate.path("catalogReview").asText());
+            if ("USER_APPROVED".equals(level) || "CATALOG_CHECKED".equals(level)) out.append(" · 报考条件及目录待官网核对");
+            if ("SCORE_HISTORY".equals(level)) out.append(" · 仅有往年录取统计，报考年招生待核对");
+            out.append("\n");
+            String subjects = join(candidate.path("examSubjects"));
+            if (!subjects.isBlank()) out.append("  考试科目 ").append(subjects).append("\n");
+            var match = candidate.path("scoreMatch");
+            if (match.isObject()) out.append("  ").append(cell(match.path("statYear"))).append(" 年最低 ")
+                    .append(cell(match.path("minScore"))).append("／中位 ").append(cell(match.path("medianScore"))).append("\n");
+            var support = candidate.path("citationSupport").path("status").asText();
+            var explanation = candidate.path("explanation");
+            if (("SUPPORTED".equals(support) || "PARTIAL".equals(support)) && explanation.isTextual())
+                out.append("  ").append(cell(explanation)).append("\n");
         }
-        return new Content(title, "任务 " + task.getId() + " · 资料 " + task.getReleaseId(), out.toString(), List.of());
+        out.append("\n");
     }
 
     private String proposalStatus(long owner, String taskId) {
@@ -229,7 +280,6 @@ public class ExportSources {
     }
     private static void plan(StringBuilder out, JsonNode plan) {
         out.append("\n## 复习安排\n\n建议可调整，未自动创建练习或保存笔记。\n\n");
-        strings(out, plan.path("basis"), "依据：");
         for (JsonNode day : plan.path("days")) {
             out.append("\n### 第 ").append(day.path("day").asInt()).append(" 天 · ").append(cell(day.path("topic"))).append("\n\n");
             strings(out, day.path("tasks"), "");

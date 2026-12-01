@@ -79,7 +79,7 @@
         </section>
         <section v-if="result" ref="resultSection" class="card pane result-pane">
           <h2>本次推荐</h2>
-          <TaskResultView :key="result.id" :task="result" compact-recommendation />
+          <TaskResultView :key="result.id" :task="result" />
         </section>
       </el-tab-pane>
 
@@ -104,7 +104,7 @@
     </el-tabs>
 
     <el-dialog :model-value="!!historyTask" title="历史推荐" width="min(760px, 94vw)" top="5vh" @close="historyTask = undefined">
-      <TaskResultView v-if="historyTask" :key="historyTask.id" :task="historyTask" compact-recommendation />
+      <TaskResultView v-if="historyTask" :key="historyTask.id" :task="historyTask" />
     </el-dialog>
   </div>
 </template>

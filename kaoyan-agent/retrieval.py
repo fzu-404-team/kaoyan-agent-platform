@@ -14,7 +14,7 @@ from uuid import NAMESPACE_URL, uuid5
 from pydantic import Field, model_validator
 from core.errors import ToolUnavailable
 from schemas import Reference, StrictModel
-from source_policy import ReferenceSourcePolicy
+from source_policy import ReferenceSourcePolicy, exam_statistics_url, knowledge_source_label
 
 log = logging.getLogger(__name__)
 SEARCHABLE_STATUSES = frozenset({"verified", "user_approved"})
@@ -72,6 +72,8 @@ class Document(StrictModel):
         Catalog records qualify only for ordinary admission with an https source;
         special plans and http sources remain catalog clues (2026-11-19 contract).
         """
+        if self.domain == "knowledge" and self.archived_exam_statistics:
+            return None
         if self.source_review_status == "verified":
             return "OFFICIAL_VERIFIED"
         if (
@@ -83,11 +85,19 @@ class Document(StrictModel):
             return self.metadata.get("catalogReview")
         return None
 
+    @property
+    def archived_exam_statistics(self) -> bool:
+        """Keep imported third-party statistics for provenance, outside evidence."""
+        return self.id.startswith("stats408-") or exam_statistics_url(self.url)
+
     def reference(self):
         if self.evidence_level() is None:
             raise ValueError("目录线索不能用作正式引用")
-        return Reference(**self.model_dump(include=set(Reference.model_fields) - {"excerpt"}),
-                         excerpt=self.content[:400])
+        fields = self.model_dump(include=set(Reference.model_fields) - {"excerpt"})
+        label = knowledge_source_label(self.url) if self.domain == "knowledge" else None
+        if label:
+            fields["title"] = f"【{label} · 已核对出处】{self.title}"
+        return Reference(**fields, excerpt=self.content[:400])
 
 
 def terms(text):
@@ -224,11 +234,12 @@ class Corpus:
         if not self.documents or len({d.id for d in self.documents}) != len(self.documents):
             raise ValueError("资料为空或编号重复")
         self.by_id = {d.id: d for d in self.documents}
+        self.archived_exam_ids = frozenset(d.id for d in self.documents if d.archived_exam_statistics)
         self.chunks = []
         for d in self.documents:
             # Catalog copies stay structured-only; user-approved score
             # statistics are searchable under domain=school.
-            if d.source_review_status not in SEARCHABLE_STATUSES:
+            if d.source_review_status not in SEARCHABLE_STATUSES or d.id in self.archived_exam_ids:
                 continue
             for start in range(0, len(d.content), 350):
                 self.chunks.append(d.model_copy(update={"id": f"{d.id}#{start // 350}",
@@ -337,7 +348,10 @@ class VectorIndex:
         hits = self.client.query_points(self.collection, query=self.encode([query])[0],
             query_filter=m.Filter(must=conditions), limit=limit,
             score_threshold=self.settings.RAG_MIN_SCORE).points
-        return [self.corpus.chunk_by_id[h.payload["chunkId"]] for h in hits]
+        # Archived indexes can still return points for withdrawn statistics.
+        chunk_ids = (hit.payload["chunkId"] for hit in hits)
+        return [self.corpus.chunk_by_id[chunk_id] for chunk_id in chunk_ids
+                if chunk_id.split("#", 1)[0] not in self.corpus.archived_exam_ids]
 
     def close(self):
         self.client.close()

@@ -11,6 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ClassPathResource;
 import java.nio.file.*;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReferenceSourcePolicyTest {
@@ -24,12 +25,13 @@ class ReferenceSourcePolicyTest {
         return new ReferenceSourcePolicy(properties, json);
     }
 
-    @Test void packagedPolicyMatchesSingleSourceAndCoversBothCorpora() throws Exception {
+    @Test void packagedPolicyMatchesSingleSourceAndCoversReviewedCorpora() throws Exception {
         byte[] packaged;
         try (var input = new ClassPathResource("reference-hosts.json").getInputStream()) { packaged = input.readAllBytes(); }
         assertArrayEquals(Files.readAllBytes(Path.of("../config/reference-hosts.json")), packaged);
         var policy = new ReferenceSourcePolicy(new AgentProperties(), json);
-        for (String file : new String[]{"corpus.json", "real-corpus-20261024-a476bf509577d904.json"}) {
+        for (String file : List.of("corpus.json", "real-corpus-20261024-a476bf509577d904.json",
+                "reviewed-concept-sources.json")) {
             var documents = json.readTree(Files.readString(Path.of("../kaoyan-agent/knowledge", file)));
             for (var document : documents) assertDoesNotThrow(() -> policy.validateUrl(document.get("url").asText()));
         }
@@ -42,6 +44,12 @@ class ReferenceSourcePolicyTest {
             var failure = assertThrows(AgentValidationException.class, () -> policy.validateUrl(url));
             assertEquals(Code.SOURCE_HOST_NOT_ALLOWED, failure.getCode());
         }
+    }
+
+    @Test void archivedExamSiteRemainsBlockedWithExplicitHostConfiguration() throws Exception {
+        var policy = external("{\"allowedHosts\":[\"www.408os.cn\"]}");
+        assertEquals(Code.SOURCE_HOST_NOT_ALLOWED, assertThrows(AgentValidationException.class,
+            () -> policy.validateUrl("https://www.408os.cn/analysis")).getCode());
     }
 
     @ParameterizedTest

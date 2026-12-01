@@ -54,13 +54,21 @@ for (const extended of [true, false]) test(`chat page has no diagnosis card and 
   // The diagnosis entry lives on the home and practice pages, not in the chat empty state.
   await expect(page.getByRole('button', { name: '开始单选诊断' })).toHaveCount(0)
   expect(state.submitted()).toBe(0)
+  const input = page.getByRole('textbox', { name: '聊天输入' })
+  await page.getByRole('button', { name: '讲清一个知识点' }).click()
+  await expect(page.getByText('请填写要讲解的知识点。')).toBeVisible()
+  await expect(page.getByRole('button', { name: '发送', exact: true })).toBeDisabled()
+  await input.press('Enter')
+  expect(state.submitted()).toBe(0)
   await page.getByRole('button', { name: '分析学情并安排复习' }).click()
+  await expect(input).toHaveValue('分析我的薄弱点，安排下周复习')
   expect(state.submitted()).toBe(0)
   await page.getByRole('button', { name: '发送', exact: true }).click()
   await expect(page.getByRole('region', { name: '复习安排', exact: true })).toContainText('第 1 天 · 线程')
-  await expect(page.getByRole('region', { name: '复习安排', exact: true })).toContainText('样本不足')
-  // A 7-day plan is fully expanded, and the card heading does not repeat the section label.
+  await expect(page.getByRole('region', { name: '复习安排', exact: true })).not.toContainText('样本不足')
   await expect(page.getByRole('region', { name: '复习安排', exact: true }).getByRole('heading', { name: '每日安排（7天）' })).toBeVisible()
+  await expect(page.getByText('主题7练习', { exact: true })).not.toBeVisible()
+  await page.getByText('第 7 天 · 主题7', { exact: true }).click()
   await expect(page.getByText('主题7练习', { exact: true })).toBeVisible()
   await expect(page.getByText('院校条件不足，请补充专业。')).toBeVisible()
   if (extended) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Append deterministic 408 exam-analysis records to a versioned RAG corpus.
+"""Reproduce the archived 408 exam-analysis release for provenance.
 
 The records summarise third-party aggregate statistics stored in
 config/exam-analysis-408.json. They contain numbers and knowledge-point /

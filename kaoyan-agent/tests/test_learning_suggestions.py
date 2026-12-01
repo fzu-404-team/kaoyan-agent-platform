@@ -59,8 +59,8 @@ async def test_total_61_offers_only_specific_small_samples_and_preserves_facts()
     model = ScriptedModel({LearningAnswer: choose})
     flow, config = enabled_flow(model)
     result = await flow.run(request(
-        "分析我的学情", privacy=consent(config, "stats"), learningContext=original,
-        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+        "分析我的学情统计明细", privacy=consent(config, "stats"), learningContext=original,
+        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情统计明细", "reads": ["stats"]},
     ))
     assert result["explanationMode"] == "ai" and "fallbackReason" not in result
     assert "有效作答61次，正确17次" in result["answer"] and "错误44次" in result["answer"]
@@ -239,8 +239,8 @@ async def test_real_sdk_selects_server_candidate_in_one_attempt(streaming: bool)
     token = stream_sink.set(sink if streaming else None)
     try:
         result = await flow.run(request(
-            "分析我的学情", privacy=consent(config, "stats"), learningContext=interval_context(),
-            preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+            "分析我的学情统计明细", privacy=consent(config, "stats"), learningContext=interval_context(),
+            preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情统计明细", "reads": ["stats"]},
         ))
         assert result["explanationMode"] == "ai" and "区间有效作答3次" in result["answer"]
         assert model.budget.calls == len(sent) == 1

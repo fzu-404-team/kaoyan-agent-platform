@@ -68,8 +68,8 @@ const BAND_VALUES: Record<MasteryBand, number> = {
 }
 
 const BAND_FILLS: Record<MasteryBand, string> = {
-  undiagnosed: '#f3f4f6',
-  insufficient: '#f3f4f6',
+  undiagnosed: '#f1ece1',
+  insufficient: '#f1ece1',
   weak: bandColor('weak'),
   developing: bandColor('developing'),
   steady: bandColor('steady'),
@@ -129,13 +129,13 @@ const renderModel = computed(() => {
         group,
         itemStyle: {
           color: BAND_FILLS[band],
-          borderColor: insufficient ? '#cbd2dc' : '#ffffff',
+          borderColor: insufficient ? '#d8d1c2' : '#fbf9f4',
           borderWidth: 1,
           borderType: insufficient ? 'dashed' : 'solid',
         },
         label: {
           show: true,
-          color: insufficient ? '#8f959e' : '#1f2329',
+          color: insufficient ? '#6f695f' : '#23211d',
           fontSize: 10,
           lineHeight: 14,
           formatter:
@@ -182,7 +182,7 @@ const option = computed<EChartsOption>(() => ({
         `辅助 ${group.assisted} · 未知 ${group.unknown}`,
         percent == null ? '掌握指数：待诊断' : `掌握指数：${percent}%（规则平滑值）`,
         group.samples < SAMPLE_THRESHOLD ? '样本不足，暂不作为掌握结论' : '',
-        group.anomaly ? '<span style="color:#dc2626">近期表现异常，建议复测</span>' : '',
+        group.anomaly ? '<span style="color:#6e521d">近期表现异常，建议复测</span>' : '',
       ]
         .filter(Boolean)
         .join('<br/>')
@@ -192,17 +192,17 @@ const option = computed<EChartsOption>(() => ({
   xAxis: {
     type: 'category',
     data: DIFFICULTIES.map(item => item.label),
-    splitArea: { show: true },
-    axisLabel: { color: '#646a73' },
+    splitArea: { show: true, areaStyle: { color: ['#fbf9f4', '#f4f1ea'] } },
+    axisLabel: { color: '#5c574e' },
   },
   yAxis: {
     type: 'category',
     data: heatmap.value.rows.map(row => row.point),
     inverse: true,
     tooltip: axisTooltip,
-    splitArea: { show: true },
+    splitArea: { show: true, areaStyle: { color: ['#fbf9f4', '#f4f1ea'] } },
     axisLabel: {
-      color: '#646a73',
+      color: '#5c574e',
       width: 104,
       margin: 10,
       overflow: 'truncate',
@@ -215,7 +215,7 @@ const option = computed<EChartsOption>(() => ({
       type: 'heatmap',
       data: renderModel.value.cells,
       label: { show: true },
-      emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(31,35,41,.18)' } },
+      emphasis: { itemStyle: { shadowBlur: 8, shadowColor: 'rgba(35,33,29,.18)' } },
     },
   ],
 }))

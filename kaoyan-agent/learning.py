@@ -11,7 +11,6 @@ from core.context import JsonValue
 from core.runtime import step_model_allowed, step_rules_reason
 from intents import chinese_number, local_document_plan, local_learning_plan, requested_knowledge_point
 import exam_priority
-from exam_priority import priority_lines, try_analyze
 from learning_suggestions import SuggestionAction, project_suggestion_candidates
 from schemas import StrictModel
 
@@ -243,9 +242,6 @@ def rule_learning_answer(context, plan):
                          + (f"，正确率{accuracy * 100:.1f}%" if type(accuracy) in (int, float) and 0 <= accuracy <= 1 else "")
                          + f"，去重题数{stats.get('uniqueQuestions', '未记录')}（同题重复作答分别计数；与错题本题数分别统计）。")
         lines.extend(_knowledge_point_lines(stats.get("knowledgePoints", [])))
-        exam = try_analyze(stats.get("knowledgePoints", []))
-        if exam:
-            lines.extend(priority_lines(exam))
         lines.append("学习时长与提示辅助未记录。")
         profile = stats.get("learningProfile", {})
         if profile:
@@ -263,10 +259,6 @@ def rule_learning_answer(context, plan):
                             "尚未提交，标准答案与完整解析保持隐藏。" if not item.get("answered") else
                             "最近一次已提交作答正确；仍保留在错题本。" if item.get("inWrongBook") and item.get("correct") == 1 else
                             "已提交作答，可据该版本回顾。"))
-    if items and not stats:
-        exam = try_analyze([], items)
-        if exam:
-            lines.extend(priority_lines(exam))
     for doc in context.get("documents", []):
         lines.append(f"[{doc['ref']}] {doc.get('title', '备考资料')}：{(doc.get('content') or doc.get('excerpt') or '')[:1500]}")
     tail = []
@@ -339,7 +331,7 @@ def _knowledge_point_lines(points: list[dict]) -> list[str]:
     return lines
 
 
-def weak_point_topics(points: list[dict], limit: int = 5) -> list[str]:
+def weak_point_topics(points: list[dict], limit: int = 5, *, max_topic_length: int = 100) -> list[str]:
     """Rank interval points for retrieval: judgeable high error rates first, then most wrong attempts.
 
     Small samples only fill remaining slots; ranking never becomes a mastery conclusion.
@@ -354,7 +346,7 @@ def weak_point_topics(points: list[dict], limit: int = 5) -> list[str]:
     small = sorted((p for p in points if _point_counts(p)[1] < exam_priority.SMALL_SAMPLE and wrong(p) != 0),
                    key=lambda p: (-(wrong(p) or 0), -_point_counts(p)[1]))
     names = [_point_counts(p)[0] for p in enough + small]
-    return list(dict.fromkeys(str(name)[:100] for name in names if name))[:limit]
+    return list(dict.fromkeys(str(name)[:max_topic_length] for name in names if name))[:limit]
 
 
 def _profile_group_lines(groups: list[dict]) -> list[str]:

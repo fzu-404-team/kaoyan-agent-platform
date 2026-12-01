@@ -151,11 +151,11 @@ onBeforeUnmount(() => { sequence++; active?.abort(); mobileQuery.removeEventList
 <style scoped>
 .hero { display: flex; align-items: center; gap: 16px; padding: 24px; margin: 16px 0; }
 .hero-icon {
-  width: 56px; height: 56px; border-radius: 12px;
-  background: var(--c-primary-light); color: var(--c-primary);
-  display: grid; place-items: center; font-weight: 700; font-size: 22px;
+  width: 56px; height: 56px; border-radius: 4px; flex-shrink: 0;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink);
+  display: grid; place-items: center; font: 700 26px var(--serif);
 }
-.hero-name { margin: 0; font-size: 20px; }
+.hero-name { margin: 0; font-size: 22px; }
 .hero-meta { margin: 4px 0 0; color: var(--c-ink-2); }
 :deep(.el-table__cell) { vertical-align: top; }
 :deep(.el-table .cell) { overflow-wrap: anywhere; }

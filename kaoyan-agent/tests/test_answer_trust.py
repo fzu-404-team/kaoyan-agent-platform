@@ -53,7 +53,9 @@ async def test_claims_cannot_hide_extra_changed_short_or_reordered_body(answer: 
     result = await flow.engine.qa(request("TCP可靠传输", privacy=consent(config)))
     assert result["explanationMode"] == "fallback"
     assert result["fallbackReason"] == "EVIDENCE_MISMATCH"
-    assert result["answer"].startswith("以下为来源摘要")
+    assert result["outcome"] == "UNSUPPORTED"
+    assert result["answer"] == "当前资料不足以回答这个问题。"
+    assert result["references"] == []
 
 
 @pytest.mark.asyncio

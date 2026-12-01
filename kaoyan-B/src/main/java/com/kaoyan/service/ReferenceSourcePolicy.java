@@ -66,7 +66,18 @@ public final class ReferenceSourcePolicy {
         } catch (IllegalArgumentException error) {
             throw new AgentValidationException(Code.RESULT_VALIDATION_FAILED);
         }
-        if (!allowedHosts.contains(uri.getHost().toLowerCase(Locale.ROOT)))
+        if (isArchivedExamUrl(url) || !allowedHosts.contains(uri.getHost().toLowerCase(Locale.ROOT)))
             throw new AgentValidationException(Code.SOURCE_HOST_NOT_ALLOWED);
+    }
+
+    public static boolean isArchivedExamUrl(String url) {
+        try {
+            String host = URI.create(url).getHost();
+            if (host == null) return false;
+            host = host.toLowerCase(Locale.ROOT).replaceFirst("\\.$", "");
+            return host.equals("408os.cn") || host.endsWith(".408os.cn");
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
     }
 }

@@ -4,6 +4,7 @@ import logging
 import re
 
 from agents.base import StructuredAgent
+from agents.learning_overview import is_overview, learning_overview
 from agents.learning_result import local_learning_result
 from agents.learning_validation import validate_enrichment
 from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fallback_reason, failure_reason
@@ -59,6 +60,8 @@ class LearningAgent(StructuredAgent):
         """Analyze authorized learning snapshots or return controlled operation advice."""
         req, resolution = state
         conditions = self.base(req, resolution)
+        if is_overview(resolution):
+            return await learning_overview(self, req, resolution, conditions)
         local, result, stop = local_learning_result(req, resolution, conditions)
         if stop:
             return result
@@ -105,12 +108,6 @@ class LearningAgent(StructuredAgent):
                     result["references"] = [
                         doc.reference().model_dump() for doc in docs
                     ]
-                    # Excerpts are shown once under the references panel, not repeated in the body.
-                    result["answer"] += (
-                        f"\n相关审核资料{len(docs)}条（用于概念复习，不代替本题历史答案），见下方“查看依据”："
-                        + "、".join(doc.title for doc in docs)
-                        + "。"
-                    )
             except (McpCallError, ToolUnavailable, TimeoutError) as error:
                 log.warning("learningRetrievalFailure=%s", type(error).__name__)
                 result["notice"] = (

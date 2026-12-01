@@ -247,14 +247,17 @@ fieldset { min-width: 0; border: 0; padding: 0; margin: 0 0 24px; }
 legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); gap: 12px; }
 label { display: grid; gap: 6px; min-width: 0; font-size: 14px; }
-select, input { min-width: 0; width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--el-border-color); border-radius: 4px; color: inherit; background: var(--el-bg-color); }
+select, input { min-width: 0; width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 4px; color: inherit; background: var(--field); font: inherit; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--pen); outline-offset: 1px; }
 .summary p:first-child { margin-top: 0; }
 .summary p:last-child { margin-bottom: 0; }
 .result-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
 .program { padding-top: 14px; border-top: 1px solid var(--c-line); margin-top: 14px; }
 .program p { margin: 6px 0; }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-.metric-grid div { padding: 10px 8px; background: var(--el-fill-color-light); border-radius: 6px; font-size: 13px; }
+.metric-grid div { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); font-size: 13px; }
+.metric-grid dt { color: var(--ink-3); font-size: 12px; }
+.metric-grid dd { font-family: var(--serif); font-size: 15px; }
 .metric-grid dd { margin: 5px 0 0; overflow-wrap: anywhere; }
 .comparison-value { font-weight: 600; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; }

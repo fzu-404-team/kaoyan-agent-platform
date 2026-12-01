@@ -1,6 +1,6 @@
 # 考研 Agent 智能备考平台
 
-主助手和独立择校支持在文字中给出报考条件，缺项会具体提示。普通408概念无审核资料时，获授权的独立问答可展示有明确标注的通用 AI 解释。知识问答只保留校验通过的部分结论及对应引用，详见[本次契约](考研Agent平台搭建文档.md#自然语言择校与知识回答降级契约2026-11-18)。
+主助手和独立择校支持在文字中给出报考条件，缺项会具体提示。各问答入口优先使用本地资料，覆盖不足时，已获当前模型授权的公开问题会自动联网补查。聊天、历史与回答导出仅显示正文、必要提示和可操作结果，核对过程由系统管理。详见[知识问答联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
 
 侧栏「择校推荐」对应 `/school-recommendations`，提供条件推荐、随学情更新及历史。在个人中心维护报考年份及意向院校，生成前可填写意向地区、专业、学位和学习方式，也可填整套模考总分及科目组合。V16 有适用记录时展示往年参考复试线。操作、排序和数据口径见[独立择校契约](考研Agent平台搭建文档.md#独立择校推荐与候选排序)。
 
@@ -30,19 +30,29 @@
 
 使用锁定依赖环境运行 `python scripts/build-school-catalog-corpus.py --snapshot /path/to/public-catalog.ndjson --base /path/to/active-corpus.json --output-dir /path/to/releases`。输入是从公开院校、专业详情及指标范围导出的只读 NDJSON 快照，脚本写入按内容哈希命名的新语料文件。导入规则、审批语义与上线核对见 [RAG 契约](docs/rag.md#线上院校目录副本)。
 
+## 知识问答和原始资料
+
+使用本项目锁定依赖的 Python，从已使用的语料生成新版。脚本保留院校记录，剔除第三方考情条目，并接入 [TCP 三次握手、大模型原理、Cache 和二分查找的已审核资料](kaoyan-agent/knowledge/reviewed-concept-sources.json)。
+
+```bash
+python scripts/build-reviewed-concept-corpus.py \
+  --base kaoyan-agent/knowledge/school-score-corpus-a90ca0d3d45795e0.json \
+  --out-dir .cache/reviewed-knowledge
+```
+
+将 `RAG_DATA` 指向脚本输出的绝对路径。使用 `qdrant` 或 `hybrid` 时，先在独立索引目录离线运行 `kaoyan-agent/ingest.py`，加载时使用同一 `RAG_INDEX`。更新 Agent、Java 和前端后生效。早期版本也可在新版 Agent 上加载，历史第三方统计会被排除出问答检索。
+
+当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端组装的公开问题，并按当前模型授权和原有预算校验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
+
 ## 408真题分析展示与考情资料（2026-11-18）
 
 新增登录后可见的「真题分析」页（侧栏“复习·真题分析”，路径 `/exam-analysis`），交互参考408os.cn，分大盘总览、知识点、章节、科目专项、大纲5个标签。数据为该站登录后统计模块中的数值（2009—2026，[`config/exam-analysis-408.json`](config/exam-analysis-408.json)），口径未公开、各层合计不一致（按用户决定，提醒只写在前端代码注释中，页面不显示）；**不含任何题目、答案或解析**，经用户决定免审、仅用于非商用课堂演示。只改前端；Java和Python代码、数据库均不改。
 
-同一份统计另生成36条知识库资料，追加到新语料 `kaoyan-agent/knowledge/real-corpus-20261118-e92bb1489403b84e.json`，旧语料保留。需在 `.env` 中切换语料并重启Agent后生效（使用qdrant／hybrid后端时先运行 `ingest.py`）：
-
-```bash
-.cache/mcp-pdf-venv/bin/python scripts/build-exam-analysis-corpus.py --base kaoyan-agent/knowledge/real-corpus-20261024-a476bf509577d904.json --date 20261118
-```
-
-上面的命令用于重新生成，结果确定，重复运行得到同一文件。生效时修改的是 `RAG_DATA=<项目绝对路径>/kaoyan-agent/knowledge/real-corpus-20261118-e92bb1489403b84e.json`。共享来源白名单新增 `www.408os.cn`，Java需重新打包才会带上新清单。契约见[搭建文档](考研Agent平台搭建文档.md#真题分析展示与考情资料契约2026-11-18)，验证见[记录](docs/exam-analysis-verification-2026-11-18.md)。
+原 36 条第三方统计条目保留在历史语料。2026-11-20 起，这些条目退出问答检索及公开引用。真题分析页继续使用已有的数据文件。原版本生成和当时的验收见 [历史记录](docs/exam-analysis-verification-2026-11-18.md)。
 
 ## 学情分析结合真题考情（2026-11-18）
+
+2026-11-20：学情概览只给出一至两项优先复习的知识点和具体行动。获授权时使用学情快照及既有考情生成建议，完整数据可在「学习统计」查看。没有作答记录时先给摸底建议。加载新版 Python Agent 生效。
 
 学情分析、复习建议和复习计划在错题／区间作答之外，再按408真题章节累计分调整复习顺序（规则 `exam-priority-rules-v1`）：错题证据为主，考频只在0.5—1倍间加权；没有错题的章节不会进入复习优先，另列“真题高频、本区间未练到”的章节。题库知识点按 [`config/exam-408-chapter-map.json`](config/exam-408-chapter-map.json) 对应到27个章节，当前题库261个知识点名称全部可对应。学习统计页新增同规则卡片。不增加模型调用、不改Java、数据库、画像或估分；改动Python后需重启Agent。契约见[搭建文档](考研Agent平台搭建文档.md#学情分析结合真题考情契约2026-11-18)，验证见[记录](docs/exam-analysis-verification-2026-11-18.md#学情分析结合真题考情2026-11-18)。
 
@@ -168,6 +178,7 @@ Vue 3 / TypeScript → Spring Boot 3.5 / MyBatis-Plus / MySQL → FastAPI RAG。
 
 ## 文档入口
 
+- [服务器部署与手动发布](docs/服务器部署/考研平台线上部署说明与手动发布流程.md)涵盖线上配置、构建打包、维护窗口、验收和回滚。
 - [2026-11-02提交前检查](docs/precommit-review-2026-11-02.md)：本轮三端、隔离MySQL／Redis、浏览器与MCP验证结果，修正项及公开提交边界。
 
 > 招生官网链接契约（2026-11-01）已替代下列自动核验、PDF取证与诊断记录；历史报告保留原内容，仅作追溯，不再代表当前能力。

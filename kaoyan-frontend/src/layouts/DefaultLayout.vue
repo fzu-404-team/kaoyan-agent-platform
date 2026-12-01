@@ -1,12 +1,5 @@
 <template>
   <div class="layout">
-    <!-- 装饰背景（仅柔光）：首页四团光晕，其余页面只保留顶部两团且更淡 -->
-    <div class="backdrop" :class="{ home: isHome }" aria-hidden="true">
-      <span class="glow glow-bridge" />
-      <span class="glow glow-top" />
-      <span v-if="isHome" class="glow glow-mid" />
-      <span v-if="isHome" class="glow glow-bottom" />
-    </div>
 
     <aside class="sidebar">
       <div class="logo">
@@ -49,13 +42,16 @@
     <section class="main">
       <header class="topbar">
         <div class="crumb">{{ crumbName }}</div>
+        <span class="spacer" />
+        <!-- 助手入口放在顶栏：不再悬浮遮挡页面内容，也不与页面主按钮争抢 -->
+        <el-button v-if="assistantEligible && !assistant.open && route.path !== '/tasks'" class="assistant-launch" @click="assistant.open = true">考研助手</el-button>
         <el-dropdown trigger="click">
           <div class="user">
             <el-avatar :size="32" :src="userStore.avatarDisplayUrl" class="avatar">
               {{ userStore.userInfo?.username?.[0]?.toUpperCase() }}
             </el-avatar>
             <span class="uname">{{ userStore.userInfo?.username }}</span>
-            <el-tag size="small" :type="userStore.isAdmin ? 'danger' : 'info'" effect="plain">
+            <el-tag size="small" :type="userStore.isAdmin ? 'warning' : 'info'" effect="plain">
               {{ userStore.isAdmin ? '管理员' : '考生' }}
             </el-tag>
           </div>
@@ -70,7 +66,6 @@
       <main class="content">
         <router-view v-if="route.path !== '/tasks'" />
         <ChatAssistant v-if="assistantMounted" v-show="route.path === '/tasks' || assistant.open" :compact="route.path !== '/tasks'" />
-        <el-button v-if="assistantEligible && !assistant.open && route.path !== '/tasks'" class="assistant-launch" type="primary" @click="assistant.open = true">考研助手</el-button>
       </main>
     </section>
   </div>
@@ -95,7 +90,6 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const assistantMounted = ref(false)
-const isHome = computed(() => route.path === '/')
 watch([() => route.path, () => assistant.open], ([path, open]) => { if (path === '/tasks' || open) assistantMounted.value = true }, { immediate: true })
 
 const activeMenu = computed(() => route.path.startsWith('/admin/')
@@ -122,117 +116,73 @@ const onLogout = async () => {
 </script>
 
 <style scoped lang="scss">
-.assistant-launch { position:fixed; right:20px; bottom:24px; z-index:20 }
-.layout { display: flex; height: 100vh; overflow: hidden; position: relative; background: var(--c-bg); }
-
-/* 背景层固定在布局内，不随内容滚动；侧栏与主区共用，避免两块区域割裂 */
-.backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.backdrop > span { position: absolute; }
-.glow-bridge {
-  left: 40px; top: -160px; width: 560px; height: 440px; opacity: .6;
-  background:
-    radial-gradient(40% 45% at 45% 50%, var(--fx-glow-blue), transparent 72%),
-    radial-gradient(30% 34% at 70% 62%, var(--fx-glow-violet), transparent 72%);
-}
-.glow-top {
-  right: -60px; top: -140px; width: 760px; height: 520px; opacity: .6;
-  background:
-    radial-gradient(40% 46% at 62% 42%, var(--fx-glow-blue), transparent 72%),
-    radial-gradient(34% 40% at 34% 64%, var(--fx-glow-violet), transparent 72%);
-}
-.home .glow-bridge, .home .glow-top { opacity: 1; }
-.glow-mid {
-  left: 40px; top: 44%; width: 620px; height: 460px;
-  background: radial-gradient(40% 45% at 45% 50%, var(--fx-glow-violet), transparent 72%);
-}
-.glow-bottom {
-  right: -120px; bottom: -160px; width: 700px; height: 480px;
-  background:
-    radial-gradient(42% 46% at 55% 50%, var(--fx-glow-blue), transparent 72%),
-    radial-gradient(30% 34% at 30% 40%, var(--fx-glow-violet), transparent 72%);
-}
+/* 答题纸布局：纸色侧栏 + 细线分隔，选中项像一张略高出纸面的卡片 */
+.assistant-launch { margin-right: 16px; }
+.spacer { flex: 1; }
+.layout { display: flex; height: 100vh; overflow: hidden; background: var(--paper); }
 
 .sidebar {
-  width: 220px; flex-shrink: 0;
+  width: 216px; flex-shrink: 0;
   height: 100vh; overflow-y: auto;
-  background: var(--fx-glass);
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
   padding: 0 12px 20px;
   display: flex; flex-direction: column;
-  position: relative; z-index: 1;
 }
-/* 侧栏右侧淡出分隔线，从顶带下方开始 */
-.sidebar::after {
-  content: ''; position: absolute; top: 57px; bottom: 32px; right: 0; width: 1px; pointer-events: none;
-  background: linear-gradient(180deg, rgba(214, 222, 240, .9), rgba(214, 222, 240, .5) 60%, transparent);
-}
-/* 与顶栏同高、同底线，组成横贯全宽的顶带 */
 .logo {
   display: flex; align-items: center; gap: 10px;
   min-height: 56px; margin: 0 -12px 8px; padding: 0 20px;
-  border-bottom: 1px solid var(--fx-line);
+  border-bottom: 1px solid var(--rule);
 }
-.logo-mark {
-  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; display: block;
-  box-shadow: 0 6px 14px -6px rgba(10, 21, 42, .6);
-}
-.logo-name { font-weight: 700; font-size: 15px; }
-.logo-slogan { font-size: 12px; color: var(--c-ink-2); margin-top: 2px; }
+.logo-mark { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; display: block; }
+.logo-name { font-family: var(--serif); font-weight: 700; font-size: 16px; }
+.logo-slogan { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
 
-.menu { background: transparent; flex: 1; padding: 0 4px; }
-.menu-group { margin-bottom: 8px; }
-.group-label {
-  font-size: 12px; color: var(--c-ink-2); padding: 12px 12px 6px;
-  letter-spacing: 1px;
-}
+.menu { background: transparent; flex: 1; padding: 0 2px; }
+.menu-group { margin-bottom: 6px; }
+.group-label { font-size: 11.5px; color: var(--ink-3); padding: 10px 10px 4px; letter-spacing: .14em; }
 :deep(.el-menu-item) {
-  border-radius: var(--r-sm);
-  margin: 2px 0;
-  height: 44px; line-height: 44px;
-  color: var(--c-ink-2);
+  border-radius: 7px;
+  margin: 1px 0;
+  height: 38px; line-height: 38px;
+  padding: 0 10px !important;
+  color: var(--ink-2);
   font-size: 14px;
   display: flex; align-items: center;
   background: transparent;
-  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+  transition: background-color .15s ease, color .15s ease;
 }
-:deep(.el-menu-item:hover) {
-  background: rgba(255, 255, 255, .75);
-  box-shadow: inset 0 0 0 1px #e3e8f4;
-  color: var(--c-ink);
-}
+:deep(.el-menu-item:hover) { background: var(--paper-2); color: var(--ink); }
 :deep(.el-menu-item.is-active) {
-  background: linear-gradient(90deg, #eaf0ff, #f3f5ff) !important;
-  box-shadow: inset 0 0 0 1px #d6e0ff, 0 6px 16px -12px rgba(43, 90, 230, .55);
-  color: var(--c-primary-deep) !important;
+  background: var(--paper-card) !important;
+  box-shadow: 0 0 0 1px var(--rule), 0 1px 0 1px #d8d1c2;
+  color: var(--ink) !important;
   font-weight: 600;
 }
-:deep(.el-menu-item.is-active .el-icon) { filter: drop-shadow(0 2px 4px rgba(43, 90, 230, .35)); }
-:deep(.el-menu-item .el-icon) { margin-right: 12px; font-size: 18px; flex-shrink: 0; }
+:deep(.el-menu-item .el-icon) { margin-right: 10px; font-size: 17px; flex-shrink: 0; color: var(--ink-3); }
+:deep(.el-menu-item.is-active .el-icon) { color: var(--pen); }
 :deep(.el-menu-item span) { line-height: 1; }
+:deep(.el-menu-item:focus-visible) { outline: 2px solid var(--pen); outline-offset: 1px; }
 
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; position: relative; z-index: 1; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
 .topbar {
   height: 56px; flex-shrink: 0;
-  background: var(--fx-glass);
-  border-bottom: 1px solid var(--fx-line);
-  backdrop-filter: saturate(1.6) blur(14px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 28px;
 }
-@supports not (backdrop-filter: blur(1px)) {
-  .topbar { background: var(--c-surface); }
-}
-.crumb { font-weight: 600; font-size: 15px; }
+.crumb { font-family: var(--serif); font-weight: 700; font-size: 16px; }
 .user { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.avatar { background: var(--c-primary-strong); color: #fff; }
+.avatar { background: var(--paper-3); color: var(--ink); font-family: var(--serif); font-weight: 700; }
 .uname { font-weight: 600; font-size: 14px; }
 .content { flex: 1; overflow-y: auto; padding-bottom: 40px; }
 
 @media (prefers-reduced-motion: reduce) {
   :deep(.el-menu-item) { transition: none; }
 }
-@media(max-width:640px) {
+@media (max-width: 640px) {
   .sidebar { width: 64px; padding: 0 6px 12px; }
-  .sidebar::after { top: 57px; }
   .logo { margin: 0 -6px 8px; padding: 0; justify-content: center; }
   .logo > div, .group-label { display: none; }
   :deep(.el-menu-item) { padding: 0 !important; justify-content: center; }
@@ -241,5 +191,6 @@ const onLogout = async () => {
   .topbar { padding: 0 12px; }
   .user .el-tag { display: none; }
   .uname { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assistant-launch { margin-right: 8px; padding: 0 10px; }
 }
 </style>

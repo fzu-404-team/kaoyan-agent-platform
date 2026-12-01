@@ -31,7 +31,7 @@ public class ExportService {
             String title = content.title().replaceAll("[\\p{Cntrl}]", " ").strip();
             String markdown = "# " + title.replaceAll("([\\\\`*_{}\\[\\]()#+.!|<>])", "\\\\$1") + "\n\n来源版本：" + content.version()
                     + "\n\n生成时间：" + DATE.format(now) + "\n\n" + content.markdown();
-            markdown = renderer.canonicalMarkdown(markdown);
+            markdown = renderer.canonicalMarkdown(markdown, "TASK_RESULT".equals(source.source()));
             var report = new Preview(UUID.randomUUID().toString(), title, content.version(), DATE.format(now),
                     DATE.format(now.plusSeconds(900)), markdown, content.charts());
             cache.save(owner, new Cached(now.plusSeconds(900).getEpochSecond(), source, report));

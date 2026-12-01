@@ -50,11 +50,17 @@
             <div v-if="canClarify(message, attempt)" class="quick-prompts" aria-label="请选择处理方式">
               <el-button v-for="option in attempt.result?.clarificationOptions" :key="option.label" size="small" :disabled="sending || !!activeGeneration || loadingDocument" @click="send(option.reply)">{{ option.label }}</el-button>
             </div>
-            <component :is="attempt.result?.actions?.some(action => action.type === 'PRACTICE_CREATE') ? 'details' : 'div'" v-if="attempt.status === 'SUCCESS'" class="question-actions"><summary v-if="attempt.result?.actions?.some(action => action.type === 'PRACTICE_CREATE')">收藏题目</summary><template v-for="item in attempt.result?.evidence" :key="item.ref"><el-button v-if="item.resource?.type === 'question'" size="small" @click="referenceQuestion(attempt, item.ref)">收藏 {{ item.ref }} · {{ item.title }}</el-button></template></component>
+            <div v-if="attempt.status === 'SUCCESS' && !attempt.result?.actions?.some(action => action.type === 'PRACTICE_CREATE')" class="question-actions">
+              <template v-for="item in attempt.result?.evidence" :key="item.ref">
+                <el-button v-if="item.resource?.type === 'question'" size="small" @click="referenceQuestion(attempt, item.ref)">收藏 {{ item.title }}</el-button>
+              </template>
+            </div>
             <div v-for="action in attempt.result?.actions" :key="action.id" class="action-card">
-              <strong>{{ action.title }}</strong><p>涉及 {{ action.count }} 题 · {{ actionLabels[action.status] }}</p>
+              <strong>{{ action.title }}</strong>
+              <p>{{ action.type === 'PRACTICE_CREATE' ? '本批' : '涉及' }} {{ action.result?.actualCount ?? action.count }} 题 · {{ actionLabels[action.status] }}</p>
+              <p v-if="action.type === 'PRACTICE_CREATE' && (attempt.result?.total ?? 0) > action.count" class="muted">共匹配 {{ attempt.result?.total }} 题</p>
               <p v-if="action.requestedCount && action.requestedCount > action.count">请求 {{ action.requestedCount }} 题，当前可用 {{ action.count }} 题。</p>
-              <component :is="action.type === 'PRACTICE_CREATE' ? 'details' : 'div'" v-if="action.targets?.length"><summary v-if="action.type === 'PRACTICE_CREATE'">题目预览（{{ action.count }}）</summary><ul><li v-for="(target, index) in action.targets" :key="index"><router-link v-if="resourceRoute(target.resource)" :to="resourceRoute(target.resource)!">{{ target.title }}</router-link><span v-else>{{ target.title }}</span><br v-if="target.matchMethod"><span v-if="target.matchMethod" class="match-label">{{ target.matchMethod === 'LABEL' ? '知识点匹配' : '语义相关' }} · {{ target.matchTopic }}</span></li></ul></component>
+              <component :is="action.type === 'PRACTICE_CREATE' ? 'details' : 'div'" v-if="action.targets?.length"><summary v-if="action.type === 'PRACTICE_CREATE'">题目预览（{{ action.count }}）</summary><ul><li v-for="(target, index) in action.targets" :key="index"><router-link v-if="resourceRoute(target.resource)" :to="resourceRoute(target.resource)!">{{ target.title }}</router-link><span v-else>{{ target.title }}</span></li></ul></component>
               <template v-if="action.status === 'PENDING'"><el-button type="primary" :loading="busyAction === action.id" :disabled="!!busyAction || invalidActions[action.id]" @click="handleAction(action, true)">{{ action.type === 'PRACTICE_CREATE' ? '开始练习' : '确认操作' }}</el-button><el-button :disabled="!!busyAction" @click="handleAction(action, false)">放弃</el-button></template>
               <p v-if="actionErrors[action.id]" role="alert">{{ actionErrors[action.id] }}</p>
               <router-link v-if="action.status === 'SUCCESS' && action.result?.sessionId && resourceRoute({ type: 'practice', id: action.result.sessionId })" :to="resourceRoute({ type: 'practice', id: action.result.sessionId })!">继续练习（{{ action.result.actualCount ?? action.count }}题）</router-link>
@@ -71,6 +77,7 @@
           <el-input ref="inputRef" v-model="input" type="textarea" :autosize="{ minRows: 2, maxRows: 8 }" :maxlength="8000"
             placeholder="问我任何问题，或要求创建笔记、修改选中的笔记" aria-label="聊天输入"
             @keydown="onKeydown" @compositionstart="composing = true" @compositionend="composing = false" />
+          <small v-if="exampleTopicMissing" class="composer-hint" role="status">请填写要讲解的知识点。</small>
           <div class="composer-bar">
             <div class="document-selection">
               <el-select v-model="selectedDocumentId" class="note-select" size="small" clearable placeholder="附加个人笔记" aria-label="选择个人笔记">
@@ -81,7 +88,7 @@
               <span v-else class="composer-hint shortcut-hint">Enter 发送 · Shift+Enter 换行</span>
             </div>
             <small v-if="input.length" class="composer-count" :class="{ warn: input.length > 7500 }">{{ input.length }} / 8000</small>
-            <el-button class="send-button" type="primary" circle aria-label="发送" title="发送" :loading="sending" :disabled="!input.trim() || !!activeGeneration || loadingDocument" @click="send()">
+            <el-button class="send-button" type="primary" circle aria-label="发送" title="发送" :loading="sending" :disabled="!input.trim() || exampleTopicMissing || !!activeGeneration || loadingDocument" @click="send()">
               <svg v-if="!sending" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
             </el-button>
           </div>
@@ -126,6 +133,7 @@ import { useUserStore } from '@/stores/user'
 import type { Task } from '@/types/api'
 import * as api from '@/api/conversation'
 import type { ChatMessage, Conversation, Generation, PersonalDocument } from '@/api/conversation'
+import { answerWithoutSources, missingExampleTopic } from '@/utils/assistant-answer'
 import SafeMarkdown from '@/components/SafeMarkdown.vue'
 import ConversationListItem from '@/components/ConversationListItem.vue'
 import TaskResultView from '@/components/TaskResultView.vue'
@@ -211,18 +219,19 @@ const privacyTitle = computed(() => privacy.value?.modelAllowed ? '外发类别�
 const conditionSummary = computed(() => '本会话 · ' + conditionEntries.value.map(([label, value]) => label === '地区要求' ? '地区' + value : value).join(' · '))
 const conditionTitle = computed(() => conditionEntries.value.map(([label, value]) => label + '：' + value).join('\n') + '\n仅用于本会话，不修改个人档案')
 const suggestions = [
-  { title: '分析学情并安排复习', description: '结合薄弱点、进度与可用时间', prompt: '分析我的薄弱点，安排下周复习并比较院校' },
+  { title: '分析学情并安排复习', description: '结合薄弱点、进度与可用时间', prompt: '分析我的薄弱点，安排下周复习' },
   { title: '安排题库练习', description: '按知识点组题，确认后开始', prompt: '给我出5道有关排序的题' },
   { title: '一起看看择校', description: '院校、专业与招生条件', prompt: '根据我的档案推荐几所适合的计算机考研院校' },
   { title: '讲清一个知识点', description: '理解原理，串联相关知识', prompt: '请用具体例子讲解：' }
 ]
+const exampleTopicMissing = computed(() => missingExampleTopic(input.value))
 const inputRef = ref<{ focus: () => void }>()
 function useSuggestion(prompt: string) { input.value = prompt; void nextTick(() => inputRef.value?.focus()) }
 const differences = computed(() => diffLines(baseDocument.value?.content || '', editContent.value))
 const guard = (stamp: number) => stamp === epoch && !!user.token
 function trackScroll() { const node = scrollArea.value; if (node) atBottom.value = node.scrollHeight - node.scrollTop - node.clientHeight < 90 }
 async function scrollIfNeeded() { if (!atBottom.value) return; await nextTick(); if (scrollArea.value) scrollArea.value.scrollTop = scrollArea.value.scrollHeight }
-function draftText(attempt: Generation) { return Object.values(attempt.draft || {}).join('\n\n') }
+function draftText(attempt: Generation) { return answerWithoutSources(Object.values(attempt.draft || {}).join('\n\n')) }
 function asTask(attempt: Generation): Task { return { id: attempt.taskId, userId: 0, taskType: 'CHAT', status: attempt.status, resultPayload: attempt.result, errorMessage: attempt.errorMessage, createdAt: '' } }
 function canRetry(message: ChatMessage, attempt: Generation) {
   const result = attempt.result
@@ -380,7 +389,7 @@ function canClarify(message: ChatMessage, attempt: Generation) {
 }
 async function send(choice?: string) {
   const query = (choice ?? input.value).trim()
-  if (sending.value || creatingForSend || activeGeneration.value || !query || loadingDocument.value) return
+  if (sending.value || creatingForSend || activeGeneration.value || !query || missingExampleTopic(query) || loadingDocument.value) return
   const data = { query, documentId: selectedDocument.value?.id, documentVersion: selectedDocument.value?.version, referenceTaskId: referenceTaskId.value, tutoring: tutoring.value ? { ...tutoring.value } : undefined, pageContext: assistant.pageContext ? JSON.parse(JSON.stringify(assistant.pageContext)) as api.AssistantPageContext : undefined }
   if (!conversationId.value) {
     creatingForSend = true
@@ -463,7 +472,7 @@ onBeforeUnmount(() => { unmounted = true; epoch++; stream?.abort() })
 <style scoped>
 .assistant { display:flex; height:calc(100vh - 56px); min-height:400px; background:var(--c-surface) }
 /* 左侧会话列表 */
-.conversation-list { width:240px; flex-shrink:0; padding:16px 12px; border-right:1px solid var(--c-line); background:#fafbfd; overflow:auto; display:flex; flex-direction:column }
+.conversation-list { width:240px; flex-shrink:0; padding:16px 12px; border-right:1px solid var(--c-line); background:var(--paper); overflow:auto; display:flex; flex-direction:column }
 .new-conversation { width:100%; height:40px; margin:0 0 14px; border-radius:10px; font-weight:600 }
 .list-label { padding:0 12px 4px; font-size:12px; color:var(--c-ink-3) }
 .conversation-list :deep(.conversation-row) { margin:2px 0 }
@@ -501,7 +510,6 @@ onBeforeUnmount(() => { unmounted = true; epoch++; stream?.abort() })
 .assistant-message { margin-bottom:16px; padding:16px 18px; border:1px solid var(--c-line); border-radius:var(--r-md); background:var(--c-surface) }
 .assistant-message > small { margin-right:8px; color:var(--c-ink-2) }
 .quick-prompts { display:flex; flex-wrap:wrap; gap:6px; padding:8px 0 }.quick-prompts .el-button { margin:0 }
-.match-label { display:inline-block; margin:4px 0; padding:2px 6px; border:1px solid var(--c-line); border-radius:4px; color:var(--c-primary); background:var(--c-primary-light); font-size:12px; white-space:normal }
 .action-card { padding:12px; margin:10px 0; border:1px solid var(--c-line); border-radius:8px }
 /* 输入框：居中卡片，底栏放笔记选择、提示与发送 */
 .composer { padding:4px 24px 18px }
@@ -521,7 +529,7 @@ onBeforeUnmount(() => { unmounted = true; epoch++; stream?.abort() })
 /* 弹窗 */
 .scope-options { display:flex; flex-wrap:wrap; margin:14px 0 }.clear-controls { display:flex; flex-wrap:wrap; gap:8px }
 .document-editor { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; max-height:55vh; overflow:auto }
-.diff { white-space:pre-wrap; overflow-wrap:anywhere }.added { background:#ddf5df }.removed { background:#ffe0e0; text-decoration:line-through }
+.diff { white-space:pre-wrap; overflow-wrap:anywhere }.added { background:var(--green-tint) }.removed { background:var(--paper-3); color:var(--ink-3); text-decoration:line-through }
 /* 其他页面右侧浮层 */
 .assistant.compact { position:fixed; top:56px; bottom:0; right:0; width:440px; max-width:100vw; height:auto; z-index:100; box-shadow:-4px 0 20px #0002 }
 .compact .conversation-list { display:none }.compact .mobile-menu { display:inline-flex }

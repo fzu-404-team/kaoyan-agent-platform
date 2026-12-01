@@ -4,7 +4,7 @@ const user = { id: 1, username: 'practice-navigation', role: 'STUDENT', status: 
 const conversation = { id: 'practice-conversation', title: '排序', conditions: {} }
 const fixtureAction = () => ({ id: 'practice-action', type: 'PRACTICE_CREATE', status: 'PENDING', title: '排序专项练习', count: 5, requestedCount: 5,
   requiresConfirmation: true, result: {} as any, targets: [{ title: '排序审核题目', resource: { type: 'question', id: 101 } }] })
-const fixtureResult = (action: any) => ({ outcome: 'COMPLETED', explanationMode: 'rules', answer: '排序专项练习 · 5 题。点击“开始练习”，即可进入刷题页面作答。', references: [], actions: [action],
+const fixtureResult = (action: any) => ({ outcome: 'COMPLETED', explanationMode: 'rules', answer: '排序专项练习 · 5 题。点击“开始练习”，即可进入刷题页面作答。', references: [], total: 6, actions: [action],
   evidence: [{ ref: 'Q1', title: '排序证据', summary: '仅预览，不含答案', resource: { type: 'question', id: 101 } }] })
 
 async function setup(page: Page, result: any, options: { empty?: boolean; confirm?: (route: any) => Promise<void> } = {}) {
@@ -51,6 +51,9 @@ test('original request produces compact card; one click opens a reusable practic
   await page.getByRole('button', { name: '发送', exact: true }).click()
   const card = page.locator('.action-card')
   await expect(card).toContainText('排序专项练习')
+  await expect(card).toContainText('本批 5 题 · 待确认')
+  await expect(card).toContainText('共匹配 6 题')
+  await expect(page.getByText(/排序证据|学习依据/)).toHaveCount(0)
   await expect(card.getByText('排序审核题目')).not.toBeVisible()
   await expect(page.getByText('仅预览，不含答案')).not.toBeVisible()
   expect(state.confirmations()).toBe(0)
@@ -62,6 +65,7 @@ test('original request produces compact card; one click opens a reusable practic
   await page.goto('/tasks?conversationId=practice-conversation')
   await expect(page.getByRole('link', { name: '继续练习（5题）' })).toHaveAttribute('href', '/practice/session/L-practice-one')
   await page.reload()
+  await expect(page.getByText(/点击“开始练习”/)).toHaveCount(0)
   await page.getByRole('link', { name: '继续练习（5题）' }).click()
   await expect(page).toHaveURL(/L-practice-one$/)
   expect(state.confirmations()).toBe(1)
@@ -111,7 +115,7 @@ test('old messages link all nine destinations; code, existing links and hostile 
     await expect(nav.getByRole('link', { name: '前往' + labels[i], exact: true })).toHaveAttribute('href', paths[i])
   }
   await expect(markdown.locator('code a')).toHaveCount(0)
-  await expect(markdown.locator('a[href="https://example.org/ref"]')).toHaveAttribute('target', '_blank')
+  await expect(markdown.locator('a[href="https://example.org/ref"]')).toHaveCount(0)
   await expect(markdown.locator('a[href*="evil"], a[href^="javascript"], a[href="/unregistered"], a[href^="/admin"]')).toHaveCount(0)
   await expect(nav.getByRole('link', { name: '前往管理后台' })).toHaveCount(0)
   await markdown.getByRole('link', { name: '错题本', exact: true }).click()

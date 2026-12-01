@@ -1,7 +1,9 @@
 package com.kaoyan.service;
 
+import com.kaoyan.dto.response.AdmissionMetricsVO;
 import org.junit.jupiter.api.Test;
 import java.util.List;
+import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Mirrors kaoyan-agent/tests/test_review_p2.py COMPOUND / SINGLE verbatim. */
@@ -37,5 +39,18 @@ class AdmissionCompoundTest {
         var single = SchoolCatalogService.plan(SINGLE.get(0));
         assertNull(single.get("clarification"));
         assertNotNull(single.get("schoolLookup"));
+    }
+
+    @Test void enrollmentLookupChecksTheOfficialMetricBeforeSearching() {
+        var plan = SchoolCatalogService.plan("南京大学2027年085404招生人数是多少？");
+        assertEquals("SCHOOL_LOOKUP", plan.get("action"));
+        assertNull(plan.get("clarification"));
+        var metric = new AdmissionMetricsVO.Metric(2027, 27, AdmissionMetricsVO.Status.OFFICIAL,
+                "test", "合成统考口径", AdmissionMetricsVO.Basis.ORDINARY_EXAM, null, List.of());
+        var complete = new AdmissionMetricsVO("合成学院", null, null, null, metric, null);
+        assertFalse(SchoolCatalogService.needsPublicSupplement(plan,
+                Map.of("schoolCatalog", Map.of("details", List.of(Map.of("admissionMetrics", complete))))));
+        assertTrue(SchoolCatalogService.needsPublicSupplement(plan,
+                Map.of("schoolCatalog", Map.of("details", List.of(Map.of("enrollmentCount", 27))))));
     }
 }

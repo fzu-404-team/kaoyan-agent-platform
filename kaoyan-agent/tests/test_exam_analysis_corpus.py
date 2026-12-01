@@ -1,4 +1,4 @@
-"""408 exam-analysis release: loads under the shared policy and keeps concept material first."""
+"""Archived exam releases load locally and keep third-party records out of citations."""
 import pytest
 
 from config import ROOT
@@ -32,10 +32,10 @@ def test_release_extends_previous_corpus_with_statistics_only(corpus):
     assert all(d.metadata["importMode"] == "SYSTEM_IMPORT_NO_REVIEW" for d in stats)
 
 
-def test_shared_policy_allows_only_the_exact_408os_host():
+def test_shared_policy_rejects_all_408os_hosts():
     policy = ReferenceSourcePolicy()
-    policy.validate_url("https://www.408os.cn/analysis")
-    for url in ("https://408os.cn/analysis", "https://www.408os.cn.attacker.invalid/x", "https://api.408os.cn/x"):
+    for url in ("https://www.408os.cn/analysis", "https://408os.cn/analysis",
+                "https://www.408os.cn.attacker.invalid/x", "https://api.408os.cn/x"):
         with pytest.raises(ValueError, match="^SOURCE_HOST_NOT_ALLOWED$"):
             policy.validate_url(url)
 
@@ -54,5 +54,8 @@ def test_concept_questions_still_rank_concept_material_first(corpus, query, expe
     ("操作系统进程管理考得多吗", "操作系统", "stats408-chapter-os-02"),
     ("408哪些章节考得最多", None, "stats408-overview"),
 ])
-def test_exam_questions_hit_statistics(corpus, query, subject, expected):
-    assert top_documents(corpus, query, subject)[0] == expected
+def test_archived_statistics_cannot_be_retrieved_or_cited(corpus, query, subject, expected):
+    for search in (corpus.lexical, corpus.bm25):
+        assert all(not d.archived_exam_statistics for d in search(query, "knowledge", 20, subject))
+    with pytest.raises(ValueError):
+        corpus.by_id[expected].reference()

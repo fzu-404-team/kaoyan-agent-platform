@@ -28,7 +28,7 @@ const summary = computed(() =>
 
 const option = computed<EChartsOption>(() => ({
   animation: false,
-  legend: { top: 0, left: 0, textStyle: { color: '#646a73', fontSize: 11 } },
+  legend: { top: 0, left: 0, textStyle: { color: '#5c574e', fontSize: 11 } },
   tooltip: {
     trigger: 'axis',
     confine: true,
@@ -52,7 +52,7 @@ const option = computed<EChartsOption>(() => ({
   xAxis: {
     type: 'category',
     data: points.value.map(point => point.label),
-    axisLabel: { color: '#646a73' },
+    axisLabel: { color: '#5c574e' },
     boundaryGap: false,
   },
   yAxis: [
@@ -60,14 +60,14 @@ const option = computed<EChartsOption>(() => ({
       type: 'value',
       min: 0,
       max: 150,
-      axisLabel: { color: '#646a73' },
-      splitLine: { lineStyle: { color: '#eef0f3' } },
+      axisLabel: { color: '#5c574e' },
+      splitLine: { lineStyle: { color: '#ece7dc' } },
     },
     {
       type: 'value',
       min: 0,
       max: 100,
-      axisLabel: { color: '#646a73', formatter: '{value}%' },
+      axisLabel: { color: '#5c574e', formatter: '{value}%' },
       splitLine: { show: false },
     },
   ],
@@ -78,8 +78,8 @@ const option = computed<EChartsOption>(() => ({
       connectNulls: false,
       symbolSize: 6,
       data: points.value.map(point => point.score),
-      lineStyle: { color: '#3b6cff', width: 2 },
-      itemStyle: { color: '#3b6cff' },
+      lineStyle: { color: '#2f4a7a', width: 2 },
+      itemStyle: { color: '#2f4a7a' },
     },
     {
       name: '蓝图覆盖',
@@ -88,8 +88,8 @@ const option = computed<EChartsOption>(() => ({
       connectNulls: false,
       symbolSize: 5,
       data: points.value.map(point => Math.round(point.coverage * 100)),
-      lineStyle: { color: '#0f9d8a', width: 2, type: 'dashed' },
-      itemStyle: { color: '#0f9d8a' },
+      lineStyle: { color: '#4f7d8c', width: 2, type: 'dashed' },
+      itemStyle: { color: '#4f7d8c' },
     },
   ],
 }))

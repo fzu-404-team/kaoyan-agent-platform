@@ -27,6 +27,25 @@ PROFILE = {"revision": 12, "independentSamples": 46, "groups": [
 ]}
 
 
+@pytest.mark.asyncio
+async def test_learning_overview_rules_use_exam_priority_without_expanding_raw_data():
+    """The rule path still gives the student a short, personalized next step."""
+    flow = workflow()
+    result = await flow.run(request(
+        "分析我的学情",
+        preparedPlan={"action": "LEARNING_ANALYSIS", "standaloneQuery": "分析我的学情", "reads": ["stats"]},
+        learningContext={"statistics": {"questionCount": 26, "correctCount": 10, "knowledgePoints": [
+            {"knowledgePoint": "虚拟内存", "questionCount": 8, "correctCount": 2},
+            {"knowledgePoint": "直接插入排序", "questionCount": 16, "correctCount": 6},
+            {"knowledgePoint": "栈", "questionCount": 2, "correctCount": 2},
+        ]}},
+    ))
+    assert result["explanationMode"] == "rules"
+    assert "虚拟内存" in result["answer"] and "直接插入排序" in result["answer"]
+    assert "学习统计" in result["answer"] and len(result["answer"]) < 220
+    assert all(term not in result["answer"] for term in ("真题累计", "高频必考", "计算机网络", "概念解释"))
+
+
 def rule_text() -> str:
     """Render the rule answer for a mixed interval with a profile."""
     stats = {"questionCount": 27, "correctCount": 8, "from": "2026-10-04", "to": "2026-11-02",
@@ -79,9 +98,8 @@ def test_many_points_show_only_the_weakest_and_skip_perfect_ones():
     assert len(shown) == 8
     assert all("错5次" in line for line in shown)
     assert "另有72个作答满5次的知识点未列出（其中20个区间内全部答对），完整分布见学习统计。" in lines
-    # 2026-11-18: exam-priority-rules-v1 adds one line; the synthetic "弱NN" names map to no exam chapter.
-    assert "另有80个知识点未能对应到真题章节，未参与考情加权。" in lines
-    assert len(lines) == 13  # facts, heading, 8 points, remainder, unmapped exam note, duration
+    assert not any("考情加权" in line for line in lines)
+    assert len(lines) == 12  # facts, heading, 8 points, remainder, duration
 
 
 @pytest.mark.usefixtures("legacy_sample_threshold")

@@ -7,6 +7,7 @@ from agents.school_input import school_needs_input
 from agents.summary import SummaryAgent
 from config import Settings
 from core.model import ModelClient
+from core.public_questions import public_subquestion
 from agents.resolver import PlanResolver
 from retrieval import Corpus, Retriever
 from schemas import ChatRequest, ConversationRequest
@@ -85,6 +86,11 @@ class Workflows:
                 req, issues = await PlanResolver(self).independent_school(req)
             result = school_needs_input(issues) if issues else await self.schools(req)
         elif task_type == "KNOWLEDGE_QA":
+            if self.settings.knowledge_web_enabled and not isinstance(req, ConversationRequest):
+                public = public_subquestion(req.userInput or "")
+                if public is not None:
+                    general_question = public.text
+                    req = req.model_copy(update={"userInput": public.text})
             result = await self.qa(req, general_question=general_question)
         elif task_type == "WRONG_QUESTION_TUTOR":
             result = await self.tutor(req)
