@@ -44,7 +44,7 @@ def create_app(settings=None, model=None, retriever=None, question_index=None):
         # Byte counting shrinks every Chinese input allowance to roughly a third.
         log.warning("tokenCounting=%s vocabulary=MISSING prepare=scripts/prepare-tokenizer.py", token_counting)
     corpus = Corpus(settings.RAG_DATA, settings.RAG_SOURCE_POLICY_FILE)
-    model = model or ModelClient(settings)
+    model = model or ModelClient(settings, corpus=corpus)
     # Serving never downloads embedding weights; ingest.py prepares them.
     retriever = retriever or Retriever(settings, corpus, local_files_only=True)
     mcp_client = None

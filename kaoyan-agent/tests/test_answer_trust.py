@@ -188,6 +188,31 @@ async def test_unconsented_statistics_are_local_only_and_never_summarized_again(
 
 
 @pytest.mark.asyncio
+async def test_compound_knowledge_step_uses_the_resolved_query(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A compound KNOWLEDGE step retrieves with standaloneQuery, not the unresolved reference."""
+    import agents.knowledge as knowledge
+
+    seen: list[str] = []
+    handle = knowledge.KnowledgeAgent.handle
+
+    async def recording_handle(self: knowledge.KnowledgeAgent, req: object) -> dict:
+        seen.append(req.userInput)
+        return await handle(self, req)
+
+    monkeypatch.setattr(knowledge.KnowledgeAgent, "handle", recording_handle)
+    model = ScriptedModel({LearningAnswer: enrichment(explanations=[{"text": FACT, "sourceIds": [SOURCE]}]),
+                           Answer: Answer(answer=FACT, sourceIds=[SOURCE]),
+                           CombinedAnswer: CombinedAnswer(answer="untrusted-rewrite")})
+    flow, config = enabled_flow(model)
+    result = await flow.run(request("分析学情并解释这个协议的可靠传输", privacy=consent(config, "wrong"),
+        learningContext=tcp_context(),
+        preparedPlan={"action": "MULTI_AGENT", "planVersion": 2, "standaloneQuery": "分析学情并解释TCP可靠传输",
+                      "steps": [{"agent": "LEARNING"}, {"agent": "KNOWLEDGE"}], "reads": ["wrong", "stats"]}))
+    assert seen == ["分析学情并解释TCP可靠传输"]
+    assert {section["agent"] for section in result["sections"]} == {"LEARNING", "KNOWLEDGE"}
+
+
+@pytest.mark.asyncio
 async def test_visible_cropped_source_is_the_only_explanation_basis() -> None:
     """Visible cropped source is the only explanation basis."""
     from agents.learning_validation import validate_enrichment

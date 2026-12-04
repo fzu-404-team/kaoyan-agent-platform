@@ -245,7 +245,7 @@ def test_local_exam_answers_do_not_enter_public_or_model_dispatch(
     def unexpected_web(question: str) -> None:
         pytest.fail("本地考情进入了公开联网判断")
 
-    for module in ("agents.resolver", "agents.coordinator", "workflows"):
+    for module in ("agents.resolver", "agents.coordinator", "agents.knowledge"):
         monkeypatch.setattr(f"{module}.public_subquestion", unexpected_web)
     config = settings()
     model = PageModel()

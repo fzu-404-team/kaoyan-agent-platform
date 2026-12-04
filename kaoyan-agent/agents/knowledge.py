@@ -12,6 +12,7 @@ from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fal
 from core.mcp_runtime import McpCallError
 from core.model import prepare_input
 from core.public_questions import ADMISSION_FACT, EXAM_FACT, QUESTION_PREFACE, PublicQuestion, public_subquestion
+from core.public_search import project_web_question
 from core.runtime import model_start_deadline, step_deadline, withhold_model_deltas
 from core.web_evidence import RAW_LINK
 from exam_priority import ExamChapter, ExamPoint, SOURCE_NOTE, default_reference
@@ -190,7 +191,8 @@ class KnowledgeAgent(StructuredAgent):
             if failure_reason(error) == "unsupported_example_evidence":
                 notice = EXAMPLE_UNAVAILABLE
             elif failure_reason(error) == "web_question_not_public":
-                return {**result, "notice": "本轮未匹配公开补查范围。可以单独写明公开知识点或查询条件。"}
+                return {**result, "notice": "本轮问题未能匹配公开补查范围，暂未联网补查。"
+                        "知识问答可以换成‘什么是死锁’这类单一知识点问法。"}
             elif failure_reason(error) == "web_search_not_performed":
                 notice = "已尝试联网补查，本轮搜索未返回结果。"
             else:
@@ -427,8 +429,11 @@ class KnowledgeAgent(StructuredAgent):
                 if (web_question and missing_coverage and answer.missingQuestion
                         and answer.missingQuestion in web_question.text):
                     gap = public_subquestion(answer.missingQuestion)
+                    # Narrow only to a gap that can still be projected; a fragment such as
+                    # "怎么判断安全状态" lost its topic and would otherwise cancel the search.
                     if (gap and gap.kind == web_question.kind
-                            and (not wants_example or EXAMPLE_REQUEST.search(gap.text))):
+                            and (not wants_example or EXAMPLE_REQUEST.search(gap.text))
+                            and project_web_question(gap, corpus=self.corpus) is not None):
                         missing_question = gap
                 if RAW_LINK.search(answer.answer):
                     raise InvalidModelOutput("unknown_source")

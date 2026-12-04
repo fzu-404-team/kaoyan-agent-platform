@@ -15,12 +15,15 @@ from openai import AsyncOpenAI
 
 from agents.knowledge import NO_COVERAGE, WEB_LABEL
 from config import ROOT, Settings, provider_identifier
-from core.errors import ModelUnavailable, ToolUnavailable
+from core.errors import InvalidModelOutput, ModelUnavailable, ToolUnavailable
 from core.model import ModelClient
 from core.public_questions import PublicQuestion, public_subquestion
+from core.public_search import project_web_question
 from core.runtime import CallBudget, execution_budget, model_start_deadline
+from core.web_evidence import verified_web_answer
 from main import create_app
 from retrieval import Corpus
+from source_policy import ReferenceSourcePolicy, knowledge_source_label
 
 # Tracked test corpus: the same 52 knowledge records as the local-only school-score corpus
 # (school-score-corpus-a90ca0d3d45795e0.json, not in git) plus a 15-school subset of its school records.
@@ -36,6 +39,8 @@ AUTH = {"X-Internal-Key": "synthetic-knowledge-test"}
 AURORA = "极光为什么会有不同颜色？"
 NASA_URL = "https://science.nasa.gov/sun/auroras/"
 AURORA_ANSWER = "极光的颜色取决于发光的气体。氧原子可以发出绿光和红光。"
+CORNELL_COURSE_URL = "https://www.cs.cornell.edu/courses/cs4410/2016fa/slides/05-deadlocks.pdf"
+CORNELL_TA_URL = "https://www.cs.cornell.edu/~hweather/ta/cs162/section-notes/sec6.txt"
 ADMISSION = "南京大学2027年085404招生人数是多少？"
 ADMISSION_URL = "https://yzb.nju.edu.cn/fixture.htm"
 ADMISSION_ANSWER = "南京大学2027年085404招生人数为27人。"
@@ -104,6 +109,94 @@ def model_stub(config: Settings, *messages: dict | Callable[[dict], dict]) -> tu
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(provider)),
     )
     return model, sent
+
+
+def _entry_result(client: TestClient, request: dict, entry: str) -> dict:
+    if entry == "sync":
+        response = client.post("/internal/rag/chat", headers=AUTH, json=request)
+        assert response.status_code == 200, response.text
+        return response.json()["result"]
+    request = {**request, "taskType": "CHAT"}
+    plan = client.post("/internal/rag/conversation/plan", headers=AUTH, json=request)
+    assert plan.status_code == 200, plan.text
+    response = client.post("/internal/rag/conversation/stream", headers=AUTH,
+                           json={**request, "preparedPlan": plan.json()})
+    assert response.status_code == 200, response.text
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+    return next(event["response"]["result"] for event in events if event["type"] == "result")
+
+
+@pytest.mark.parametrize("entry", ["sync", "single", "compound"])
+def test_comma_preserves_the_topic_for_local_knowledge(entry: str) -> None:
+    """Retrieve the same tracked Dijkstra lecture with and without the comma."""
+    config = settings(LLM_ENABLED=False, KNOWLEDGE_WEB_FALLBACK_ENABLED=True,
+                      RAG_DATA=ROOT / "knowledge/reviewed-knowledge-lectures-20261202.json")
+    assert config.knowledge_web_enabled
+    model, sent = model_stub(config)
+    prefix = "分析我的学情；" if entry == "compound" else ""
+    question = "Dijkstra 算法，为什么要求边权非负？"
+    with TestClient(create_app(config, model=model)) as client:
+        unpunctuated = _entry_result(client, payload(config, prefix + question.replace("，", "")), entry)
+        punctuated = _entry_result(client, payload(config, prefix + question), entry)
+    assert not sent
+    assert unpunctuated["outcome"] == "COMPLETED"
+    assert punctuated["outcome"] == "COMPLETED"
+    expected_ids = [row["id"] for row in unpunctuated["references"]]
+    assert any(source.split("#", 1)[0] == "lecture-ds-dijkstra" for source in expected_ids)
+    assert [row["id"] for row in punctuated["references"]] == expected_ids
+    if entry == "compound":
+        assert {row["agent"] for row in punctuated["sections"]} == {"LEARNING", "KNOWLEDGE"}
+
+
+@pytest.mark.parametrize(("question", "agents"), [
+    ("整理成笔记；页面置换，如何选择淘汰页？", ["KNOWLEDGE", "NOTE"]),
+    ("分析我的学情；银行家算法，怎么判断安全状态？", ["LEARNING", "KNOWLEDGE"]),
+])
+def test_comma_topic_keeps_every_compound_step(question: str, agents: list[str]) -> None:
+    """A comma before 怎么/如何 must not drop another expert from the local plan."""
+    config = settings(LLM_ENABLED=False, KNOWLEDGE_WEB_FALLBACK_ENABLED=True,
+                      RAG_DATA=ROOT / "knowledge/reviewed-knowledge-lectures-20261202.json")
+    model, sent = model_stub(config)
+    with TestClient(create_app(config, model=model)) as client:
+        plans = [
+            client.post("/internal/rag/conversation/plan", headers=AUTH,
+                        json={**payload(config, text), "taskType": "CHAT"}).json()
+            for text in (question, question.replace("，", ""))
+        ]
+    assert not sent
+    for plan in plans:
+        assert plan["action"] == "MULTI_AGENT"
+        assert sorted(step["agent"] for step in plan["steps"]) == sorted(agents)
+
+
+@pytest.mark.parametrize("entry", ["sync", "single", "compound"])
+@pytest.mark.parametrize("no_web", [False, True])
+def test_local_question_keeps_web_projection_private(
+    entry: str, no_web: bool, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Pin the pre-fix projection input and SDK request for a turn with private context."""
+    config = settings(KNOWLEDGE_WEB_FALLBACK_ENABLED=True)
+    model, sent = model_stub(config, native_message(NASA_URL, AURORA_ANSWER))
+    candidates: list[PublicQuestion] = []
+
+    def record(question: PublicQuestion, *, corpus: Corpus | None = None) -> PublicQuestion | None:
+        candidates.append(question)
+        return project_web_question(question, corpus=corpus)
+
+    monkeypatch.setattr("core.model.project_web_question", record)
+    prefix = "分析我的学情，" if entry == "compound" else ""
+    question = prefix + "我的手机尾号是1234；" + AURORA
+    if no_web:
+        question += "；不要联网"
+    with TestClient(create_app(config, model=model)) as client:
+        _entry_result(client, payload(config, question), entry)
+    if no_web:
+        assert candidates == [] and not any(call.get("tools") for call in sent)
+    else:
+        assert candidates == [PublicQuestion(AURORA, "knowledge")]
+        assert len(sent) == 1
+        assert json.loads(sent[0]["messages"][1]["content"]) == {"input": PUBLIC_INPUTS[AURORA]}
+        assert "1234" not in json.dumps(sent[0], ensure_ascii=False)
 
 
 @pytest.mark.parametrize("question,url,answer,entry", [
@@ -299,6 +392,25 @@ def test_microsoft_document_with_unknown_query_still_fails_source_validation():
     (DNS_RFC_URL, None, "参考 `www.408os.cn`。"),
     ("https://www.rfc-editor.org/info/rfc1034/other", None, "不是官方发布页路径。"),
     ("https://www.rfc-editor.org/info/rfc1034/?url=malicious", None, "带查询参数的链接。"),
+    ("https://learn.microsoft.com/zh-tw/archive/blogs/willy-peter_schaub/index", None, "归档个人博客。"),
+    ("https://learn.microsoft.com/archive/blogs/dotnet/", None, "归档博客。"),
+    ("https://learn.microsoft.com/en-us/answers/questions/1459265/how-to-access-saved-collections-in-microsoft-learn",
+     None, "社区问答。"),
+    ("https://learn.microsoft.com/community/", None, "社区创作。"),
+    ("https://learn.microsoft.com/users/example", None, "个人资料。"),
+    ("https://developer.mozilla.org/en-US/blog/new-community-page/", None, "MDN 博文。"),
+    ("https://developer.mozilla.org/en-US/community", None, "MDN 社区。"),
+    ("https://science.nasa.gov/blog/curiosity-blog-sols-4913-4915/", None, "任务博文。"),
+    ("https://science.nasa.gov/blogs/notes-from-the-field/", None, "现场博客归档。"),
+    ("https://science.nasa.gov/science-blogs/", None, "NASA 博客目录。"),
+    ("https://spaceplace.nasa.gov/art-challenge/en/", None, "读者投稿专区。"),
+    ("https://www.noaa.gov/office-education/outreach-communication/eppmsi-and-hollings-scholar-blog/"
+     "eppmsi-and-hollings-scholar-blog-day-in-life", None, "学生博文。"),
+    ("https://www.noaa.gov/office-education/hollings-scholarship/eppmsi-and-hollings-scholar-blog-2024-intern-posts",
+     None, "学生博客年刊。"),
+    ("https://www.noaa.gov/office-education/hollings-scholarship/stories/"
+     "guest-post-how-my-internship-in-department-of-commerce-allowed-me-to-learn-about-and-gain-interest",
+     None, "具名客座稿。"),
 ])
 def test_untrusted_or_unmatched_web_sources_are_never_published(url, actual, response_text):
     config = settings()
@@ -308,6 +420,111 @@ def test_untrusted_or_unmatched_web_sources_are_never_published(url, actual, res
     assert result["outcome"] == "UNSUPPORTED" and result["answer"] == NO_COVERAGE
     assert "联网解答未能完成" in result["notice"]
     assert result["references"] == [] and len(sent) == 1
+
+
+@pytest.mark.parametrize("url", [
+    "https://learn.microsoft.com/zh-tw/archive",
+    "https://learn.microsoft.com/EN-us//ArChIvE/blogs/example",
+    "https://learn.microsoft.com/archive/",
+    "https://learn.microsoft.com/en/answers/questions/42",
+])
+def test_primary_source_label_excludes_learn_non_document_paths(url: str) -> None:
+    """Match the path segment even without a trailing slash or with alternate case."""
+    assert knowledge_source_label(url) is None
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.cs.cmu.edu/~410-f16/lectures/L14_Deadlock.pdf",
+    "https://www.cs.cmu.edu/~15213/lectures/fixture.pdf",
+    "https://www.cs.cmu.edu/~15-213/lectures/fixture.pdf",
+    CORNELL_COURSE_URL,
+    "https://www.cs.cornell.edu/courses/cs414/1999fa/HW3-soln.htm",
+    "https://cims.nyu.edu/~gottlieb/courses/2000s/2009-10-fall/os2250/class-notes.htm",
+    "https://lass.cs.umass.edu/~shenoy/courses/fall12/lectures/Lec11.pdf",
+    "https://www.cs.colostate.edu/~cs370/Spring24/lectures/CS370-L18-Deadlocks-PartC.pdf",
+    "https://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf",
+    "https://www.math.pku.edu.cn/teachers/qiuzy/ds/slides/ds_5.pdf",
+    "https://www.CS.Cornell.edu/courses/cs4410/fixture.pdf",
+])
+def test_university_course_urls_are_primary_sources(url: str) -> None:
+    """Qualifying course paths pass both the shared host policy and the source classifier."""
+    assert knowledge_source_label(url) == "高校课程资料"
+    ReferenceSourcePolicy().validate_url(url)
+
+
+@pytest.mark.parametrize("url", [
+    CORNELL_TA_URL,
+    "https://www.cs.cornell.edu/courses-old/cs4410/fixture.pdf",
+    "https://www.cs.cornell.edu/Courses/cs4410/fixture.pdf",
+    "https://sub.www.cs.cornell.edu/courses/cs4410/fixture.pdf",
+    "https://www.cs.cmu.edu/~bryant/",
+    "https://www.cs.cmu.edu/~410-f16-notes/fixture.pdf",
+    "https://cims.nyu.edu/~gottlieb/notes/fixture.htm",
+    "https://lass.cs.umass.edu/~shenoy/courses-old/fixture.pdf",
+    "https://www.cs.colostate.edu/~cs370user/lectures/fixture.pdf",
+    "https://www.math.pku.edu.cn/teachers/x/ds/notes/fixture.pdf",
+    "https://www.math.pku.edu.cn/teachers/x/ds/slides-old/fixture.pdf",
+    "https://box.nju.edu.cn/fixture.pdf",
+    "https://www.tup.tsinghua.edu.cn/fixture.pdf",
+    "https://blog.csdn.net/example/article/details/123",
+    "http://www.cs.cornell.edu/courses/cs4410/fixture.pdf",
+    "https://www.cs.cornell.edu:443/courses/cs4410/fixture.pdf",
+    "https://www.cs.cornell.edu:8443/courses/cs4410/fixture.pdf",
+    "https://www.cs.cornell.edu/courses/../private/fixture.pdf",
+    "https://www.cs.cornell.edu/courses/%2e%2e/private/fixture.pdf",
+])
+def test_university_course_policy_rejects_other_paths_and_urls(url: str) -> None:
+    """The course policy is limited to approved origins and complete path segments."""
+    assert knowledge_source_label(url) is None
+
+
+def test_university_course_citation_is_retained_with_source_label() -> None:
+    """A cited Cornell course source from the completed native search is retained."""
+    question = PublicQuestion("请讲解：银行家算法；安全状态。", "knowledge")
+    message = native_message(CORNELL_COURSE_URL, "安全状态存在可行的完成顺序。")
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), question)
+    assert answer.answer == message["content"]
+    assert [(ref.url, ref.title) for ref in answer.references] == [
+        (CORNELL_COURSE_URL, "【高校课程资料 · 联网来源】原始文件"),
+    ]
+
+
+def test_university_course_policy_rejects_cornell_ta_citation() -> None:
+    """A completed native search with only a Cornell TA citation still fails validation."""
+    question = PublicQuestion("请讲解：银行家算法；安全状态。", "knowledge")
+    message = native_message(CORNELL_TA_URL, "安全状态存在可行的完成顺序。")
+    with pytest.raises(InvalidModelOutput, match="^web_citation_count$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), question)
+
+
+def test_university_course_search_sites_follow_active_host_policy(tmp_path: Path) -> None:
+    """Search hints cover the new hosts and honor a shared allowlist override."""
+    assert {
+        "site:www.cs.cmu.edu",
+        "site:www.cs.cornell.edu/courses",
+        "site:cims.nyu.edu",
+        "site:lass.cs.umass.edu",
+        "site:www.cs.colostate.edu",
+        "site:www.math.pku.edu.cn/teachers",
+    } <= set(ReferenceSourcePolicy().knowledge_search_sites())
+    policy_path = tmp_path / "reference-hosts.json"
+    policy_path.write_text('{"allowedHosts":["www.cs.cornell.edu"]}', encoding="utf-8")
+    assert ReferenceSourcePolicy(policy_path).knowledge_search_sites() == ("site:www.cs.cornell.edu/courses",)
+
+
+def test_archive_citation_is_dropped_when_official_document_is_cited() -> None:
+    """A qualifying document still supports the answer and supplies its display label."""
+    archive = "https://learn.microsoft.com/zh-tw/archive/blogs/willy-peter_schaub/index"
+    official = "https://learn.microsoft.com/en-us/training/modules/rag-fundamentals/"
+    message = native_message(archive + "?wt.mc_id=fixture#section", "RAG 将检索结果交给生成模型。")
+    official_result = native_message(official, message["content"])
+    message["annotations"] += official_result["annotations"]
+    message["server_tool_calls"] += official_result["server_tool_calls"]
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("请讲解：RAG。", "knowledge"))
+    assert answer.answer == message["content"]
+    assert [(ref.url, ref.title) for ref in answer.references] == [
+        (official, "【微软官方文档 · 联网来源】原始文件"),
+    ]
 
 
 def test_missing_consent_never_opens_web_request():
@@ -639,6 +856,8 @@ def test_public_parts_that_cannot_be_sent_together_get_a_clarification():
 @pytest.mark.parametrize("proposed,wants_example,expected_literal", [
     ("TCP重传的适用条件是什么？", False, True),
     ("未出现在原文中的推断问题是什么？", False, False),
+    # A literal fragment without its topic cannot be projected; keep the full public question.
+    ("适用条件是什么？", False, False),
     ("TCP重传的适用条件是什么？", True, False),
 ])
 def test_partial_search_keeps_the_example_requirement_when_narrowing(proposed, wants_example, expected_literal):

@@ -53,6 +53,11 @@ ASK = re.compile(
     r"怎么|如何|区别|定义|原理|意义|过程|举例|讲解|解释|介绍|比较|对比|查询|查找|请问|谁|哪里|在哪"
 )
 PUBLIC_SEPARATOR = re.compile(r"[；;。！!\n，,]+|(?<=[？?])(?=\s*[^，,。；;！？?！\s])|(?:并且|同时|顺便|并)(?=(?:请|解释|讲解|介绍|查询|说明|告诉|举例))")
+COMMA_ONLY = re.compile(r"[，,]+")
+ACTION_QUESTION = re.compile(r"\s*(?:怎么|如何|怎样)")
+TOPIC_PREFIX = re.compile(r"[㐀-䶿一-鿿A-Za-z0-9 +/\-]+")
+TOPIC_PREFIX_LETTER = re.compile(r"[㐀-䶿一-鿿A-Za-z]")
+TOPIC_PREFIX_YEAR = re.compile(r"20[0-9]{2}")
 EXAMPLE_SUFFIX = re.compile(r"(?:(?:并|也|再|请|顺便|举|一个|个|给|具体|简单)\s*)+例(?:子)?[？?！!。]?")
 DEPARTMENT_FIELD = re.compile(r"(?:学院|院系|系别)\s*[:：]")
 ADMISSION_AUTHORITIES = frozenset({"www.moe.gov.cn", "moe.gov.cn", "yz.chsi.com.cn", "www.chsi.com.cn"})
@@ -139,7 +144,7 @@ def public_question(text: str) -> PublicQuestion | None:
         return PublicQuestion(text, "exam", next(iter(years)) if len(years) == 1 else "")
     if re.search(r"(?:查(?:看|询)?|看).{0,3}成绩", text) and not re.search(r"考研|初试|硕士研究生招生考试", text):
         return None
-    if ASK.search(text) or text.endswith(("？", "?")):
+    if ASK.search(text) or "怎样" in text or text.endswith(("？", "?")):
         if len(re.sub(r"[^\w]", "", text)) >= 4 and not re.fullmatch(r"(?:请|帮忙)?(?:给我)?(?:讲解|解释|举例|介绍)[：:。!！?？\s]*", text):
             return PublicQuestion(text, "knowledge")
     return None
@@ -190,9 +195,58 @@ def public_subquestion(text: str) -> PublicQuestion | None:
         if not EXAMPLE_SUFFIX.fullmatch(text[left:right].strip()):
             break
         last += 1
-    if first != last:
-        return public_question(text[clauses[first][0]:clauses[last][1]])
-    return item
+    segment = text[clauses[first][0]:clauses[last][1]]
+    result = public_question(segment) if first != last else item
+    prefix = _topic_prefix(text, clauses, first) if result is not None and result.kind == "knowledge" else None
+    if prefix is not None:
+        # "银行家算法，怎么判断安全状态？" names its topic only before the comma.
+        # Keep the literal excerpt: planners cut it out of the original turn,
+        # and only the template projection joins the comma away.
+        joined = public_question(text[clauses[first - 1][0]:clauses[last][1]])
+        if joined is not None and joined.kind == "knowledge":
+            return joined
+    return result
+
+
+def join_topic_comma(text: str) -> str:
+    """Join "X，怎么/如何/怎样…" into one question for template projection.
+
+    Any other text is returned unchanged. The result is never sent as is: the
+    projection still has to match it against the registered topic vocabulary.
+    """
+    comma = COMMA_ONLY.search(text)
+    if comma is None:
+        return text
+    clauses = [(0, comma.start()), (comma.end(), len(text))]
+    prefix = _topic_prefix(text, clauses, 1)
+    return prefix + text[comma.end():].lstrip() if prefix is not None else text
+
+
+def _topic_prefix(text: str, clauses: list[tuple[int, int]], first: int) -> str | None:
+    """Return a bare topic clause that only a comma separates from an action question.
+
+    A question starting with 怎么/如何/怎样 has no left-hand topic of its own, so
+    joining cannot turn a matchable clause into an unmatchable one. This check
+    alone admits names such as schools or 4-digit numbers; such text reaches a
+    provider only if the template projection recognizes a registered topic.
+    """
+    if first == 0:
+        return None
+    left, right = clauses[first - 1]
+    question_left, question_right = clauses[first]
+    if (not COMMA_ONLY.fullmatch(text[right:question_left])
+            or not ACTION_QUESTION.match(text[question_left:question_right])):
+        return None
+    prefix = text[left:right].strip()
+    compact = re.sub(r"\s+", "", prefix)
+    if (not 2 <= len(compact) <= 20 or not TOPIC_PREFIX.fullmatch(prefix)
+            or not TOPIC_PREFIX_LETTER.search(prefix) or TOPIC_PREFIX_YEAR.search(compact)
+            or EXAMPLE_SUFFIX.fullmatch(prefix)):
+        return None
+    disallowed = (ASK, PRIVATE_OR_ACTION, EXAM_FACT, ADMISSION_FACT, EXAM_SCOPE, YEAR, CODE)
+    if any(pattern.search(prefix) for pattern in disallowed):
+        return None
+    return prefix
 
 
 def _has_admission_scope(fragment: str) -> bool:

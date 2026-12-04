@@ -28,6 +28,28 @@ PRIMARY_KNOWLEDGE_SOURCES = {
     "learn.microsoft.com": ("/", "微软官方文档"),
     "docs.oracle.com": ("/", "Oracle 官方文档"),
 }
+# Each entry pairs a literal search prefix with the stricter citation path.
+UNIVERSITY_COURSE_SOURCES = {
+    "www.cs.cmu.edu": ("", re.compile(r"/~(?:[0-9]{2}-?)?[0-9]{3}(?:-(?:s|su|f)[0-9]{2})?/")),
+    "www.cs.cornell.edu": ("/courses", re.compile(r"/courses/")),
+    "cims.nyu.edu": ("", re.compile(r"/~[^/]+/courses/")),
+    "lass.cs.umass.edu": ("", re.compile(r"/~[^/]+/courses/")),
+    "www.cs.colostate.edu": ("", re.compile(r"/~cs[0-9]+/")),
+    "www.math.pku.edu.cn": ("/teachers", re.compile(r"/teachers/[^/]+/[^/]+/slides/")),
+}
+LOCALE_PATH = r"(?:/[a-z]{2,3}(?:-[a-z0-9]{2,8})*)?"
+NON_PRIMARY_KNOWLEDGE_PATHS = {
+    "learn.microsoft.com": re.compile(rf"{LOCALE_PATH}/(?:archive|answers|community|users)(?:/|$)"),
+    "developer.mozilla.org": re.compile(rf"{LOCALE_PATH}/(?:blog|community)(?:/|$)"),
+    "science.nasa.gov": re.compile(r"/(?:blog|blogs|science-blogs)(?:/|$)"),
+    "spaceplace.nasa.gov": re.compile(r"/art-challenge(?:/|$)"),
+    "www.noaa.gov": re.compile(
+        r"/office-education/(?:outreach-communication/eppmsi-and-hollings-scholar-blog"
+        r"|hollings-scholarship/(?:eppmsi-and-hollings-scholar-blog-2024-intern-posts"
+        r"|stories/guest-post-how-my-internship-in-department-of-commerce-allowed-me-to-learn-about-and-gain-interest))"
+        r"(?:/|$)"
+    ),
+}
 AUTHOR_REPOSITORIES = ("/krahets/hello-algo/blob/", "/SystemsApproach/book/blob/")
 RFC_PUBLICATION_PREFIX = "/info/rfc"
 RFC_PUBLICATION_PATH = re.compile(rf"{RFC_PUBLICATION_PREFIX}[0-9]+/?")
@@ -72,6 +94,15 @@ def knowledge_source_label(url: str) -> str | None:
         return "RFC 官方发布页"
     if parsed.hostname == "cloudatlas.wmo.int" and parsed.path.startswith(WMO_CHINESE_PATH):
         return "世界气象组织原始资料"
+    excluded = NON_PRIMARY_KNOWLEDGE_PATHS.get(parsed.hostname)
+    if excluded and excluded.match(re.sub(r"/+", "/", parsed.path).casefold()):
+        return None
+    course = UNIVERSITY_COURSE_SOURCES.get(parsed.hostname)
+    if course:
+        # The exact authority also rules out explicit ports, including :443.
+        if parsed.netloc.lower() == parsed.hostname and course[1].match(parsed.path):
+            return "高校课程资料"
+        return None
     source = PRIMARY_KNOWLEDGE_SOURCES.get(parsed.hostname)
     return source[1] if source and parsed.path.startswith(source[0]) else None
 
@@ -111,6 +142,11 @@ class ReferenceSourcePolicy:
             sites.append(f"site:www.rfc-editor.org{RFC_PUBLICATION_PREFIX}")
         if "cloudatlas.wmo.int" in self.allowed_hosts:
             sites.append(f"site:cloudatlas.wmo.int{WMO_CHINESE_PATH}")
+        sites.extend(
+            f"site:{host}{prefix}"
+            for host, (prefix, _) in UNIVERSITY_COURSE_SOURCES.items()
+            if host in self.allowed_hosts
+        )
         return tuple(sites)
 
     def validate_url(self, value):

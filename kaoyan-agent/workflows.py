@@ -7,7 +7,6 @@ from agents.school_input import school_needs_input
 from agents.summary import SummaryAgent
 from config import Settings
 from core.model import ModelClient
-from core.public_questions import public_subquestion
 from exam_priority import ExamChapter, ExamPoint
 from agents.resolver import PlanResolver
 from retrieval import Corpus, Retriever
@@ -100,11 +99,6 @@ class Workflows:
         elif task_type == "KNOWLEDGE_QA":
             if not isinstance(req, ConversationRequest) and req.attempt is None:
                 exam_focus = local_exam_focus(req.userInput or "")
-                if exam_focus is None and self.settings.knowledge_web_enabled:
-                    public = public_subquestion(req.userInput or "")
-                    if public is not None:
-                        general_question = public.text
-                        req = req.model_copy(update={"userInput": public.text})
             if exam_focus is not None:
                 result = await self.qa(req, exam_focus=exam_focus)
             else:

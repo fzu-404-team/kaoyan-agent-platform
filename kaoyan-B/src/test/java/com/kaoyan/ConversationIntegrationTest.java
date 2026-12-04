@@ -361,6 +361,24 @@ class ConversationIntegrationTest {
         }
     }
 
+    @Test
+    @Transactional
+    void decoratedKnowledgeReferenceTitlesStillLinkToPublishedDocuments() {
+        // Python's Document.reference() prefixes knowledge titles with their source label
+        // (retrieval.py), e.g. "【作者原版教材 · 已核对出处】…"; the stored document title has no prefix.
+        long id = 981400L;
+        String url = "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf";
+        jdbc.update("INSERT INTO document(id,title,source_url,status) VALUES(?,?,?,?)",
+                id, "死锁避免与银行家算法的适用前提", url, "PUBLISHED");
+        var result = new LinkedHashMap<String, Object>();
+        result.put("references", List.of(
+                Map.of("title", "【作者原版教材 · 已核对出处】死锁避免与银行家算法的适用前提", "url", url),
+                Map.of("title", "【伪造前缀】死锁避免与银行家算法的适用前提", "url", url)));
+        resourceLinks.attachTo(result);
+        assertEquals(List.of(Map.of("type", "document", "id", id, "title", "死锁避免与银行家算法的适用前提")),
+                result.get("resourceLinks"));
+    }
+
     @Test void heapSortTopicCommandsPreviewThenConfirmWithoutPublicReferences() throws Exception {
         for (String prefix : List.of("有关", "涉及")) {
             String token=privateAccount(),id=conversation(token);

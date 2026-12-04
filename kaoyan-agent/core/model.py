@@ -31,6 +31,7 @@ from core.runtime import (
 from core.streaming import parse_result, partial_json, project
 from core.web_evidence import WebKnowledgeAnswer, verified_web_answer
 from prompts import get
+from retrieval import Corpus
 from schemas import GeneralKnowledgeAnswer
 from source_policy import ReferenceSourcePolicy
 
@@ -146,9 +147,12 @@ class ModelClient:
         self,
         settings: Settings,
         client_factory: Callable[..., AsyncOpenAI] | None = None,
+        *,
+        corpus: Corpus | None = None,
     ) -> None:
         """Keep configuration and lazy transport ownership at application scope."""
         self.settings = settings
+        self._corpus = corpus
         self.client = None
         self.client_factory = client_factory or AsyncOpenAI
         self.budget = ModelBudget()
@@ -178,7 +182,7 @@ class ModelClient:
         if (not self.settings.LLM_ENABLED or self.web_source_policy is None
                 or not step_model_allowed.get()):
             raise ModelUnavailable("web_search_disabled")
-        approved = project_web_question(question)
+        approved = project_web_question(question, corpus=self._corpus)
         if approved is None:
             raise ModelUnavailable("web_question_not_public")
         question = approved

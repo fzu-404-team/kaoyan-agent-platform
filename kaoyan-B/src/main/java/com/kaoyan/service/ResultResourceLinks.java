@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,9 @@ public class ResultResourceLinks {
     private static final int MAX_RELATED_QUESTIONS = 2;
     // Use the same ceiling as titles of existing upstream references.
     private static final int MAX_QUESTION_TITLE_LENGTH = 4000;
+    // Python's Document.reference() labels knowledge citations as "【<来源标签> · 已核对出处】<原标题>"
+    // (kaoyan-agent/retrieval.py); only that exact decoration is removed before matching stored titles.
+    private static final Pattern VERIFIED_SOURCE_PREFIX = Pattern.compile("^【[^【】]{1,40} · 已核对出处】");
 
     private record DocumentSource(String title, String url) {}
     private record RelatedQuestion(long id, long version, String title) {}
@@ -60,7 +64,7 @@ public class ResultResourceLinks {
         for (Object item : references) {
             if (item instanceof Map<?, ?> reference && reference.get("title") instanceof String title
                     && reference.get("url") instanceof String url) {
-                sources.add(new DocumentSource(title, url));
+                sources.add(new DocumentSource(VERIFIED_SOURCE_PREFIX.matcher(title).replaceFirst(""), url));
             }
         }
         if (sources.isEmpty()) {

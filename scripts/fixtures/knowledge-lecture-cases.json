@@ -148,5 +148,41 @@
     "taskType": "KNOWLEDGE_QA",
     "userInput": "堆排序把大顶堆的堆顶换到末尾之后，为什么要先缩小有效区间再下沉？",
     "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-heap-sort"}
+  },
+  {
+    "id": "qa-lecture-dijkstra-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "Dijkstra 算法，为什么要求边权非负？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-dijkstra"}
+  },
+  {
+    "id": "qa-lecture-mlfq-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统的多级反馈队列，为什么要定期提升低优先级作业？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-mlfq"}
+  },
+  {
+    "id": "qa-lecture-readers-writers-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "读者写者问题中，为什么要等最后一个读者退出才释放锁？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-readers-writers"}
+  },
+  {
+    "id": "qa-lecture-singly-linked-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "单链表插入时，为什么先把新节点指向旧后继？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-singly-linked"}
+  },
+  {
+    "id": "qa-lecture-deadlock-avoidance-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "银行家算法，怎么判断安全状态？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-avoidance"}
+  },
+  {
+    "id": "qa-lecture-mlfq-comma-no-subject",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "多级反馈队列，为什么要定期提升低优先级作业？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-mlfq"}
   }
 ]
