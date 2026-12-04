@@ -9,6 +9,12 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_PATH = ROOT / ".cache/corpus-cleanup-20261201/reviewed-concept-corpus-6d48abc9af68cd0b.json"
+# A clean checkout has no local release build; these tracked files hold exactly its 40 knowledge rows.
+BASE_KNOWLEDGE_SOURCES = (
+    "kaoyan-agent/knowledge/real-corpus-20261024-a476bf509577d904.json",
+    "kaoyan-agent/knowledge/reviewed-concept-sources.json",
+    "kaoyan-agent/knowledge/reviewed-knowledge-expansion-20261201.json",
+)
 LECTURE_IDS = set(range(25, 45))
 DRAFTS = json.loads((ROOT / "outputs/knowledge-lectures-20261202/drafts.json").read_text(encoding="utf-8"))
 OSTEP_LICENSE = "作者免费公开，未采用开放许可；仅依据原文自行撰写中文摘要，不复制原文"
@@ -21,11 +27,19 @@ SOURCE_PATHS = {
 
 
 def test_draft_fields_chapters_and_unique_ids() -> None:
-    """Confirm the draft schema and check IDs against the full 6d48 release."""
+    """Confirm the draft schema and check IDs against the 6d48 release or its tracked sources."""
     template = json.loads((ROOT / "outputs/knowledge-expansion-20261201/drafts.json").read_text(encoding="utf-8"))[0]
     chapters = json.loads((ROOT / "config/exam-408-chapter-map.json").read_text(encoding="utf-8"))["chapters"]
     valid_chapters = {(entry["subject"], entry["chapter"]) for entry in chapters}
-    base = json.loads(BASE_PATH.read_text(encoding="utf-8"))
+    if BASE_PATH.exists():
+        base = json.loads(BASE_PATH.read_text(encoding="utf-8"))
+    else:
+        # Reviewed concept sources replace two same-ID rows of the older corpus, as in the release build.
+        base = list({
+            row["id"]: row for source in BASE_KNOWLEDGE_SOURCES
+            for row in json.loads((ROOT / source).read_text(encoding="utf-8"))
+            if row.get("domain") == "knowledge"
+        }.values())
     assert sum(row["domain"] == "knowledge" for row in base) == 40
     identifiers = {row["id"] for row in base}
     assert len(DRAFTS) <= 45
