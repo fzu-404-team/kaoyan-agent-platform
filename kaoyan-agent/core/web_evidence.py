@@ -22,9 +22,22 @@ RAW_LINK = re.compile(
     rf"https?://|www\.(?!{EXAMPLE_DNS_HOST}(?![a-z0-9_.:/?#@%\-]))|408os\s*\.\s*cn|\]\s*\(",
     re.I,
 )
+REFERENCE_HEADINGS = "参考资料|参考文献|参考来源|资料来源|引用来源"
 REFERENCE_FOOTER = re.compile(
-    r"(?m)^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?(?:参考资料|参考文献|参考来源|资料来源|引用来源)"
+    rf"(?m)^[ \t]*(?:#{{1,6}}[ \t]+)?(?:\*\*)?(?:{REFERENCE_HEADINGS})"
     r"(?:\*\*)?[：:]?(?:\*\*)?[ \t]*$"
+)
+PARAGRAPH_BREAK = re.compile(r"\r?\n(?:[ \t]*\r?\n)+")
+MARKDOWN_REFERENCE_LINK = r"\[[^\[\]\r\n]+\]\(https?://(?:[^\s()<>]|\([^\s()<>]*\))+\)"
+REFERENCE_LABEL = rf"(?:{REFERENCE_HEADINGS}|参考出处|出处|来源)"
+REFERENCE_LABEL_END = r"[ \t]*(?:[：:]|\r?\n)"
+REFERENCE_SEPARATOR = r"[；;、，,。\s]"
+REFERENCE_LINK_PARAGRAPH = re.compile(
+    rf"(?:[ \t]*(?:#{{1,6}}[ \t]+)?(?:{REFERENCE_LABEL}{REFERENCE_LABEL_END}"
+    rf"|\*\*{REFERENCE_LABEL}(?:\*\*{REFERENCE_LABEL_END}|[ \t]*[：:]\*\*)))?"
+    rf"(?:{REFERENCE_SEPARATOR}*(?:(?:[0-9]+\.|[-*])[ \t]*)?{MARKDOWN_REFERENCE_LINK})+"
+    rf"{REFERENCE_SEPARATOR}*",
+    re.I,
 )
 TITLE_TEXT = re.compile(r"[A-Za-z]+|[\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U0002fa1f]")
 TITLE_CODE = re.compile(r"[=;{}]|\b[A-Za-z_]\w*\([^()\n]*\)")
@@ -177,6 +190,16 @@ def _remove_statements(answer: str, spans: list[tuple[int, int, str]], removed: 
     return answer.strip()
 
 
+def _strip_reference_footer(answer: str) -> str:
+    """Remove a final link-only paragraph or a standalone reference heading and its footer."""
+    trimmed = answer.rstrip()
+    paragraphs = PARAGRAPH_BREAK.split(trimmed)
+    footer = paragraphs[-1]
+    if len(paragraphs) > 1 and REFERENCE_LINK_PARAGRAPH.fullmatch(footer):
+        answer = trimmed.removesuffix(footer)
+    return REFERENCE_FOOTER.split(answer, maxsplit=1)[0]
+
+
 def verified_web_answer(message: dict, policy: ReferenceSourcePolicy, question: PublicQuestion) -> WebKnowledgeAnswer:
     """Check source provenance, ordinary citation coverage and official facts."""
     answer = message.get("content")
@@ -185,7 +208,7 @@ def verified_web_answer(message: dict, policy: ReferenceSourcePolicy, question: 
         raise InvalidModelOutput("web_answer_invalid")
     content_length = len(answer)
     if not check_official_facts:
-        answer = REFERENCE_FOOTER.split(answer, maxsplit=1)[0]
+        answer = _strip_reference_footer(answer)
     answer_length = len(answer) if check_official_facts else len(answer.strip())
     if not answer.strip() or answer_length > 3000 or RAW_LINK.search(answer):
         raise InvalidModelOutput("web_answer_invalid")

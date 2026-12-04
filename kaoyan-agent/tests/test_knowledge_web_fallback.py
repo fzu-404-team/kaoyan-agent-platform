@@ -258,6 +258,30 @@ def test_reported_questions_search_when_old_corpus_lacks_the_topic(question, url
     assert json.loads(sent[0]["messages"][1]["content"]) == {"input": PUBLIC_INPUTS[question]}
 
 
+def test_knowledge_web_prompt_limits_search_and_answer_to_original_sources() -> None:
+    """Check the ordinary knowledge rules in the system message sent to the SDK."""
+    config = settings()
+    model, sent = model_stub(config, native_message(NASA_URL, AURORA_ANSWER))
+    with TestClient(create_app(config, model=model)) as client:
+        result = _entry_result(client, payload(config, AURORA), "sync")
+
+    assert result["outcome"] == "COMPLETED"
+    assert len(sent) == model.budget.calls == 1
+    system = sent[0]["messages"][0]
+    assert system["role"] == "system"
+    instruction = system["content"]
+    assert "仅适用于提供了原始出处检索范围的普通知识补查" in instruction
+    assert "搜索语句以带范围内 `site:` 条件为主" in instruction
+    assert "可另加一条不带 `site:` 的主题搜索" in instruction
+    assert "每条搜索语句都带" not in instruction
+    assert "从本轮给出的范围中选择与主题学科相关的站点" in instruction
+    assert "正文每句只依据并引用本轮搜索实际返回的范围内结果" in instruction
+    assert "范围外结果（如科普、百科、问答、博客、云厂商社区、网盘）不引用，也不作为正文依据" in instruction
+    assert "范围内结果覆盖不到的内容不写" in instruction
+    assert "范围内没有可用结果时，只用一句话说明未找到原始出处" in instruction
+    assert "site:science.nasa.gov" in instruction.partition("本轮可引用的原始出处检索范围：")[2]
+
+
 def test_neural_network_search_guides_provider_to_cite_an_eligible_course():
     config = settings()
     question = "请用具体例子讲解：神经网络"
@@ -505,6 +529,237 @@ def test_university_course_citation_is_retained_with_source_label() -> None:
     assert [(ref.url, ref.title) for ref in answer.references] == [
         (CORNELL_COURSE_URL, "【高校课程资料 · 联网来源】原始文件"),
     ]
+
+
+@pytest.mark.parametrize(("url", "actual_url", "canonical", "label", "content"), [
+    pytest.param(
+        "https://www.cs.colostate.edu/%7Ecs370/Spring24/lectures/CS370-L20-MemoryManagement-PartB-Spring24-Pouchet.pdf#1#1#1",
+        None,
+        "https://www.cs.colostate.edu/~cs370/Spring24/lectures/CS370-L20-MemoryManagement-PartB-Spring24-Pouchet.pdf",
+        "高校课程资料", "页表用于将虚拟页映射到物理页框。", id="colostate-encoded-tilde",
+    ),
+    pytest.param(
+        "https://www.ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/"
+        "resources/18200-lecture-17/",
+        None,
+        "https://ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/"
+        "resources/18200-lecture-17/",
+        "MIT 原始课程", "树是无环连通图。", id="mit-ocw-alias",
+    ),
+    pytest.param(
+        "https://www.cs.cmu.edu/~15110-n15/lectures/unit07-2-Compression-handout.pdf",
+        None,
+        "https://www.cs.cmu.edu/~15110-n15/lectures/unit07-2-Compression-handout.pdf",
+        "高校课程资料", "数据压缩可以减少表示数据所需的位数。", id="cmu-summer-term",
+    ),
+    pytest.param(
+        "https://math.pku.edu.cn/teachers/qiuzy/ds_python/courseware/DS5-tree-3.pdf",
+        "https://www.math.pku.edu.cn/teachers/qiuzy/ds_python/courseware/DS5-tree-3.pdf",
+        "https://math.pku.edu.cn/teachers/qiuzy/ds_python/courseware/DS5-tree-3.pdf",
+        "高校课程资料", "线索二叉树利用空链记录遍历顺序。", id="pku-courseware",
+    ),
+])
+def test_known_course_sources_survive_web_evidence_checks(
+    url: str, actual_url: str | None, canonical: str, label: str, content: str,
+) -> None:
+    """Publish an eligible course citation using its canonical URL."""
+    message = native_message(url, content, actual_url=actual_url)
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("请讲解这个概念。", "knowledge"))
+
+    assert answer.answer == content and answer.partial is False
+    assert [(ref.url, ref.title) for ref in answer.references] == [(canonical, f"【{label} · 联网来源】原始文件")]
+
+
+def test_web_answer_discards_an_untitled_trailing_link_list() -> None:
+    """Keep the cited explanation and drop the standalone Markdown reference list."""
+    url = "https://pages.cs.wisc.edu/~remzi/OSTEP/Chinese/19.pdf"
+    content = "用地址空间标识符（ASID）区分不同进程的条目。"
+    message = native_message(url, content)
+    message["content"] += f"\n\n1. [第19章 分页：快速地址转换（TLB）]({url})\n2. [另一份资料]({CORNELL_COURSE_URL})"
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("TLB 如何区分进程？", "knowledge"))
+
+    assert answer.answer == content and answer.partial is False
+    assert [ref.url for ref in answer.references] == [url]
+
+
+def test_web_answer_discards_a_single_line_reference_footer() -> None:
+    """Replay a final labeled list containing both in-range and out-of-range links."""
+    content = "线索二叉树利用空链指针记录遍历的前驱或后继。"
+    course = PKU_COURSE_URL + "#2#2#2"
+    message = native_message(course, content)
+    message["content"] += (
+        "\n\n参考出处：[线索二叉树的概念与存储结构（科普中国）]"
+        "(https://cloud.kepuchina.cn/h5/detail?id=6974124367638171648#1)；"
+        f"[线索二叉树的结点标志与中序线索化（北京大学数学学院课件）]({course})；"
+        "[南京大学课件](https://box.nju.edu.cn/fixture.pdf)"
+    )
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是线索二叉树？", "knowledge"))
+
+    assert answer.answer == content and answer.partial is False
+    assert [ref.url for ref in answer.references] == [PKU_COURSE_URL.replace("www.math.", "math.", 1)]
+
+
+def test_web_answer_discards_a_reference_label_above_a_bulleted_list() -> None:
+    """Replay the TLB answer whose reference label occupies its own line."""
+    url = "https://pages.cs.wisc.edu/~remzi/OSTEP/Chinese/19.pdf"
+    content = "操作系统处理快表未命中后，更新快表，然后重试该指令。"
+    message = native_message(url, content)
+    message["content"] += (
+        f"\n\n参考出处：\n- [OSTEP 中文版第19章：分页：快速地址转换（TLB）]({url})"
+        "\n- [OSTEP 英文讲义：Virtualizing Memory: Faster with TLBs]"
+        "(https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf)"
+    )
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是快表？", "knowledge"))
+
+    assert answer.answer == content and answer.partial is False
+    assert [ref.url for ref in answer.references] == [url]
+
+
+@pytest.mark.parametrize("label", [
+    pytest.param("**参考出处**：", id="bold-label"),
+    pytest.param("**出处:**\n", id="bold-label-including-colon"),
+    pytest.param("### **来源**\r\n", id="heading-without-colon"),
+    pytest.param("", id="no-label"),
+])
+def test_reference_footer_combines_label_styles_and_link_separators(label: str) -> None:
+    """Accept optional Markdown labels with mixed list markers and separators."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    message["content"] += f"\n\n{label}1. [原始资料]({NASA_URL})；[相关资料]({RFC_URL})\n* [其他资料]({DNS_RFC_URL})"
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+    assert answer.answer == AURORA_ANSWER
+    assert [ref.url for ref in answer.references] == [NASA_URL]
+
+
+@pytest.mark.parametrize("label", ["参考资料", "参考文献", "参考来源", "资料来源", "引用来源", "参考出处", "出处", "来源"])
+def test_single_line_reference_footer_accepts_documented_labels_and_separators(label: str) -> None:
+    """Accept the documented labels, ASCII colon and all list separators."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    link = f"[原始资料]({NASA_URL})"
+    links = f"{link}；{link}; {link}、{link}，{link},{link}。{link}"
+    message["content"] += f"\n\n{label}: {links}。"
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+    assert answer.answer == AURORA_ANSWER
+    assert [ref.url for ref in answer.references] == [NASA_URL]
+
+
+@pytest.mark.parametrize(("path", "fragment"), [
+    pytest.param("/afs/cs/academic/class/15213-f22/www/activities/vm-details-soln.pdf", "#1#1#1", id="cs"),
+    pytest.param("/afs/cs.cmu.edu/academic/class/15213-s23/www/lectures/17-vm-details.pdf", "#1#2#1", id="cs-cmu-edu"),
+])
+def test_cmu_afs_course_citation_is_retained(path: str, fragment: str) -> None:
+    """Replay CMU's AFS course sources and retain their canonical HTTPS URLs."""
+    content = "快表缓存近期使用的虚拟页到物理页框的映射。"
+    message = native_message(f"http://www.cs.cmu.edu{path}{fragment}", content)
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是快表？", "knowledge"))
+
+    assert answer.answer == content and answer.partial is False
+    assert [(ref.url, ref.title) for ref in answer.references] == [
+        (f"https://www.cs.cmu.edu{path}", "【高校课程资料 · 联网来源】原始文件"),
+    ]
+
+
+def test_knowledge_url_decodes_unreserved_path_characters_after_host_normalization() -> None:
+    """Match an encoded HTTP search result to a canonical HTTPS citation."""
+    url = "https://ocw.mit.edu/courses/Az0-._~.pdf"
+    actual_url = "http://www.ocw.mit.edu/%63%6F%75%72%73%65%73/%41%7a%30%2d%2e%5f%7e.pdf"
+    message = native_message(url, "树是无环连通图。", actual_url=actual_url)
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是树？", "knowledge"))
+
+    assert [ref.url for ref in answer.references] == [url]
+
+
+def test_cmu_course_accepts_an_m_summer_term() -> None:
+    """Recognize the other documented summer suffix as a course directory."""
+    url = "https://www.cs.cmu.edu/~15110-m15/lectures/fixture.pdf"
+    message = native_message(url, "数据压缩可以减少表示数据所需的位数。")
+    question = PublicQuestion("什么是数据压缩？", "knowledge")
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), question)
+
+    assert [ref.url for ref in answer.references] == [url]
+
+
+@pytest.mark.parametrize("url", [
+    pytest.param("https://www.cs.colostate.edu/~cs370%2FLectures/fixture.pdf", id="encoded-slash"),
+    pytest.param("https://www.cs.colostate.edu/~cs370/lectures/fixture%28v2%29.pdf", id="encoded-parentheses"),
+    pytest.param("https://www.cs.colostate.edu/~cs370/%2E%2E/private/fixture.pdf", id="encoded-dot-dot"),
+    pytest.param("https://www.cs.colostate.edu/~cs370/%2E/lectures/fixture.pdf", id="encoded-dot"),
+    pytest.param("https://www.cs.cmu.edu/~15110-x15/lectures/fixture.pdf", id="unknown-term"),
+    pytest.param("https://www.cs.cmu.edu/afs/cs/project/fixture.pdf", id="cmu-afs-project"),
+    pytest.param("https://www.cs.cmu.edu/afs/cs/academic/class/15213/www/fixture.pdf", id="cmu-afs-no-term"),
+    pytest.param("https://www.cs.cmu.edu/afs/cs/academic/class/15213-f22/private/fixture.pdf", id="cmu-afs-private"),
+    pytest.param("https://www.cs.cmu.edu/afs/cs/academic/class/5213-f22/www/fixture.pdf", id="cmu-afs-short-course"),
+    pytest.param("https://math.pku.edu.cn/teachers/a/b/notes/fixture.pdf", id="non-courseware-path"),
+    pytest.param("https://www.ocw.mit.edu:443/courses/fixture.pdf", id="alias-with-port"),
+    pytest.param("https://reader@www.ocw.mit.edu/courses/fixture.pdf", id="alias-with-userinfo"),
+])
+def test_knowledge_url_normalization_retains_source_restrictions(url: str) -> None:
+    """Reject encoded separators, traversal and ineligible authorities or paths."""
+    message = native_message(url, "页表用于将虚拟页映射到物理页框。")
+    with pytest.raises(InvalidModelOutput, match="^web_citation_not_supported$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是页表？", "knowledge"))
+
+
+def test_web_answer_discards_plain_and_bulleted_reference_links() -> None:
+    """Recognize a final link paragraph with optional markers and CRLF breaks."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    message["content"] += (
+        f"\r\n \t\r\n[原始资料]({NASA_URL})\r\n - [另一个来源]({RFC_URL}) \r\n"
+        "\t* [带括号的地址](http://example.org/entry_(one))\t\r\n"
+    )
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+    assert answer.answer == AURORA_ANSWER
+    assert [ref.url for ref in answer.references] == [NASA_URL]
+
+
+@pytest.mark.parametrize("content", [
+    pytest.param(f"极光的颜色参见[原始资料]({NASA_URL})。发光气体决定颜色。", id="inline-link"),
+    pytest.param(f"{AURORA_ANSWER}\n\n- [原始资料]({NASA_URL})\n\n氮也能发光。", id="prose-after-list"),
+    pytest.param(f"{AURORA_ANSWER}\n\n- [原始资料]({NASA_URL}) 还要看高度。", id="prose-on-link-line"),
+    pytest.param(f"{AURORA_ANSWER}\n- [原始资料]({NASA_URL})", id="no-paragraph-break"),
+    pytest.param(f"{AURORA_ANSWER}\n\n参考资料：[原始资料]({NASA_URL})；还要看高度。", id="prose-in-labeled-list"),
+    pytest.param(f"{AURORA_ANSWER}\n\n参考出处：[原始资料]({NASA_URL})\n\n氮也能发光。", id="prose-after-labeled-list"),
+    pytest.param(f"{AURORA_ANSWER}\n\n参考出处：补充说明\n- [原始资料]({NASA_URL})", id="prose-after-label"),
+    pytest.param(
+        f"{AURORA_ANSWER}\n\n参考出处：\n- [原始资料]({NASA_URL})\n- [相关资料]({RFC_URL}) 还要看高度。",
+        id="prose-on-labeled-list-line",
+    ),
+])
+def test_web_answer_rejects_markdown_links_outside_a_pure_final_paragraph(content: str) -> None:
+    """Keep rejecting links that appear in prose or mingle with it."""
+    message = native_message(NASA_URL, content, snippet=AURORA_ANSWER)
+    with pytest.raises(InvalidModelOutput, match="^web_answer_invalid$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+
+@pytest.mark.parametrize(("question", "url", "content"), [
+    (PublicQuestion(ADMISSION, "admission"), ADMISSION_URL, ADMISSION_ANSWER),
+    (PublicQuestion(EXAM_QUESTION, "exam"), EXAM_URL, EXAM_ANSWER),
+], ids=["admission", "exam"])
+@pytest.mark.parametrize("prefix", [
+    pytest.param("1. ", id="untitled"),
+    pytest.param("参考出处：", id="labeled"),
+    pytest.param("参考出处：\n- ", id="label-on-its-own-line"),
+])
+def test_official_web_answer_rejects_a_trailing_link_list(
+    question: PublicQuestion, url: str, content: str, prefix: str,
+) -> None:
+    """Official answers still reject Markdown links even in a final reference list."""
+    message = native_message(url, content)
+    message["content"] += f"\n\n{prefix}[原始资料]({url})"
+    with pytest.raises(InvalidModelOutput, match="^web_answer_invalid$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), question)
 
 
 @pytest.mark.parametrize("citation_fragment", ["#2#2#2", "#page=2"])
@@ -990,7 +1245,19 @@ async def test_model_adapter_rejects_arbitrary_text_and_rebuilds_school_metadata
         await model.close()
     assert result.answer == answer and len(sent) == model.budget.calls == 1
     assert json.loads(sent[0]["messages"][1]["content"]) == {"input": "请核对南京大学2027年的公开招生简章是否已发布。"}
-    assert "private.invalid" not in sent[0]["messages"][0]["content"]
+    system = sent[0]["messages"][0]
+    assert system["role"] == "system"
+    instruction = system["content"]
+    assert "private.invalid" not in instruction
+    assert "本轮可引用的原始出处检索范围：" not in instruction
+    assert "本轮是公开招生或统考资料查询。仅使用该院校和考试主管机构发布的原文。" in instruction
+    assert "按问题逐一核对年份、院校、专业代码、学院、统计口径和数值。" in instruction
+    assert "要求原文搜索片段中同时出现这些条件和所答事实。" in instruction
+    assert "答案只保留能核实的短句，每句话带覆盖该句的原生引用。" in instruction
+    assert "是否已发布之类的问题只用一句带院校和年份的完整句回答，省去未问到的招生人数或日期。" in instruction
+    assert "数字用阿拉伯数字，保留原文统计口径。" in instruction
+    assert "查不到就说明未能核实，禁止猜测。" in instruction
+    assert "先把搜索限定在这些学校官网域名：" in instruction
 
 
 @pytest.mark.parametrize("query,expected", [

@@ -3,6 +3,7 @@ import json
 import os
 import re
 from pathlib import Path
+from string import ascii_letters, digits
 from urllib.parse import parse_qsl, urlsplit
 
 DEFAULT_SOURCE_POLICY = Path(__file__).resolve().parent.parent / "config/reference-hosts.json"
@@ -30,18 +31,24 @@ PRIMARY_KNOWLEDGE_SOURCES = {
 }
 PKU_COURSE_HOST = "math.pku.edu.cn"
 PKU_COURSE_SEARCH_HOST = "www.math.pku.edu.cn"
+KNOWLEDGE_RESULT_HOST_ALIASES = {
+    PKU_COURSE_SEARCH_HOST: PKU_COURSE_HOST,
+    "www.ocw.mit.edu": "ocw.mit.edu",
+}
+CMU_TERM_AND_YEAR = r"(?:su|s|f|m|n)[0-9]{2}"
 # Each entry pairs a literal search prefix with the stricter citation path.
 UNIVERSITY_COURSE_SOURCES = {
-    "www.cs.cmu.edu": ("", re.compile(r"/~(?:[0-9]{2}-?)?[0-9]{3}(?:-(?:s|su|f)[0-9]{2})?/")),
+    "www.cs.cmu.edu": ("", re.compile(
+        rf"(?:/~(?:[0-9]{{2}}-?)?[0-9]{{3}}(?:-{CMU_TERM_AND_YEAR})?/"
+        rf"|/afs/(?:cs|cs\.cmu\.edu)/academic/class/[0-9]{{5}}-{CMU_TERM_AND_YEAR}/www/)"
+    )),
     "www.cs.cornell.edu": ("/courses", re.compile(r"/courses/")),
     "cims.nyu.edu": ("", re.compile(r"/~[^/]+/courses/")),
     "lass.cs.umass.edu": ("", re.compile(r"/~[^/]+/courses/")),
     "www.cs.colostate.edu": ("", re.compile(r"/~cs[0-9]+/")),
-    PKU_COURSE_HOST: ("/teachers", re.compile(r"/teachers/[^/]+/[^/]+/slides/")),
+    PKU_COURSE_HOST: ("/teachers", re.compile(r"/teachers/[^/]+/[^/]+/(?:slides|courseware)/")),
 }
-KNOWLEDGE_RESULT_HOSTS = (
-    PRIMARY_KNOWLEDGE_SOURCES.keys() | UNIVERSITY_COURSE_SOURCES.keys() | {"github.com", PKU_COURSE_SEARCH_HOST}
-)
+KNOWLEDGE_RESULT_HOSTS = PRIMARY_KNOWLEDGE_SOURCES.keys() | UNIVERSITY_COURSE_SOURCES.keys() | {"github.com"}
 LOCALE_PATH = r"(?:/[a-z]{2,3}(?:-[a-z0-9]{2,8})*)?"
 NON_PRIMARY_KNOWLEDGE_PATHS = {
     "learn.microsoft.com": re.compile(rf"{LOCALE_PATH}/(?:archive|answers|community|users)(?:/|$)"),
@@ -62,9 +69,12 @@ WMO_CHINESE_PATH = "/zh-hans/"
 MS_LEARN_PAGE_PARAMETERS = frozenset({"ns-enrollment-id", "ns-enrollment-type", "pivots", "tabs", "wt.mc_id", "trk"})
 MS_LEARN_DISPLAY_VALUE = re.compile(r"[A-Za-z0-9._-]{1,120}")
 INVALID_URI_SYNTAX = re.compile(r'[\s\x00-\x1f\x7f-\x9f<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
+PERCENT_ENCODED_BYTE = re.compile(r"%[0-9A-Fa-f]{2}")
+UNRESERVED_PATH_CHARACTERS = frozenset(ascii_letters + digits + "-._~")
 
 
 def _upgrade_knowledge_result_url(page: str) -> str:
+    """Upgrade known HTTP sources and resolve aliases for bare authorities."""
     try:
         parsed = urlsplit(page)
     except ValueError:
@@ -73,12 +83,19 @@ def _upgrade_knowledge_result_url(page: str) -> str:
     # Require a bare hostname so rewriting cannot discard userinfo or a port.
     if host is None or parsed.netloc.lower() != host:
         return page
-    upgrade = parsed.scheme == "http" and host in KNOWLEDGE_RESULT_HOSTS
-    if host == PKU_COURSE_SEARCH_HOST and (upgrade or parsed.scheme == "https"):
-        return parsed._replace(scheme="https", netloc=PKU_COURSE_HOST).geturl()
-    if upgrade:
-        return parsed._replace(scheme="https").geturl()
+    canonical_host = KNOWLEDGE_RESULT_HOST_ALIASES.get(host, host)
+    upgrade = parsed.scheme == "http" and canonical_host in KNOWLEDGE_RESULT_HOSTS
+    if upgrade or (parsed.scheme == "https" and canonical_host != host):
+        netloc = parsed.netloc if canonical_host == host else canonical_host
+        return parsed._replace(scheme="https", netloc=netloc).geturl()
     return page
+
+
+def _decode_unreserved_path_escape(match: re.Match[str]) -> str:
+    """Decode an RFC 3986 unreserved byte and leave all other escapes intact."""
+    escape = match[0]
+    character = chr(int(escape[1:], 16))
+    return character if character in UNRESERVED_PATH_CHARACTERS else escape
 
 
 def normalize_knowledge_result_url(url: str) -> str:
@@ -180,6 +197,10 @@ class ReferenceSourcePolicy:
         if INVALID_URI_SYNTAX.search(fragment) or INVALID_URI_SYNTAX.search(page):
             raise ValueError("INVALID_SOURCE_URL")
         page = _upgrade_knowledge_result_url(page)
+        parsed = urlsplit(page)
+        path = PERCENT_ENCODED_BYTE.sub(_decode_unreserved_path_escape, parsed.path)
+        if path != parsed.path:
+            page = parsed._replace(path=path).geturl()
         self.validate_url(page)
         return normalize_knowledge_result_url(page)
 
