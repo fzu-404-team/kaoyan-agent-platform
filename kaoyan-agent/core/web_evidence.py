@@ -147,6 +147,16 @@ def _reference_title(url: str, title: str) -> str:
     return f"{host} · {filename}" if filename else host
 
 
+def _include_later_statements_on_line(
+    answer: str, spans: list[tuple[int, int, str]], removed: set[int],
+) -> None:
+    previous_end = 0
+    for index, (start, _, claim) in enumerate(spans):
+        if index - 1 in removed and "\n" not in answer[previous_end:start]:
+            removed.add(index)
+        previous_end = start + len(claim)
+
+
 def _remove_statements(answer: str, spans: list[tuple[int, int, str]], removed: set[int]) -> str:
     # Work backwards so every deletion still uses original offsets.
     for index in sorted(removed, reverse=True):
@@ -160,6 +170,9 @@ def _remove_statements(answer: str, spans: list[tuple[int, int, str]], removed: 
         gap = max((right_gap, left_gap), key=lambda space: space.count("\n"))
         if "\n" not in gap:
             gap = " " if left_gap or right_gap else ""
+        elif "\n" in right_gap:
+            # Keep the surviving line's indentation even if the left gap is longer.
+            gap = gap[:gap.rfind("\n") + 1] + right_gap.rsplit("\n", 1)[1]
         answer = left + gap + right
     return answer.strip()
 
@@ -205,6 +218,7 @@ def verified_web_answer(message: dict, policy: ReferenceSourcePolicy, question: 
     if not completed_search:
         raise ModelUnavailable("web_search_not_performed")
     cited = {}
+    citation_coverage: dict[str, set[int] | None] = {}
     statements = _statement_spans(answer)
     covered: set[int] = set()
     ineligible: set[int] = set()
@@ -243,10 +257,15 @@ def verified_web_answer(message: dict, policy: ReferenceSourcePolicy, question: 
                     if start < right and left < end
                 }
                 (covered if eligible else ineligible).update(matched)
-            elif not eligible:
+                if eligible:
+                    coverage = citation_coverage.setdefault(url, set())
+                    if coverage is not None:
+                        coverage.update(matched)
+            elif eligible:
+                # An eligible annotation without offsets survives sentence removal.
+                citation_coverage[url] = None
+            else:
                 raise InvalidModelOutput("web_citation_not_supported")
-            if len(cited) == 3:
-                continue
         if url not in sources:
             continue
         title, snippet, label = sources[url]
@@ -264,15 +283,24 @@ def verified_web_answer(message: dict, policy: ReferenceSourcePolicy, question: 
             url=url, locator="本次网页检索与引用匹配", version="live-web",
             retrievedAt=datetime.now(timezone.utc).date().isoformat(), excerpt=snippet.strip()[:400],
         )
-    removed = ineligible - covered
-    if removed:
-        answer = _remove_statements(answer, statements, removed)
-        if not answer:
-            raise InvalidModelOutput("web_citation_not_supported")
+    if not check_official_facts:
+        removed = ineligible - covered
+        if removed:
+            _include_later_statements_on_line(answer, statements, removed)
+            answer = _remove_statements(answer, statements, removed)
+            if not answer:
+                raise InvalidModelOutput("web_citation_not_supported")
+            for url, coverage in citation_coverage.items():
+                # A source whose span matched no statement is kept, as when nothing is removed.
+                if coverage and coverage <= removed:
+                    del cited[url]
+        if not cited:
+            raise InvalidModelOutput("web_citation_count")
+        return WebKnowledgeAnswer(answer.strip(), list(cited.values())[:3], partial=bool(removed))
     if not 1 <= len(cited) <= 3:
         raise InvalidModelOutput("web_citation_count")
-    if not check_official_facts or len(covered) == len(statements):
-        return WebKnowledgeAnswer(answer.strip(), list(cited.values()), partial=bool(removed))
+    if len(covered) == len(statements):
+        return WebKnowledgeAnswer(answer.strip(), list(cited.values()))
     verified = [claim for index, (_, _, claim) in enumerate(statements) if index in covered]
     return WebKnowledgeAnswer("\n\n".join(verified), list(cited.values()), partial=True)
 

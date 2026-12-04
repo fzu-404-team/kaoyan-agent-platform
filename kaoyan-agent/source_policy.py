@@ -28,6 +28,8 @@ PRIMARY_KNOWLEDGE_SOURCES = {
     "learn.microsoft.com": ("/", "微软官方文档"),
     "docs.oracle.com": ("/", "Oracle 官方文档"),
 }
+PKU_COURSE_HOST = "math.pku.edu.cn"
+PKU_COURSE_SEARCH_HOST = "www.math.pku.edu.cn"
 # Each entry pairs a literal search prefix with the stricter citation path.
 UNIVERSITY_COURSE_SOURCES = {
     "www.cs.cmu.edu": ("", re.compile(r"/~(?:[0-9]{2}-?)?[0-9]{3}(?:-(?:s|su|f)[0-9]{2})?/")),
@@ -35,8 +37,11 @@ UNIVERSITY_COURSE_SOURCES = {
     "cims.nyu.edu": ("", re.compile(r"/~[^/]+/courses/")),
     "lass.cs.umass.edu": ("", re.compile(r"/~[^/]+/courses/")),
     "www.cs.colostate.edu": ("", re.compile(r"/~cs[0-9]+/")),
-    "www.math.pku.edu.cn": ("/teachers", re.compile(r"/teachers/[^/]+/[^/]+/slides/")),
+    PKU_COURSE_HOST: ("/teachers", re.compile(r"/teachers/[^/]+/[^/]+/slides/")),
 }
+KNOWLEDGE_RESULT_HOSTS = (
+    PRIMARY_KNOWLEDGE_SOURCES.keys() | UNIVERSITY_COURSE_SOURCES.keys() | {"github.com", PKU_COURSE_SEARCH_HOST}
+)
 LOCALE_PATH = r"(?:/[a-z]{2,3}(?:-[a-z0-9]{2,8})*)?"
 NON_PRIMARY_KNOWLEDGE_PATHS = {
     "learn.microsoft.com": re.compile(rf"{LOCALE_PATH}/(?:archive|answers|community|users)(?:/|$)"),
@@ -57,6 +62,23 @@ WMO_CHINESE_PATH = "/zh-hans/"
 MS_LEARN_PAGE_PARAMETERS = frozenset({"ns-enrollment-id", "ns-enrollment-type", "pivots", "tabs", "wt.mc_id", "trk"})
 MS_LEARN_DISPLAY_VALUE = re.compile(r"[A-Za-z0-9._-]{1,120}")
 INVALID_URI_SYNTAX = re.compile(r'[\s\x00-\x1f\x7f-\x9f<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
+
+
+def _upgrade_knowledge_result_url(page: str) -> str:
+    try:
+        parsed = urlsplit(page)
+    except ValueError:
+        raise ValueError("INVALID_SOURCE_URL") from None
+    host = parsed.hostname
+    # Require a bare hostname so rewriting cannot discard userinfo or a port.
+    if host is None or parsed.netloc.lower() != host:
+        return page
+    upgrade = parsed.scheme == "http" and host in KNOWLEDGE_RESULT_HOSTS
+    if host == PKU_COURSE_SEARCH_HOST and (upgrade or parsed.scheme == "https"):
+        return parsed._replace(scheme="https", netloc=PKU_COURSE_HOST).geturl()
+    if upgrade:
+        return parsed._replace(scheme="https").geturl()
+    return page
 
 
 def normalize_knowledge_result_url(url: str) -> str:
@@ -145,7 +167,7 @@ class ReferenceSourcePolicy:
         if "cloudatlas.wmo.int" in self.allowed_hosts:
             sites.append(f"site:cloudatlas.wmo.int{WMO_CHINESE_PATH}")
         sites.extend(
-            f"site:{host}{prefix}"
+            f"site:{PKU_COURSE_SEARCH_HOST if host == PKU_COURSE_HOST else host}{prefix}"
             for host, (prefix, _) in UNIVERSITY_COURSE_SOURCES.items()
             if host in self.allowed_hosts
         )
@@ -155,8 +177,9 @@ class ReferenceSourcePolicy:
         """Validate a provider result and return its canonical knowledge citation URL."""
         page, _, fragment = value.partition("#")
         # Redundant '#' delimiters are harmless only in the discarded fragment.
-        if INVALID_URI_SYNTAX.search(fragment):
+        if INVALID_URI_SYNTAX.search(fragment) or INVALID_URI_SYNTAX.search(page):
             raise ValueError("INVALID_SOURCE_URL")
+        page = _upgrade_knowledge_result_url(page)
         self.validate_url(page)
         return normalize_knowledge_result_url(page)
 

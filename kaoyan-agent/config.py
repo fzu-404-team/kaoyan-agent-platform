@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     LLM_MODEL_MAIN: str = "glm-4-plus"
     LLM_THINKING_MODE: Literal["default", "enabled", "disabled"] = "default"
     KNOWLEDGE_WEB_FALLBACK_ENABLED: bool = True
+    KNOWLEDGE_WEB_CACHE_TTL_SECONDS: float = Field(default=86400, ge=0)
     LLM_TIMEOUT: float = Field(default=20, ge=1, le=30)
     CONVERSATION_PARSE_TIMEOUT: float = Field(default=10, gt=0)
     # 2026-11-03: three serial expert attempts (measured 2–8.5 s each) need a longer stage.

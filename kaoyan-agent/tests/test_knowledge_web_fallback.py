@@ -6,6 +6,7 @@ import json
 import re
 import runpy
 from collections.abc import Callable
+from itertools import permutations
 from pathlib import Path
 from time import monotonic
 from unittest.mock import AsyncMock
@@ -13,7 +14,7 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from openai import AsyncOpenAI
+from openai import APITimeoutError, AsyncOpenAI
 
 from agents.knowledge import NO_COVERAGE, WEB_LABEL
 from config import ROOT, Settings, provider_identifier
@@ -21,7 +22,7 @@ from core.errors import InvalidModelOutput, ModelBudgetExceeded, ModelUnavailabl
 from core.model import ModelClient
 from core.public_questions import PublicQuestion, public_subquestion
 from core.public_search import project_web_question
-from core.runtime import CallBudget, execution_budget, model_start_deadline
+from core.runtime import CallBudget, execution_budget, model_start_deadline, step_model_allowed
 from core.web_evidence import verified_web_answer
 from main import create_app
 from retrieval import Corpus
@@ -96,7 +97,9 @@ def native_message(url: str, answer: str, *, actual_url: str | None = None, snip
     }
 
 
-def model_stub(config: Settings, *messages: dict | Callable[[dict], dict]) -> tuple[ModelClient, list[dict]]:
+def model_stub(
+    config: Settings, *messages: dict | Callable[[dict], dict], clock: Callable[[], float] = monotonic,
+) -> tuple[ModelClient, list[dict]]:
     sent = []
 
     def provider(request: httpx.Request) -> httpx.Response:
@@ -116,7 +119,7 @@ def model_stub(config: Settings, *messages: dict | Callable[[dict], dict]) -> tu
             "choices": [{"index": 0, "finish_reason": "stop", "message": message}],
         })
 
-    model = ModelClient(config)
+    model = ModelClient(config, clock=clock)
     model.client = AsyncOpenAI(
         base_url=config.LLM_BASE_URL, api_key="synthetic", max_retries=0,
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(provider)),
@@ -457,8 +460,8 @@ def test_primary_source_label_excludes_learn_non_document_paths(url: str) -> Non
     "https://cims.nyu.edu/~gottlieb/courses/2000s/2009-10-fall/os2250/class-notes.htm",
     "https://lass.cs.umass.edu/~shenoy/courses/fall12/lectures/Lec11.pdf",
     "https://www.cs.colostate.edu/~cs370/Spring24/lectures/CS370-L18-Deadlocks-PartC.pdf",
-    "https://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf",
-    "https://www.math.pku.edu.cn/teachers/qiuzy/ds/slides/ds_5.pdf",
+    "https://math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf",
+    "https://math.pku.edu.cn/teachers/qiuzy/ds/slides/ds_5.pdf",
     "https://www.CS.Cornell.edu/courses/cs4410/fixture.pdf",
 ])
 def test_university_course_urls_are_primary_sources(url: str) -> None:
@@ -519,8 +522,9 @@ def test_pku_course_reference_discards_fragments_and_deduplicates(citation_fragm
     answer = verified_web_answer(message, ReferenceSourcePolicy(), question)
 
     assert all(JAVA_HTTPS_URI.fullmatch(ref.url) for ref in answer.references)
-    assert [ref.url for ref in answer.references] == [PKU_COURSE_URL]
-    assert answer.references[0].id == "web-" + hashlib.sha256(PKU_COURSE_URL.encode()).hexdigest()[:20]
+    expected = "https://math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf"
+    assert [ref.url for ref in answer.references] == [expected]
+    assert answer.references[0].id == "web-" + hashlib.sha256(expected.encode()).hexdigest()[:20]
     assert answer.answer == content and answer.partial is False
 
 
@@ -541,7 +545,7 @@ def test_knowledge_fragment_normalization_does_not_hide_other_invalid_syntax(
 
 @pytest.mark.parametrize(("url", "label", "title", "expected"), [
     ("https://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf", "高校课程资料",
-     "p = rightChild(top (s)); ", "www.math.pku.edu.cn · lecture6.pdf"),
+     "p = rightChild(top (s)); ", "math.pku.edu.cn · lecture6.pdf"),
     (CORNELL_COURSE_URL, "高校课程资料", "Deadlock Avoidance", "Deadlock Avoidance"),
     (CORNELL_COURSE_URL, "高校课程资料", "Safety Algorithm: Is this state safe?",
      "Safety Algorithm: Is this state safe?"),
@@ -1275,3 +1279,369 @@ def test_reviewed_release_replaces_statistics_and_covers_both_concepts(tmp_path,
             result = client.post("/internal/rag/chat", headers=AUTH, json=payload(config, question)).json()["result"]
             assert result["outcome"] == "COMPLETED" and len(result["references"]) == 1
             assert label in result["references"][0]["title"]
+
+
+BANKER_QUESTION = "请讲解：银行家算法；安全状态。"
+NYU_COURSE_URL = "https://cims.nyu.edu/~gottlieb/courses/2000s/2009-10-fall/os2250/class-notes.htm"
+CMU_HTTP_URL = "http://www.cs.cmu.edu/~410-f03/lectures/Lxx_Deadlock2.text"
+
+
+def cite(message: dict, url: str, content: str, text: str, *, actual_url: str | None = None) -> None:
+    """Append a citation whose span covers one statement, replayed from a real response."""
+    extra = native_message(url, content, actual_url=actual_url)
+    start = content.index(text)
+    extra["annotations"][0]["url_citation"].update(start_index=start, end_index=start + len(text))
+    message["annotations"] += extra["annotations"]
+    message["server_tool_calls"] += extra["server_tool_calls"]
+
+
+def test_removed_statement_takes_later_statements_of_its_line() -> None:
+    """Replay 2026-12-04: '这样的序列' must not survive the sentence defining it."""
+    intro = "银行家算法是一种死锁避免算法。"
+    safe = "**安全状态**指系统能找到一个安全序列。"
+    unsafe = "若找不到这样的序列，就是不安全状态。"
+    example = "例子（假设数值）：可用资源不足时该状态不安全。"
+    content = f"{intro}\n\n{safe}{unsafe}\n\n{example}"
+    message = native_message(PKU_COURSE_URL, content)
+    message["annotations"] = []
+    cite(message, NYU_COURSE_URL, content, intro)
+    cite(message, CORNELL_TA_URL, content, safe)
+    cite(message, NYU_COURSE_URL, content, unsafe)
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+
+    assert answer.answer == f"{intro}\n\n{example}"
+    assert answer.partial is True
+    assert [ref.url for ref in answer.references] == [NYU_COURSE_URL]
+
+
+def test_reference_supporting_only_removed_statements_is_withdrawn() -> None:
+    """A source left without any retained statement must not be listed."""
+    intro = "银行家算法是一种死锁避免算法。"
+    safe = "安全状态指系统能找到一个安全序列。"
+    unsafe = "若找不到这样的序列，就是不安全状态。"
+    content = f"{intro}\n\n{safe}{unsafe}"
+    message = native_message(NYU_COURSE_URL, content)
+    message["annotations"] = []
+    cite(message, NYU_COURSE_URL, content, intro)
+    cite(message, CORNELL_TA_URL, content, safe)
+    cite(message, CORNELL_COURSE_URL, content, unsafe)
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+
+    assert answer.answer == intro
+    assert [ref.url for ref in answer.references] == [NYU_COURSE_URL]
+
+
+def test_http_course_result_is_upgraded_to_https() -> None:
+    """Replay 2026-12-04: the search returned CMU's course page over plain HTTP."""
+    content = "安全状态指系统能找到一个安全序列。"
+    message = native_message(CMU_HTTP_URL, content)
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+    expected = "https://www.cs.cmu.edu/~410-f03/lectures/Lxx_Deadlock2.text"
+    assert [ref.url for ref in answer.references] == [expected]
+    assert answer.references[0].id == "web-" + hashlib.sha256(expected.encode()).hexdigest()[:20]
+    assert answer.partial is False
+
+
+@pytest.mark.parametrize("url", [
+    "http://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf",
+    PKU_COURSE_URL,
+    "https://math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf",
+])
+def test_pku_course_reference_uses_the_host_its_certificate_covers(url: str) -> None:
+    """*.pku.edu.cn does not cover www.math.pku.edu.cn, so browsers must open math.pku.edu.cn."""
+    content = "线索二叉树利用空链指针记录遍历的前驱或后继。"
+    message = native_message(url, content)
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是线索二叉树？", "knowledge"))
+    expected = "https://math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf"
+    assert [ref.url for ref in answer.references] == [expected]
+    ReferenceSourcePolicy().validate_url(expected)
+
+
+@pytest.mark.parametrize("https_url", [
+    NASA_URL,
+    "https://github.com/krahets/hello-algo/blob/main/README.md",
+    DNS_RFC_INFO_URL,
+    "https://cloudatlas.wmo.int/zh-hans/clouds.html",
+    CMU_HTTP_URL.replace("http:", "https:", 1),
+    PKU_COURSE_URL.replace("www.math.", "math.", 1),
+])
+@pytest.mark.parametrize("http_on_search_result", [True, False])
+def test_knowledge_http_and_https_match_in_citations(https_url: str, http_on_search_result: bool) -> None:
+    """Apply the same regularization to the search result and the annotation."""
+    http_url = (PKU_COURSE_URL if "math.pku.edu.cn" in https_url else https_url).replace("https:", "http:", 1)
+    url, actual_url = (https_url, http_url) if http_on_search_result else (http_url, https_url)
+    message = native_message(url, AURORA_ANSWER, actual_url=actual_url)
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+    assert [ref.url for ref in answer.references] == [https_url]
+
+
+@pytest.mark.parametrize("url", [
+    "http://unapproved.example/courses/fixture.pdf",
+    "http://www.neea.edu.cn/fixture",
+    "http://www.cs.cmu.edu:8080/~410-f03/lectures/fixture.pdf",
+    "http://www.cs.cmu.edu:443/~410-f03/lectures/fixture.pdf",
+    "http://www.cs.cmu.edu:/~410-f03/lectures/fixture.pdf",
+    "http://reader@www.cs.cmu.edu/~410-f03/lectures/fixture.pdf",
+    "http://www.math.pku.edu.cn:443/teachers/sunm/ds2017/slides/lecture6.pdf",
+    "http://www.cs.cmu.edu/~bryant/fixture.pdf",
+    "http://www.math.pku.edu.cn/teachers/sunm/ds2017/notes/lecture6.pdf",
+])
+def test_knowledge_http_rejects_ineligible_hosts_authorities_and_paths(url: str) -> None:
+    """HTTP normalization still requires a known publisher and an eligible page."""
+    message = native_message(url, AURORA_ANSWER)
+    with pytest.raises(InvalidModelOutput, match="^web_citation_not_supported$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+
+@pytest.mark.parametrize(("kind", "query", "url", "content"), [
+    ("admission", ADMISSION, ADMISSION_URL, ADMISSION_ANSWER),
+    ("exam", EXAM_QUESTION, EXAM_URL, EXAM_ANSWER),
+])
+def test_official_web_rejects_http_results(kind: str, query: str, url: str, content: str) -> None:
+    """Official HTTPS sources work and the equivalent HTTP citations fail."""
+    question = project_web_question(PublicQuestion(query, kind))
+    assert question is not None
+    policy = ReferenceSourcePolicy()
+    assert verified_web_answer(native_message(url, content), policy, question).answer == content
+    http_url = url.replace("https:", "http:", 1)
+    with pytest.raises(InvalidModelOutput, match="^web_citation_count$"):
+        verified_web_answer(native_message(http_url, content), policy, question)
+
+
+@pytest.mark.parametrize("at_line_start", [False, True], ids=["line-end", "line-start"])
+def test_removal_preserves_adjacent_lines_and_their_spacing(at_line_start: bool) -> None:
+    """Keep surrounding lines and remove the entire middle line when its first statement fails."""
+    intro = "银行家算法会检查安全状态。"
+    removed = "这句只有个人主页上的来源。"
+    dependent = "同一行的后一条推论。"
+    following = "  下一行保留  原来的空格。"
+    gap = "\n\n" if at_line_start else "\n"
+    middle = removed + dependent if at_line_start else removed
+    content = f"{intro}{gap if at_line_start else ''}{middle}\n{following}"
+    message = native_message(NYU_COURSE_URL, content)
+    message["annotations"] = []
+    cite(message, NYU_COURSE_URL, content, intro)
+    cite(message, CORNELL_TA_URL, content, removed)
+    cite(message, CORNELL_COURSE_URL, content, dependent if at_line_start else following)
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+    assert answer.answer == f"{intro}{gap}{following}"
+    assert answer.partial is True
+    assert [ref.url for ref in answer.references] == (
+        [NYU_COURSE_URL] if at_line_start else [NYU_COURSE_URL, CORNELL_COURSE_URL]
+    )
+
+
+@pytest.mark.parametrize(("following", "reason"), [
+    ("", "web_citation_not_supported"),
+    ("\n下一行没有引用。", "web_citation_count"),
+])
+def test_cascading_removal_reports_empty_answers_and_withdrawn_sources(following: str, reason: str) -> None:
+    """Preserve the distinct failure reasons after cascading removal and reference withdrawal."""
+    removed = "这句只有个人主页上的来源。"
+    dependent = "这句虽有合格来源，也会连带删除。"
+    content = removed + dependent + following
+    message = native_message(CORNELL_TA_URL, content)
+    message["annotations"][0]["url_citation"]["end_index"] = len(removed)
+    cite(message, NYU_COURSE_URL, content, dependent)
+    with pytest.raises(InvalidModelOutput, match=f"^{reason}$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+
+
+def test_remaining_references_are_backfilled_in_annotation_order() -> None:
+    """Preserve eligible citations without offsets and fill the slot opened by a withdrawn source."""
+    kept = AURORA_ANSWER
+    removed = "这一句只有不合格来源。"
+    dependent = "这句有合格来源，也会连带删除。"
+    content = f"{kept}\n{removed}{dependent}"
+    message = native_message(CORNELL_TA_URL, content)
+    message["annotations"] = []
+    cite(message, CORNELL_COURSE_URL, content, dependent)
+    cite(message, NASA_URL, content, kept)
+    cite(message, RFC_URL, content, dependent)
+    citation = message["annotations"][-1]["url_citation"]
+    del citation["start_index"], citation["end_index"]
+    cite(message, CORNELL_TA_URL, content, removed)
+    cite(message, DNS_RFC_INFO_URL, content, kept)
+    cite(message, NYU_COURSE_URL, content, kept)
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+    assert answer.answer == kept and answer.partial is True
+    assert [ref.url for ref in answer.references] == [NASA_URL, RFC_URL, DNS_RFC_INFO_URL]
+
+
+@pytest.mark.asyncio
+async def test_web_cache_reuses_the_projection_without_spending_budget_or_sharing_references() -> None:
+    """Equivalent public questions share a cache entry with independent references on each call."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    model, sent = model_stub(settings(MAX_MODEL_CALLS_PER_DAY=1), message)
+    budget = CallBudget(1)
+    token = execution_budget.set(budget)
+    try:
+        question = PublicQuestion(AURORA, "knowledge")
+        first = await model.generate_web_answer(question)
+        second = await model.generate_web_answer(question)
+        assert second == first and second is not first
+        assert second.references is not first.references
+        assert second.references[0] is not first.references[0]
+        first.references[0].title = "自行修改的标题"
+        second.references.clear()
+        matching_projection = PublicQuestion("请讲解极光", "knowledge")
+        third = await model.generate_web_answer(matching_projection)
+        assert [ref.title for ref in third.references] == ["【NASA 官方资料 · 联网来源】原始文件"]
+        assert len(sent) == budget.used == model.budget.calls == 1
+    finally:
+        execution_budget.reset(token)
+        await model.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ttl", [10, 0], ids=["expires", "disabled"])
+async def test_web_cache_ttl(ttl: float) -> None:
+    """A hit leaves expiration unchanged and a zero TTL always requests fresh results."""
+    now = 100.0
+    first = native_message(NASA_URL, AURORA_ANSWER)
+    fresh_answer = "不同气体发光时可以呈现不同颜色。"
+    second = native_message(NASA_URL, fresh_answer)
+    model, sent = model_stub(settings(KNOWLEDGE_WEB_CACHE_TTL_SECONDS=ttl), first, second, clock=lambda: now)
+    question = PublicQuestion(AURORA, "knowledge")
+    try:
+        assert (await model.generate_web_answer(question)).answer == AURORA_ANSWER
+        if ttl:
+            now += ttl / 2
+            assert (await model.generate_web_answer(question)).answer == AURORA_ANSWER
+            assert len(sent) == 1
+            now += ttl / 2
+        assert (await model.generate_web_answer(question)).answer == fresh_answer
+        assert len(sent) == 2
+    finally:
+        await model.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["prompt", "sites", "model"])
+async def test_web_cache_uses_current_instruction_and_model(
+    change: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Changing a component of the cache fingerprint requires a new verified answer."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    model, sent = model_stub(settings(), message, message)
+    question = PublicQuestion(AURORA, "knowledge")
+    try:
+        await model.generate_web_answer(question)
+        if change == "prompt":
+            monkeypatch.setattr("core.model.get", lambda name: "新的联网核对指令")
+        elif change == "sites":
+            policy_path = tmp_path / "reference-hosts.json"
+            policy_path.write_text('{"allowedHosts":["science.nasa.gov"]}', encoding="utf-8")
+            model.web_source_policy = ReferenceSourcePolicy(policy_path)
+        else:
+            model.settings.LLM_MODEL_MAIN = "another-model"
+        await model.generate_web_answer(question)
+        assert len(sent) == 2
+        changed_field = "model" if change == "model" else "messages"
+        assert sent[0][changed_field] != sent[1][changed_field]
+    finally:
+        await model.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [InvalidModelOutput, APITimeoutError, asyncio.CancelledError])
+async def test_web_cache_skips_failed_attempts(failure: type[BaseException]) -> None:
+    """Retrying the same question after a rejected, timed-out or cancelled request needs the provider."""
+    def unsuccessful(body: dict) -> dict:
+        if failure is APITimeoutError:
+            raise httpx.ReadTimeout("synthetic timeout")
+        if failure is asyncio.CancelledError:
+            raise asyncio.CancelledError
+        return native_message(CORNELL_TA_URL, AURORA_ANSWER)
+
+    model, sent = model_stub(settings(), unsuccessful, native_message(NASA_URL, AURORA_ANSWER))
+    question = PublicQuestion(AURORA, "knowledge")
+    try:
+        with pytest.raises(failure):
+            await model.generate_web_answer(question)
+        assert (await model.generate_web_answer(question)).answer == AURORA_ANSWER
+        assert len(sent) == 2
+    finally:
+        await model.close()
+
+
+@pytest.mark.asyncio
+async def test_web_cache_checks_step_model_permission_before_hit() -> None:
+    """A cached answer still requires authorization on the current step."""
+    model, sent = model_stub(settings(), native_message(NASA_URL, AURORA_ANSWER))
+    question = PublicQuestion(AURORA, "knowledge")
+    try:
+        await model.generate_web_answer(question)
+        token = step_model_allowed.set(False)
+        try:
+            with pytest.raises(ModelUnavailable, match="^web_search_disabled$"):
+                await model.generate_web_answer(question)
+        finally:
+            step_model_allowed.reset(token)
+        assert len(sent) == model.budget.calls == 1
+    finally:
+        await model.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("kind", "query", "url", "content"), [
+    ("admission", ADMISSION, ADMISSION_URL, ADMISSION_ANSWER),
+    ("exam", EXAM_QUESTION, EXAM_URL, EXAM_ANSWER),
+])
+async def test_web_cache_excludes_official_questions(kind: str, query: str, url: str, content: str) -> None:
+    """Each successful official search checks fresh evidence."""
+    message = native_message(url, content)
+    model, sent = model_stub(settings(), message, message)
+    question = PublicQuestion(query, kind)
+    try:
+        assert (await model.generate_web_answer(question)).answer == content
+        assert (await model.generate_web_answer(question)).answer == content
+        assert len(sent) == model.budget.calls == 2
+    finally:
+        await model.close()
+
+
+@pytest.mark.asyncio
+async def test_web_cache_evicts_the_least_recently_used_entry() -> None:
+    """After 256 unique entries, touching the oldest entry saves it from the next eviction."""
+    topics = ("TCP", "DNS", "RAG", "自注意力", "神经网络", "二分查找", "Cache", "极光")
+    questions = [
+        PublicQuestion("请讲解：" + "；".join(triple), "knowledge")
+        for triple in list(permutations(topics, 3))[:257]
+    ]
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    model, sent = model_stub(settings(MAX_MODEL_CALLS_PER_DAY=300), *[message] * 258)
+    try:
+        for question in questions[:-1]:
+            await model.generate_web_answer(question)
+        assert len(sent) == 256
+        await model.generate_web_answer(questions[0])
+        assert len(sent) == 256
+        await model.generate_web_answer(questions[-1])
+        await model.generate_web_answer(questions[0])
+        assert len(sent) == 257
+        await model.generate_web_answer(questions[1])
+        assert len(sent) == 258
+    finally:
+        await model.close()
+
+
+def test_eligible_citation_overlapping_no_statement_survives_removal() -> None:
+    """A span over punctuation only keeps its source whether or not another sentence is removed."""
+    intro = "银行家算法是一种死锁避免算法。"
+    safe = "安全状态指系统能找到一个安全序列。"
+    content = f"{intro}\n\n{safe}"
+    message = native_message(NYU_COURSE_URL, content)
+    message["annotations"] = []
+    cite(message, NYU_COURSE_URL, content, intro)
+    cite(message, CORNELL_TA_URL, content, safe)
+    cite(message, CORNELL_COURSE_URL, content, "。")
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(BANKER_QUESTION, "knowledge"))
+
+    assert answer.answer == intro
+    assert [ref.url for ref in answer.references] == [NYU_COURSE_URL, CORNELL_COURSE_URL]

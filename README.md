@@ -60,6 +60,8 @@ python scripts/build-reviewed-concept-corpus.py --base <上一步输出> \
 
 当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端以固定模板和当前语料的公开词表组装的问题，并按当前模型授权和原有预算校验。联网证据按原始来源的域名与页面路径核验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
 
+`KNOWLEDGE_WEB_CACHE_TTL_SECONDS` 控制进程内联网结果缓存，默认 24 小时，设为 0 时关闭。
+
 ## 408真题分析展示与考情资料（2026-11-18）
 
 新增登录后可见的「真题分析」页（侧栏“复习·真题分析”，路径 `/exam-analysis`），交互参考408os.cn，分大盘总览、知识点、章节、科目专项、大纲5个标签。数据为该站登录后统计模块中的数值（2009—2026，[`config/exam-analysis-408.json`](config/exam-analysis-408.json)），口径未公开、各层合计不一致（按用户决定，提醒只写在前端代码注释中，页面不显示）；**不含任何题目、答案或解析**，经用户决定免审、仅用于非商用课堂演示。只改前端；Java和Python代码、数据库均不改。
