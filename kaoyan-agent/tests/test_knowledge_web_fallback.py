@@ -1,7 +1,9 @@
 """Exercise native web fallback through the pinned SDK on both task entry points."""
 
 import asyncio
+import hashlib
 import json
+import re
 import runpy
 from collections.abc import Callable
 from pathlib import Path
@@ -15,7 +17,7 @@ from openai import AsyncOpenAI
 
 from agents.knowledge import NO_COVERAGE, WEB_LABEL
 from config import ROOT, Settings, provider_identifier
-from core.errors import InvalidModelOutput, ModelUnavailable, ToolUnavailable
+from core.errors import InvalidModelOutput, ModelBudgetExceeded, ModelUnavailable, ToolUnavailable
 from core.model import ModelClient
 from core.public_questions import PublicQuestion, public_subquestion
 from core.public_search import project_web_question
@@ -41,9 +43,20 @@ NASA_URL = "https://science.nasa.gov/sun/auroras/"
 AURORA_ANSWER = "极光的颜色取决于发光的气体。氧原子可以发出绿光和红光。"
 CORNELL_COURSE_URL = "https://www.cs.cornell.edu/courses/cs4410/2016fa/slides/05-deadlocks.pdf"
 CORNELL_TA_URL = "https://www.cs.cornell.edu/~hweather/ta/cs162/section-notes/sec6.txt"
+PKU_COURSE_URL = "https://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf"
 ADMISSION = "南京大学2027年085404招生人数是多少？"
 ADMISSION_URL = "https://yzb.nju.edu.cn/fixture.htm"
 ADMISSION_ANSWER = "南京大学2027年085404招生人数为27人。"
+EXAM_QUESTION = "2027年408报名人数是多少？"
+EXAM_URL = "https://www.neea.edu.cn/fixture"
+EXAM_ANSWER = "2027年408报名人数为32万人。"
+# Strict ASCII subset of Java URI syntax for these fixtures.
+URI_PATH_CHAR = r"(?:[A-Za-z0-9._~!$&'()*+,;=:@/-]|%[0-9A-Fa-f]{2})"
+URI_QUERY_OR_FRAGMENT = rf"(?:{URI_PATH_CHAR}|[?\[\]])*"
+JAVA_HTTPS_URI = re.compile(
+    rf"https://[A-Za-z0-9.-]+(?::[0-9]+)?(?:/{URI_PATH_CHAR}*)?"
+    rf"(?:\?{URI_QUERY_OR_FRAGMENT})?(?:#{URI_QUERY_OR_FRAGMENT})?"
+)
 PUBLIC_INPUTS = {
     TCP: "请用具体例子讲解：TCP 三次握手。",
     LLM: "请用具体例子讲解：大语言模型的基本原理。",
@@ -229,7 +242,9 @@ def test_reported_questions_search_when_old_corpus_lacks_the_topic(question, url
             result = client.post("/internal/rag/chat", headers=AUTH, json=request).json()["result"]
     assert result["outcome"] == "COMPLETED" and result["explanationMode"] == "fallback"
     assert result["answer"] == WEB_LABEL + "\n\n" + answer
-    assert [reference["url"] for reference in result["references"]] == [url]
+    expected_url = DNS_RFC_URL.partition("#")[0] if url == DNS_RFC_URL else url
+    assert all(JAVA_HTTPS_URI.fullmatch(ref["url"]) for ref in result["references"])
+    assert [reference["url"] for reference in result["references"]] == [expected_url]
     assert result["references"][0]["title"].endswith("联网来源】原始文件")
     assert "citationSupport" not in result
     assert len(sent) == model.budget.calls == 1
@@ -489,11 +504,154 @@ def test_university_course_citation_is_retained_with_source_label() -> None:
     ]
 
 
+@pytest.mark.parametrize("citation_fragment", ["#2#2#2", "#page=2"])
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_pku_course_reference_discards_fragments_and_deduplicates(citation_fragment: str, duplicate: bool) -> None:
+    """Replay the invalid PDF anchor and identify references by the underlying page."""
+    content = "线索二叉树利用空链指针记录遍历的前驱或后继。"
+    question = PublicQuestion("什么是线索二叉树？", "knowledge")
+    message = native_message(PKU_COURSE_URL + citation_fragment, content, actual_url=PKU_COURSE_URL + "#2#2#2")
+    if duplicate:
+        extra = native_message(PKU_COURSE_URL + "#page=3", content)
+        message["annotations"] += extra["annotations"]
+        message["server_tool_calls"] += extra["server_tool_calls"]
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), question)
+
+    assert all(JAVA_HTTPS_URI.fullmatch(ref.url) for ref in answer.references)
+    assert [ref.url for ref in answer.references] == [PKU_COURSE_URL]
+    assert answer.references[0].id == "web-" + hashlib.sha256(PKU_COURSE_URL.encode()).hexdigest()[:20]
+    assert answer.answer == content and answer.partial is False
+
+
+@pytest.mark.parametrize("fragment", ["#page 2", "#<page>", "#page%z3"])
+@pytest.mark.parametrize("on_search_result", [True, False])
+def test_knowledge_fragment_normalization_does_not_hide_other_invalid_syntax(
+    fragment: str, on_search_result: bool,
+) -> None:
+    """Check each provider URL before disregarding the anchor for matching."""
+    url = PKU_COURSE_URL + fragment
+    message = native_message(
+        PKU_COURSE_URL if on_search_result else url, "线索二叉树利用空链指针记录遍历顺序。",
+        actual_url=url if on_search_result else PKU_COURSE_URL,
+    )
+    with pytest.raises(InvalidModelOutput, match="^web_citation_not_supported$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion("什么是线索二叉树？", "knowledge"))
+
+
+@pytest.mark.parametrize(("url", "label", "title", "expected"), [
+    ("https://www.math.pku.edu.cn/teachers/sunm/ds2017/slides/lecture6.pdf", "高校课程资料",
+     "p = rightChild(top (s)); ", "www.math.pku.edu.cn · lecture6.pdf"),
+    (CORNELL_COURSE_URL, "高校课程资料", "Deadlock Avoidance", "Deadlock Avoidance"),
+    (CORNELL_COURSE_URL, "高校课程资料", "Safety Algorithm: Is this state safe?",
+     "Safety Algorithm: Is this state safe?"),
+    (CORNELL_COURSE_URL, "高校课程资料", "操作系统（第六讲）", "操作系统（第六讲）"),
+    (CORNELL_COURSE_URL, "高校课程资料", "rightChild(s)", "www.cs.cornell.edu · 05-deadlocks.pdf"),
+    (NASA_URL, "NASA 官方资料", "氧 2", "science.nasa.gov"),
+    (NASA_URL, "NASA 官方资料", "  ", "science.nasa.gov"),
+])
+def test_native_search_uses_readable_reference_titles(url: str, label: str, title: str, expected: str) -> None:
+    """Publish the original readable title or the source's host and filename."""
+    message = native_message(url, AURORA_ANSWER)
+    message["server_tool_calls"][0]["calls"][0]["sources"][0]["title"] = title
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+    assert answer.references[0].title == f"【{label} · 联网来源】{expected}"
+    assert answer.references[0].excerpt == AURORA_ANSWER
+
+
+@pytest.mark.parametrize(("ineligible", "search_url"), [
+    (RFC_URL, NASA_URL),
+    (CORNELL_TA_URL, CORNELL_TA_URL),
+    ("https://www.408os.cn/analysis", "https://www.408os.cn/analysis"),
+])
+def test_knowledge_removes_only_exclusively_ineligible_statements(ineligible: str, search_url: str) -> None:
+    """Use provider offsets in the original text and preserve uncited paragraphs."""
+    shared = "极光的颜色取决于发光的气体。"
+    remove = "未经核对的颜色解释。"
+    example = "**补充说明**\n\n同一段里的  两个空格应保留。"
+    content = f"  {shared} {remove}\n\n{example}\n\n**参考资料**：\n原始文件"
+    message = native_message(NASA_URL, content, snippet=shared)
+    shared_end = content.index(shared) + len(shared)
+    message["annotations"][0]["url_citation"].update(start_index=shared_end - 2, end_index=shared_end - 1)
+    extra = native_message(ineligible, content, actual_url=search_url)
+    extra["annotations"][0]["url_citation"]["end_index"] = content.index(remove) + len(remove)
+    message["annotations"] += extra["annotations"]
+    message["server_tool_calls"] += extra["server_tool_calls"]
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+    assert answer.answer == f"{shared}\n\n{example}"
+    assert answer.partial is True
+    assert [ref.url for ref in answer.references] == [NASA_URL]
+
+
+@pytest.mark.parametrize(("start", "end"), [(None, None), (True, 5), (-1, 5), (5, 5), (0, 1000)])
+def test_ineligible_knowledge_citation_requires_valid_offsets(start: int | None, end: int | None) -> None:
+    """Reject the entire answer when removal cannot be located safely."""
+    message = native_message(NASA_URL, AURORA_ANSWER)
+    citation = {"url": CORNELL_TA_URL}
+    if start is not None or end is not None:
+        citation.update(start_index=start, end_index=end)
+    message["annotations"].append({"type": "url_citation", "url_citation": citation})
+    with pytest.raises(InvalidModelOutput, match="^web_citation_not_supported$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+
+@pytest.mark.parametrize("uncited", ["", "\n\n没有引用的补充内容。"])
+def test_knowledge_rejects_empty_answer_or_missing_eligible_reference(uncited: str) -> None:
+    """Distinguish a fully removed answer from a retained answer with zero eligible sources."""
+    message = native_message(CORNELL_TA_URL, AURORA_ANSWER + uncited)
+    message["annotations"][0]["url_citation"]["end_index"] = len(AURORA_ANSWER)
+    reason = "web_citation_count" if uncited else "web_citation_not_supported"
+    with pytest.raises(InvalidModelOutput, match=f"^{reason}$"):
+        verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+
+
+@pytest.mark.parametrize("with_offsets", [True, False])
+def test_eligible_knowledge_citations_preserve_prose(with_offsets: bool) -> None:
+    """Good references keep their existing count, even without native offsets."""
+    content = AURORA_ANSWER + "\n\n另一个段落保留  原来的空格。"
+    message = native_message(NASA_URL, content)
+    if not with_offsets:
+        citation = message["annotations"][0]["url_citation"]
+        del citation["start_index"], citation["end_index"]
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+    assert answer.answer == content
+    assert answer.partial is False
+    assert [ref.url for ref in answer.references] == [NASA_URL]
+
+
+def test_knowledge_checks_citation_coverage_beyond_the_display_limit() -> None:
+    """Count the first three eligible references but check every annotation."""
+    urls = [NASA_URL, RFC_URL, CORNELL_COURSE_URL, DNS_RFC_URL, CORNELL_TA_URL]
+    first = AURORA_ANSWER
+    fourth_supported = "有第四条合格引用支撑的内容。"
+    removed = "只有不合格来源支撑的内容。"
+    content = first + fourth_supported + removed
+    message = native_message(urls[0], content)
+    message["annotations"][0]["url_citation"]["end_index"] = len(first)
+    for index, url in enumerate(urls[1:], start=1):
+        extra = native_message(url, content)
+        citation = extra["annotations"][0]["url_citation"]
+        if index < 3:
+            citation["end_index"] = len(first)
+        else:
+            citation["start_index"] = len(first)
+            if index == 3:
+                citation["end_index"] = len(first + fourth_supported)
+        message["annotations"] += extra["annotations"]
+        message["server_tool_calls"] += extra["server_tool_calls"]
+
+    answer = verified_web_answer(message, ReferenceSourcePolicy(), PublicQuestion(AURORA, "knowledge"))
+    assert answer.answer == first + fourth_supported
+    assert answer.partial is True
+    assert [ref.url for ref in answer.references] == urls[:3]
+
+
 def test_university_course_policy_rejects_cornell_ta_citation() -> None:
-    """A completed native search with only a Cornell TA citation still fails validation."""
+    """The only sentence is removed because its citation points to a TA's personal page."""
     question = PublicQuestion("请讲解：银行家算法；安全状态。", "knowledge")
     message = native_message(CORNELL_TA_URL, "安全状态存在可行的完成顺序。")
-    with pytest.raises(InvalidModelOutput, match="^web_citation_count$"):
+    with pytest.raises(InvalidModelOutput, match="^web_citation_not_supported$"):
         verified_web_answer(message, ReferenceSourcePolicy(), question)
 
 
@@ -697,6 +855,30 @@ def test_official_numeric_reply_can_publish_when_metric_and_scope_match():
     assert result["answer"] == WEB_LABEL + "\n\n" + answer
 
 
+@pytest.mark.parametrize(("query", "url", "content"), [
+    (ADMISSION, ADMISSION_URL, ADMISSION_ANSWER),
+    (EXAM_QUESTION, EXAM_URL, EXAM_ANSWER),
+])
+@pytest.mark.parametrize("suffix", ["#section%20one", "<draft>", "#2#2#2", "#section%gg"])
+def test_official_web_references_keep_only_java_uri_compatible_urls(
+    query: str, url: str, content: str, suffix: str,
+) -> None:
+    """Preserve valid official anchors and reject invalid URLs via the citation-count rule."""
+    candidate = public_subquestion(query)
+    assert candidate is not None
+    question = project_web_question(candidate)
+    assert question is not None
+    reference_url = url + suffix
+    message = native_message(reference_url, content)
+    if suffix == "#section%20one":
+        answer = verified_web_answer(message, ReferenceSourcePolicy(), question)
+        assert all(JAVA_HTTPS_URI.fullmatch(ref.url) for ref in answer.references)
+        assert [ref.url for ref in answer.references] == [reference_url]
+    else:
+        with pytest.raises(InvalidModelOutput, match="^web_citation_count$"):
+            verified_web_answer(message, ReferenceSourcePolicy(), question)
+
+
 @pytest.mark.parametrize("question,answer,snippet,expected", [
     ("南京大学2027年招生简章是否发布？", "南京大学2027年招生简章已经发布。",
      "南京大学2027年招生简章还没有正式发布。", "UNSUPPORTED"),
@@ -715,19 +897,19 @@ def test_official_release_status_and_date_are_distinct(question, answer, snippet
     assert len(sent) == 1 and result["outcome"] == expected
 
 
-@pytest.mark.parametrize("extra_url,same_span", [
+@pytest.mark.parametrize("extra_url,overlaps_verified", [
     ("https://unapproved.example/unknown", True),
     ("https://unapproved.example/unknown", False),
     ("https://www.408os.cn/analysis", False),
 ])
-def test_public_knowledge_keeps_full_answer_with_one_trusted_source(extra_url, same_span):
+def test_public_knowledge_drops_statements_cited_only_by_untrusted_sources(extra_url, overlaps_verified):
     config = settings()
     answer = AURORA_ANSWER + "氧和氮对极光的颜色有不同的贡献。"
     message = native_message(NASA_URL, answer, snippet=AURORA_ANSWER)
     message["annotations"][0]["url_citation"]["end_index"] = len(AURORA_ANSWER)
     message["annotations"].append({"type": "url_citation", "url_citation": {
         "url": extra_url,
-        "start_index": 0 if same_span else len(AURORA_ANSWER), "end_index": len(answer),
+        "start_index": 0 if overlaps_verified else len(AURORA_ANSWER), "end_index": len(answer),
     }})
     message["server_tool_calls"][0]["calls"][0]["sources"].append({
         "type": "url", "url": extra_url, "title": "未核实的附加资料", "snippet": "附加摘录",
@@ -736,9 +918,9 @@ def test_public_knowledge_keeps_full_answer_with_one_trusted_source(extra_url, s
     with TestClient(create_app(config, model=model)) as client:
         result = client.post("/internal/rag/chat", headers=AUTH, json=payload(config, AURORA)).json()["result"]
     assert len(sent) == 1
-    assert result["outcome"] == "COMPLETED" and result["answer"] == WEB_LABEL + "\n\n" + answer
+    assert result["outcome"] == "COMPLETED" and result["answer"] == WEB_LABEL + "\n\n" + AURORA_ANSWER
     assert [ref["url"] for ref in result["references"]] == [NASA_URL]
-    assert not result.get("notice")
+    assert result["notice"] == "部分内容未能通过联网核对，已保留核对通过的要点。"
 
 
 @pytest.mark.parametrize("question", [
@@ -947,6 +1129,110 @@ def test_supported_local_answer_searches_only_for_missing_coverage(partial):
     assert local in result["answer"]
     assert (online in result["answer"]) == partial
     assert len(sent) == 1 + partial
+
+
+@pytest.mark.parametrize("entry", ["sync", "single", "compound"])
+@pytest.mark.parametrize("narrowed", [False, True])
+def test_failed_knowledge_search_reflects_the_local_coverage_gap(entry: str, narrowed: bool) -> None:
+    """Keep verified local evidence and report the failed gap at its actual scope."""
+    config = settings()
+    gap = "TCP重传的适用条件是什么？"
+    query = "TCP 如何保证可靠传输？" + gap
+    local = "TCP向应用提供可靠且按序交付的字节流服务。"
+    source = "real-knowledge-6acf9aa564af#0"
+    local_message = {"role": "assistant", "content": json.dumps({
+        "answer": local, "sourceIds": [source], "missingCoverage": True,
+        "missingQuestion": gap if narrowed else query,
+    })}
+    model, sent = model_stub(config, local_message, {"role": "assistant", "content": "未执行搜索。"})
+    request = payload(config, "分析我的学情；" + query if entry == "compound" else query)
+    with TestClient(create_app(config, model=model)) as client:
+        result = _entry_result(client, request, entry)
+
+    assert len(sent) == 2 and sent[-1]["tools"]
+    assert local in result["answer"]
+    reference_ids = [ref["id"] for ref in result["references"]]
+    assert source in reference_ids
+    knowledge = result
+    if entry == "compound":
+        knowledge = next(section for section in result["sections"] if section["agent"] == "KNOWLEDGE")
+        assert result["outcome"] == "COMPLETED"
+        assert result["partial"] is not narrowed
+    else:
+        assert reference_ids == [source]
+    assert knowledge["outcome"] == ("COMPLETED" if narrowed else "UNSUPPORTED")
+    assert (gap if narrowed else "本地资料未直接覆盖所问内容") in knowledge["notice"]
+    assert "本轮搜索未返回结果" in knowledge["notice"]
+
+
+@pytest.mark.parametrize(("reported_gap", "unanswered_part"), [
+    pytest.param("怎么判断安全状态", "怎么判断安全状态", id="unprojectable-fragment"),
+    pytest.param("  怎么判断安全状态  ", "怎么判断安全状态", id="padded-fragment"),
+    pytest.param("银行家算法，怎么判断安全状态？", None, id="whole-question"),
+    pytest.param("银行家算法，怎么判断安全状态", None, id="whole-without-question-mark"),
+    pytest.param("", None, id="empty-gap"),
+    pytest.param("资源回收的流程", None, id="nonliteral-gap"),
+])
+def test_failed_banker_search_uses_reported_gap_independently_of_projection(
+    reported_gap: str, unanswered_part: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep the original public search scope while reporting the actual coverage gap."""
+    query = "银行家算法，怎么判断安全状态？"
+    local = "死锁避免利用预先掌握的资源需求，决定哪些任务可以一起推进。"
+    source = "lecture-os-deadlock-avoidance#0"
+    lectures = json.loads((ROOT / "knowledge/reviewed-knowledge-lectures-20261202.json").read_text(encoding="utf-8"))
+    lecture = next(row for row in lectures if row["id"] + "#0" == source)
+    lecture["keywords"].append("安全状态")
+    corpus_path = tmp_path / "banker.json"
+    corpus_path.write_text(json.dumps([lecture], ensure_ascii=False), encoding="utf-8")
+    config = settings(RAG_DATA=corpus_path)
+    local_message = {"role": "assistant", "content": json.dumps({
+        "answer": local, "sourceIds": [source], "missingCoverage": True, "missingQuestion": reported_gap,
+    })}
+    model, sent = model_stub(config, local_message, {"role": "assistant", "content": "未执行搜索。"})
+    monkeypatch.setattr("llm_client.AsyncOpenAI", lambda **kwargs: model.client)
+    with TestClient(create_app(config)) as client:
+        result = _entry_result(client, payload(config, query), "sync")
+
+    assert len(sent) == 2 and sent[-1]["tools"]
+    assert json.loads(sent[-1]["messages"][1]["content"]) == {"input": "请讲解：银行家算法；安全状态。"}
+    assert result["answer"] == local
+    assert [ref["id"] for ref in result["references"]] == [source]
+    assert "本轮搜索未返回结果" in result["notice"]
+    if unanswered_part:
+        assert result["outcome"] == "COMPLETED"
+        assert result["notice"].startswith(f"“{unanswered_part}”这一部分未能解答。")
+    else:
+        assert result["outcome"] == "UNSUPPORTED"
+        assert "本地资料未直接覆盖所问内容" in result["notice"]
+
+
+@pytest.mark.parametrize(("error", "reason_text"), [
+    (ModelBudgetExceeded(), "额度"),
+    (TimeoutError(), "超时"),
+    (ModelUnavailable("web_question_not_public"), "未能匹配公开补查范围"),
+])
+def test_failed_web_gates_keep_related_local_evidence(
+    error: Exception, reason_text: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Apply the same whole-question outcome to alternate failed search paths."""
+    config = settings()
+    local = "TCP向应用提供可靠且按序交付的字节流服务。"
+    source = "real-knowledge-6acf9aa564af#0"
+    message = {"role": "assistant", "content": json.dumps({
+        "answer": local, "sourceIds": [source], "missingCoverage": True,
+    })}
+    model, sent = model_stub(config, message)
+    generate_web = AsyncMock(side_effect=error)
+    monkeypatch.setattr(model, "generate_web_answer", generate_web)
+    with TestClient(create_app(config, model=model)) as client:
+        result = _entry_result(client, payload(config, "TCP 如何保证可靠传输？"), "sync")
+    generate_web.assert_awaited_once()
+    assert len(sent) == 1
+    assert result["outcome"] == "UNSUPPORTED"
+    assert result["answer"] == local
+    assert [ref["id"] for ref in result["references"]] == [source]
+    assert "本地资料未直接覆盖所问内容" in result["notice"] and reason_text in result["notice"]
 
 
 @pytest.mark.asyncio

@@ -56,13 +56,15 @@ RFC_PUBLICATION_PATH = re.compile(rf"{RFC_PUBLICATION_PREFIX}[0-9]+/?")
 WMO_CHINESE_PATH = "/zh-hans/"
 MS_LEARN_PAGE_PARAMETERS = frozenset({"ns-enrollment-id", "ns-enrollment-type", "pivots", "tabs", "wt.mc_id", "trk"})
 MS_LEARN_DISPLAY_VALUE = re.compile(r"[A-Za-z0-9._-]{1,120}")
+INVALID_URI_SYNTAX = re.compile(r'[\s\x00-\x1f\x7f-\x9f<>"{}|\\^`]|%(?![0-9A-Fa-f]{2})')
 
 
 def normalize_knowledge_result_url(url: str) -> str:
-    """Remove recognized Microsoft Learn navigation, tracking and search anchors.
+    """Remove fragments and recognized Microsoft Learn navigation and tracking.
 
     Leave unsupported query strings for the existing publisher check to reject.
     """
+    url = url.partition("#")[0]
     try:
         parsed = urlsplit(url)
         if parsed.hostname != "learn.microsoft.com":
@@ -74,7 +76,7 @@ def normalize_knowledge_result_url(url: str) -> str:
     if (len(keys) != len(parameters) or not keys <= MS_LEARN_PAGE_PARAMETERS
             or any(not MS_LEARN_DISPLAY_VALUE.fullmatch(value) for _, value in parameters)):
         return url
-    return parsed._replace(query="", fragment="").geturl()
+    return parsed._replace(query="").geturl()
 
 
 def knowledge_source_label(url: str) -> str | None:
@@ -149,14 +151,26 @@ class ReferenceSourcePolicy:
         )
         return tuple(sites)
 
-    def validate_url(self, value):
+    def validated_knowledge_result_url(self, value: str) -> str:
+        """Validate a provider result and return its canonical knowledge citation URL."""
+        page, _, fragment = value.partition("#")
+        # Redundant '#' delimiters are harmless only in the discarded fragment.
+        if INVALID_URI_SYNTAX.search(fragment):
+            raise ValueError("INVALID_SOURCE_URL")
+        self.validate_url(page)
+        return normalize_knowledge_result_url(page)
+
+    def validate_url(self, value: str) -> None:
+        """Reject malformed URIs and hosts outside the shared reference policy."""
         try:
+            if not isinstance(value, str) or INVALID_URI_SYNTAX.search(value):
+                raise ValueError()
             parsed = urlsplit(value)
             # Accessing port also rejects malformed and out-of-range ports.
             port = parsed.port
             if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
                     or parsed.password is not None or port == 0
-                    or any(c.isspace() or ord(c) < 32 for c in value)):
+                    or "#" in parsed.fragment or "[" in parsed.path or "]" in parsed.path):
                 raise ValueError()
         except (ValueError, TypeError):
             raise ValueError("INVALID_SOURCE_URL") from None

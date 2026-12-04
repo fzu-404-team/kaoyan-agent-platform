@@ -24,6 +24,7 @@
       <p v-if="result.resolvedTaskType === 'WRONG_QUESTION_TUTOR'" class="answer">{{ displayAnswer }}</p>
       <p v-if="result.resolvedTaskType === 'WRONG_QUESTION_TUTOR'" class="saved-result">已保存作答 · 题目版本 {{ result.questionVersion }} · 你的选择 {{ result.userAnswer }} · 标准答案 {{ result.standardAnswer }}</p>
       <SafeMarkdown v-if="result.resolvedTaskType !== 'WRONG_QUESTION_TUTOR'" :navigation="navigation" :content="displayAnswer" :allowed-urls="registeredAdmissionUrls()" />
+      <TaskReferencesView :key="task.id" :result="result" />
       <nav v-if="resourceLinks.length" class="resource-links" aria-label="相关页面">
         <router-link v-for="item in resourceLinks" :key="`${item.type}:${item.id}`" :to="item.to">
           {{ resourceLinkLabels[item.type] }}{{ item.type === 'document' ? `《${item.title}》` : item.title }}
@@ -87,6 +88,7 @@
     <template v-else-if="task.resultPayload">
       <el-alert type="info" :closable="false" title="此历史回答使用旧格式" />
       <SafeMarkdown v-if="typeof task.resultPayload.answer === 'string'" :content="answerWithoutSources(task.resultPayload.answer)" />
+      <TaskReferencesView :key="task.id" :result="task.resultPayload" />
     </template>
     <el-empty v-else description="处理中，请稍后刷新任务历史" />
   </section>
@@ -96,6 +98,7 @@ import ExportButton from './ExportButton.vue'
 import AdmissionLinksView from './AdmissionLinksView.vue'
 import SchoolCatalogView from './SchoolCatalogView.vue'
 import RecommendationCandidateList from './RecommendationCandidateList.vue'
+import TaskReferencesView from './TaskReferencesView.vue'
 import { computed } from 'vue'
 import { resultNavigation } from '@/utils/assistant-navigation'
 import { resourceRoute } from '@/utils/assistant-resource'

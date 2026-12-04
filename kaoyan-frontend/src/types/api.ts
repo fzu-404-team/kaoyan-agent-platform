@@ -101,7 +101,14 @@ export type FallbackReason = 'TIMEOUT' | 'UNAVAILABLE' | 'BUDGET_EXHAUSTED' | 'I
 
 export interface TaskResult {
   clarificationOptions?: { label: string; reply: string }[]
-  sections?: { agent: 'LEARNING' | 'SCHOOL' | 'KNOWLEDGE' | 'PRACTICE' | 'NOTE' | 'STUDY_PLAN'; outcome: 'COMPLETED' | 'NEEDS_INPUT' | 'UNSUPPORTED'; explanationMode: 'rules' | 'ai' | 'fallback'; fallbackReason?: FallbackReason; notice?: string }[]
+  sections?: {
+    agent: 'LEARNING' | 'SCHOOL' | 'KNOWLEDGE' | 'PRACTICE' | 'NOTE' | 'STUDY_PLAN'
+    outcome: 'COMPLETED' | 'NEEDS_INPUT' | 'UNSUPPORTED'
+    explanationMode: 'rules' | 'ai' | 'fallback'
+    fallbackReason?: FallbackReason
+    notice?: string
+    references?: SourceReference[]
+  }[]
   partial?: boolean
   operation?: string
   questionRefs?: string[]

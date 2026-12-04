@@ -131,6 +131,7 @@
           <router-link class="again" to="/practice">再来一组</router-link>
         </div>
         <div v-if="aiResult" class="ai-summary" role="status"><b>总结</b>{{ aiResult }}</div>
+        <TaskReferencesView v-if="summaryResult" :result="summaryResult" />
       </article>
     </template>
   </div>
@@ -144,11 +145,12 @@ import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 import { getSessionDetail, answerQuestion, getReviewPage, triggerAiSummary, type ReviewRecord, type AnswerResult } from '@/api/practice'
 import { getQuestionDetail } from '@/api/question'
-import type { StudentQuestion, PracticeRecord } from '@/types/api'
+import type { StudentQuestion, PracticeRecord, Task } from '@/types/api'
 import { historyNotice } from '@/utils/question-history'
 import { fallbackReasonLabel } from '@/utils/fallback-reason'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import WrongQuestionTutor from '@/components/WrongQuestionTutor.vue'
+import TaskReferencesView from '@/components/TaskReferencesView.vue'
 import { getTodayStat } from '@/api/stat'
 import type { StudyStat } from '@/types/api'
 
@@ -178,7 +180,17 @@ const reviewPage = ref(1)
 const reviewSize = 10
 const reviewLoading = ref(false)
 const aiLoading = ref(false)
-const aiResult = ref('')
+const summaryTask = ref<Task>()
+const summaryResult = computed(() => summaryTask.value?.status === 'SUCCESS' ? summaryTask.value.resultPayload : undefined)
+const aiResult = computed(() => {
+  if (!summaryTask.value) return ''
+  const result = summaryResult.value
+  if (!result) return 'AI 总结失败：' + (summaryTask.value.errorMessage || '未知错误')
+  const weakPoints = result.weakPoints?.length ? '本次错题涉及：' + result.weakPoints.join('、') : ''
+  const reason = fallbackReasonLabel(result.fallbackReason)
+  const mode = result.explanationMode === 'ai' ? 'AI解释' : reason ? `规则总结（AI未采用：${reason}）` : '规则总结'
+  return `${result.answer || '无总结内容'}\n${weakPoints}\n${mode}`
+})
 const busy = computed(() => loading.value || answering.value || reviewLoading.value || aiLoading.value)
 const valid = (record: PracticeRecord) => record.gradingStatus == null || record.gradingStatus === 'valid'
 const hasPending = computed(() => records.value.some(r => valid(r) && r.isCorrect == null))
@@ -397,15 +409,9 @@ const loadReviewMore = async () => {
 const doAiSummary = async () => {
   if (busy.value || !canSummarize.value) return
   aiLoading.value = true
-  aiResult.value = ''
+  summaryTask.value = undefined
   try {
-    const t: any = await triggerAiSummary(sessionId)
-    if (t.status === 'SUCCESS' && t.resultPayload) {
-      const r = t.resultPayload
-      aiResult.value = `${r.answer || '无总结内容'}\n${r.weakPoints?.length ? '本次错题涉及：' + r.weakPoints.join('、') : ''}\n${r.explanationMode === 'ai' ? 'AI解释' : fallbackReasonLabel(r.fallbackReason) ? `规则总结（AI未采用：${fallbackReasonLabel(r.fallbackReason)}）` : '规则总结'}`
-    } else {
-      aiResult.value = 'AI 总结失败：' + (t.errorMessage || '未知错误')
-    }
+    summaryTask.value = await triggerAiSummary(sessionId)
   } catch {
     // The shared request wrapper displays the server's error, including missing snapshots.
   } finally { aiLoading.value = false }

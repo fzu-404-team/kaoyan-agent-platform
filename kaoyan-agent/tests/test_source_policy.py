@@ -11,7 +11,7 @@ import retrieval
 from config import Settings, ROOT
 from main import create_app
 from retrieval import Corpus
-from source_policy import ReferenceSourcePolicy, DEFAULT_SOURCE_POLICY
+from source_policy import ReferenceSourcePolicy, DEFAULT_SOURCE_POLICY, normalize_knowledge_result_url
 
 
 def write_policy(tmp_path, value):
@@ -49,6 +49,27 @@ def test_exact_host_case_normalization_and_no_implicit_subdomains(tmp_path):
 def test_malformed_or_credentialed_source_is_rejected(url):
     with pytest.raises(ValueError, match="^INVALID_SOURCE_URL$"):
         ReferenceSourcePolicy().validate_url(url)
+
+
+@pytest.mark.parametrize("suffix", [
+    " ", "<", ">", '"', "{", "}", "|", "\\", "^", "\x60", "%", "%a", "%gg", "#2#2", "[section]", "\x7f",
+])
+def test_java_uri_incompatible_source_is_rejected(suffix: str) -> None:
+    """Reject syntax Java's URI parser would refuse at task persistence."""
+    with pytest.raises(ValueError, match="^INVALID_SOURCE_URL$"):
+        ReferenceSourcePolicy().validate_url("https://github.com/fixture" + suffix)
+
+
+@pytest.mark.parametrize(("url", "expected"), [
+    ("https://github.com/fixture?raw=1#readme#1", "https://github.com/fixture?raw=1"),
+    ("https://learn.microsoft.com/topic?tabs=sample#1#2", "https://learn.microsoft.com/topic"),
+    ("https://learn.microsoft.com/topic?unknown=sample#1#2", "https://learn.microsoft.com/topic?unknown=sample"),
+])
+def test_knowledge_url_normalization_discards_fragments_but_preserves_unknown_queries(
+    url: str, expected: str,
+) -> None:
+    """Remove every anchor while retaining existing publisher-specific query rules."""
+    assert normalize_knowledge_result_url(url) == expected
 
 
 @pytest.mark.parametrize("value", [None, [], {}, {"allowedHosts": []}, {"allowedHosts": "github.com"},

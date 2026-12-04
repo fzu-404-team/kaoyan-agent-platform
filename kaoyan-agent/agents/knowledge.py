@@ -4,11 +4,11 @@ import asyncio
 import logging
 import re
 from time import monotonic
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from agents.base import StructuredAgent
 from core.context import JsonValue
-from core.errors import MODEL_FAILURES, InvalidModelOutput, ToolUnavailable, fallback_reason, failure_reason
+from core.errors import MODEL_FAILURES, FallbackReason, InvalidModelOutput, ToolUnavailable, fallback_reason, failure_reason
 from core.mcp_runtime import McpCallError
 from core.model import prepare_input
 from core.public_questions import ADMISSION_FACT, EXAM_FACT, QUESTION_PREFACE, PublicQuestion, public_subquestion
@@ -39,6 +39,7 @@ log = logging.getLogger(__name__)
 GENERAL_LABEL = "通用 AI 解释，未经过审核资料核对"
 WEB_LABEL = "本地资料覆盖不足，已降级为联网解答。"
 NO_COVERAGE = "当前资料不足以回答这个问题。"
+CoverageGap = Literal["whole", "partial"]
 EXAMPLE_REQUEST = re.compile(r"具体例[子示]|举(?:个|一[个道])?例|举例|用例子")
 EMPTY_EXAMPLE_REQUEST = re.compile(r"\s*(?:请|帮我)?\s*(?:(?:用)?(?:一个)?(?:具体)?例子(?:讲解|解释)|举(?:个)?例(?:子)?)\s*[：:？?。！!]*\s*")
 EXAMPLE_START = re.compile(r"例如|(?:例子|示例)(?:\*\*)?[：:](?:\*\*)?|以[^。\n]{1,42}为例|假设")
@@ -167,18 +168,33 @@ class KnowledgeAgent(StructuredAgent):
         original = self._original_question(req)
         return public_subquestion(original) if original and req.attempt is None else None
 
-    async def _with_web(self, req: ChatRequest, question: PublicQuestion, result: dict) -> dict:
+    async def _with_web(
+        self, req: ChatRequest, question: PublicQuestion, result: dict, *,
+        gap_scope: CoverageGap | None = None, gap_text: str = "",
+    ) -> dict:
         """Fill the missing public facts, keeping verified local content."""
+        def failed(notice: str, reason: FallbackReason | None = None) -> dict:
+            failure = {**result, "notice": notice}
+            if result["outcome"] == "COMPLETED":
+                if gap_scope == "whole":
+                    failure.update(outcome="UNSUPPORTED", notice="本地资料未直接覆盖所问内容。" + notice)
+                elif gap_scope == "partial":
+                    failure["notice"] = f"“{gap_text}”这一部分未能解答。{notice}"
+                elif reason is not None:
+                    failure["notice"] += "已保留通过核对的要点。"
+            if reason is not None:
+                failure.update(explanationMode="fallback", fallbackReason=reason)
+            return failure
+
         if not self.settings.knowledge_web_enabled:
             return result
         if not model_allowed(req, self.settings):
-            return {**result, "notice": rules_notice(req, self.settings, []) or
-                    "本轮剩余时间或模型额度不足，暂未联网补查。"}
+            return failed(rules_notice(req, self.settings, []) or "本轮剩余时间或模型额度不足，暂未联网补查。")
         deadline = step_deadline.get()
         timeout = min(12.0, deadline - monotonic() - 0.25) if deadline is not None else 12.0
         start_before = model_start_deadline.get()
         if timeout < 1 or (start_before is not None and monotonic() >= start_before):
-            return {**result, "notice": "本轮剩余时间不足，暂未联网补查。"}
+            return failed("本轮剩余时间不足，暂未联网补查。")
         try:
             answer = await asyncio.wait_for(self.model.generate_web_answer(question), timeout=timeout)
             if question.kind == "knowledge" and UNVERIFIED_SCOPE.search(answer.answer):
@@ -191,8 +207,8 @@ class KnowledgeAgent(StructuredAgent):
             if failure_reason(error) == "unsupported_example_evidence":
                 notice = EXAMPLE_UNAVAILABLE
             elif failure_reason(error) == "web_question_not_public":
-                return {**result, "notice": "本轮问题未能匹配公开补查范围，暂未联网补查。"
-                        "知识问答可以换成‘什么是死锁’这类单一知识点问法。"}
+                return failed("本轮问题未能匹配公开补查范围，暂未联网补查。"
+                              "知识问答可以换成‘什么是死锁’这类单一知识点问法。")
             elif failure_reason(error) == "web_search_not_performed":
                 notice = "已尝试联网补查，本轮搜索未返回结果。"
             else:
@@ -201,11 +217,7 @@ class KnowledgeAgent(StructuredAgent):
                     "TIMEOUT": "联网补查超时。",
                     "EVIDENCE_MISMATCH": "联网解答未能完成，网页资料不足以核实这项内容。",
                 }.get(reason, "本地资料覆盖不足，联网解答未能完成。")
-            if result["outcome"] == "COMPLETED":
-                notice += "已保留通过核对的要点。"
-            return {
-                **result, "explanationMode": "fallback", "fallbackReason": reason, "notice": notice,
-            }
+            return failed(notice, reason)
         local = result["answer"].strip() if result.get("references") else ""
         reference_rows = {row["id"]: row for row in result.get("references", []) if local}
         reference_rows.update((ref.id, ref.model_dump()) for ref in answer.references)
@@ -398,7 +410,8 @@ class KnowledgeAgent(StructuredAgent):
         can_generate = model_allowed(req, self.settings)
         if not can_generate and result.get("notice") == EXAMPLE_UNAVAILABLE:
             result["outcome"] = "UNSUPPORTED"
-        missing_coverage = False
+        gap_scope: CoverageGap | None = None
+        gap_text = ""
         missing_question = web_question
         if can_generate:
             try:
@@ -425,16 +438,22 @@ class KnowledgeAgent(StructuredAgent):
                     if result.get("notice") == EXAMPLE_UNAVAILABLE:
                         result["outcome"] = "UNSUPPORTED"
                     return result
-                missing_coverage = isinstance(answer, KnowledgeAnswer) and answer.missingCoverage
-                if (web_question and missing_coverage and answer.missingQuestion
-                        and answer.missingQuestion in web_question.text):
-                    gap = public_subquestion(answer.missingQuestion)
-                    # Narrow only to a gap that can still be projected; a fragment such as
-                    # "怎么判断安全状态" lost its topic and would otherwise cancel the search.
-                    if (gap and gap.kind == web_question.kind
-                            and (not wants_example or EXAMPLE_REQUEST.search(gap.text))
-                            and project_web_question(gap, corpus=self.corpus) is not None):
-                        missing_question = gap
+                if web_question and isinstance(answer, KnowledgeAnswer) and answer.missingCoverage:
+                    reported_gap = answer.missingQuestion or ""
+                    gap_text = reported_gap.strip()
+                    normalized_gap = "".join(gap_text.split()).rstrip("？?")
+                    normalized_question = "".join(web_question.text.split()).rstrip("？?")
+                    gap_scope = (
+                        "partial" if gap_text and gap_text in web_question.text and normalized_gap != normalized_question
+                        else "whole"
+                    )
+                    if reported_gap and reported_gap in web_question.text:
+                        gap = public_subquestion(reported_gap)
+                        # A gap must keep its topic and example requirement to be searchable.
+                        if (gap and gap.kind == web_question.kind and gap.text != web_question.text
+                                and (not wants_example or EXAMPLE_REQUEST.search(gap.text))
+                                and project_web_question(gap, corpus=self.corpus) is not None):
+                            missing_question = gap
                 if RAW_LINK.search(answer.answer):
                     raise InvalidModelOutput("unknown_source")
                 ids = set(answer.sourceIds)
@@ -513,9 +532,9 @@ class KnowledgeAgent(StructuredAgent):
                         notice=EXAMPLE_UNAVAILABLE,
                     )
             if missing_question and (
-                missing_example or missing_coverage or result.get("fallbackReason") == "EVIDENCE_MISMATCH"
+                missing_example or gap_scope is not None or result.get("fallbackReason") == "EVIDENCE_MISMATCH"
             ):
-                return await self._with_web(req, missing_question, result)
+                return await self._with_web(req, missing_question, result, gap_scope=gap_scope, gap_text=gap_text)
         return result
 
     def _catalog_answer(self, question: PublicQuestion) -> dict | None:
