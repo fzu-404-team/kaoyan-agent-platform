@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
 
-from agents.knowledge import missing_example_topic
+from agents.knowledge import local_exam_focus, missing_example_topic
 from agents.planning import (
     ADMISSION_SPLIT,
     ModelConversationResolution,
@@ -218,6 +218,8 @@ class PlanResolver:
             )
         if admission_scope_requested(req.userInput):
             return ConversationResolution(action="CHAT", standaloneQuery=req.userInput)
+        if req.attempt is None and local_exam_focus(req.userInput) is not None:
+            return ConversationResolution(action="KNOWLEDGE_QA", standaloneQuery=req.userInput)
         public = (
             public_subquestion(req.userInput)
             if self.engine.settings.knowledge_web_enabled and req.attempt is None else None

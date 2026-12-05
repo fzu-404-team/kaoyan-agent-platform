@@ -33,6 +33,17 @@ public class AssistantNavigation {
             if (destination.aliases().stream().anyMatch(answer::contains)) selected.add(destination.target());
         if (result.get("documentProposal") instanceof Map<?,?>) selected.add("NOTES");
         if (result.get("candidates") instanceof List<?> candidates && !candidates.isEmpty()) selected.add("SCHOOLS");
+        if (result.get("resourceLinks") instanceof List<?> links) {
+            for (Object raw : links) {
+                if (raw instanceof Map<?,?> link) {
+                    switch (Objects.toString(link.get("type"), "")) {
+                        case "document" -> selected.add("DOCUMENTS");
+                        case "question" -> selected.add("PRACTICE");
+                        case "school" -> selected.add("SCHOOLS");
+                    }
+                }
+            }
+        }
         if (result.get("evidence") instanceof List<?> evidence) for (Object raw : evidence) {
             if (raw instanceof Map<?,?> item && item.get("resource") instanceof Map<?,?> resource) {
                 String target = switch (Objects.toString(resource.get("type"), "")) {

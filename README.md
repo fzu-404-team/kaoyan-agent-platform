@@ -1,6 +1,6 @@
 # 考研 Agent 智能备考平台
 
-主助手和独立择校支持在文字中给出报考条件，缺项会具体提示。各问答入口优先使用本地资料，覆盖不足时，已获当前模型授权的公开问题会自动联网补查。聊天、历史与回答导出仅显示正文、必要提示和可操作结果，核对过程由系统管理。详见[知识问答联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
+主助手和独立择校支持在文字中给出报考条件，缺项会具体提示。各问答入口优先使用本地资料，覆盖不足时，已获当前模型授权的公开问题会自动联网补查。聊天和历史在回答下方显示可折叠的“依据来源”，联网来源可在新标签页打开；回答导出仅含正文、必要提示和可操作结果，核对过程由系统管理。详见[知识问答联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
 
 侧栏「择校推荐」对应 `/school-recommendations`，提供条件推荐、随学情更新及历史。在个人中心维护报考年份及意向院校，生成前可填写意向地区、专业、学位和学习方式，也可填整套模考总分及科目组合。V16 有适用记录时展示往年参考复试线。操作、排序和数据口径见[独立择校契约](考研Agent平台搭建文档.md#独立择校推荐与候选排序)。
 
@@ -51,9 +51,27 @@ python scripts/build-reviewed-concept-corpus.py \
   --out-dir .cache/reviewed-knowledge
 ```
 
+2026-12-01 起可追加用户批准的资料：用 `--concepts` 传入一个或多个 verified 资料文件，此时不再刷新内置概念。目录正文要换成新模板时，先在现有语料上运行 `scripts/refresh-catalog-content.py`，这一步只重写目录记录的 `content`。同一批资料写入学习资料页使用 `scripts/import-knowledge-documents.py`，流程是默认只读预览，再 `--rehearse` 隔离库预演，最后 `--apply --expected-sha`。本轮补全了院校层次（`scripts/import-school-levels.py`）、扩展了 21 篇知识资料并清洗了目录正文，见[验证记录](docs/data-corpus-cleanup-verification-2026-12-01.md)。
+
+```bash
+python scripts/refresh-catalog-content.py --base <当前语料> --out-dir <输出目录>
+python scripts/build-reviewed-concept-corpus.py --base <上一步输出> \
+  --concepts kaoyan-agent/knowledge/reviewed-knowledge-expansion-20261201.json --out-dir <输出目录>
+```
+
+2026-12-02 起可以在语料末尾追加题干领域，供知识回答附带“相关题目”。脚本从本机库只读导出已审核且启用的题目，只取题干和选项，不读取答案和解析列。新版语料要重新建向量索引。规则见[页面内容关联回答契约](考研Agent平台搭建文档.md#页面内容关联回答契约2026-12-02)，验证见[记录](docs/page-links-verification-2026-12-02.md)。
+
+```bash
+.cache/mcp-pdf-venv/bin/python scripts/build-question-stem-corpus.py --base <当前语料> --out-dir <输出目录>
+```
+
+20 篇讲义的原始来源许可未获确认，所以按其主题依据白名单原文重新撰写了 45 篇资料：[reviewed-knowledge-lectures-20261202.json](kaoyan-agent/knowledge/reviewed-knowledge-lectures-20261202.json)。重新生成语料时，要先用 `--concepts` 并入这份文件，再追加题干。
+
 将 `RAG_DATA` 指向脚本输出的绝对路径。使用 `qdrant` 或 `hybrid` 时，先在独立索引目录离线运行 `kaoyan-agent/ingest.py`，加载时使用同一 `RAG_INDEX`。更新 Agent、Java 和前端后生效。早期版本也可在新版 Agent 上加载，历史第三方统计会被排除出问答检索。
 
-当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端组装的公开问题，并按当前模型授权和原有预算校验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
+当前模型接收端为 `https://api.deepseek.com` 或其 `/v1` 路径且主模型为 `deepseek-flash` 时，服务端可通过 `KNOWLEDGE_WEB_FALLBACK_ENABLED=false` 关闭联网降级。开启时，网页搜索使用服务端以固定模板和当前语料的公开词表组装的问题，并按当前模型授权和原有预算校验。联网证据按原始来源的域名与页面路径核验。边界见[联网降级契约](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
+
+`KNOWLEDGE_WEB_CACHE_TTL_SECONDS` 控制进程内联网结果缓存，默认 24 小时，设为 0 时关闭。
 
 ## 408真题分析展示与考情资料（2026-11-18）
 
@@ -405,6 +423,8 @@ Linux/macOS使用 `python3.13 -m venv .venv` 和 `.venv/bin/python`。Java启动
 ## 启用中文向量检索
 
 引用来源由共享文件[`config/reference-hosts.json`](config/reference-hosts.json)维护。默认Python直接读取，Java构建时将同一文件打包进JAR；新增来源先更新清单，再重建Java并加载两端新版配置。也可在两端设置`RAG_SOURCE_POLICY_FILE`为同一个绝对路径JSON文件；覆盖文件独立替换默认清单，不自动合并。配置缺失、格式错误或清单为空时拒绝启动，Python加载语料／导入索引前还会逐条检查来源。无需修改前端域名表；域名通过不代表资料内容或引用支持度已验收。详细规则见[RAG契约](docs/rag.md#引用来源策略)。
+
+普通知识联网补查可引用六个指定站点的高校课程资料，仍须通过[课程路径核验](考研Agent平台搭建文档.md#知识问答联网降级契约2026-11-20)。
 
 默认 `RAG_BACKEND=lexical`，不用下载权重即可检查规则、来源和页面。向量模式使用已实现的Qdrant＋FastEmbed，**不是把词项检索冒充Embedding**。
 

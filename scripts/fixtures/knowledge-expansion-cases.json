@@ -1,0 +1,68 @@
+[
+  {
+    "id": "qa-expansion-graph",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "图的广度优先遍历中，为什么要在入队时做访问标记？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-ds-graph-traversal"}
+  },
+  {
+    "id": "qa-expansion-sorting",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "归并排序合并两个有序区间时遇到相等键应如何保持稳定？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-ds-sort-mergesort"}
+  },
+  {
+    "id": "qa-expansion-instruction-set",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "计算机组成原理中，Beta 装载和存储指令怎样用基址和偏移计算有效地址？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-co-isa-effective-address"}
+  },
+  {
+    "id": "qa-expansion-bus",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "总线仲裁采用链式查询时，两个模块同时请求，总线授予信号怎么走？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-co-bus-arbitration"}
+  },
+  {
+    "id": "qa-expansion-file-management",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统的文件管理中，硬链接和打开的文件描述符分别怎样影响 inode 的回收？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-os-file-inode-links"}
+  },
+  {
+    "id": "qa-expansion-io-management",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统为什么要对机械磁盘调度的读请求按磁道重新排序？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-os-io-disk-scheduling"}
+  },
+  {
+    "id": "qa-expansion-disk-scheduling-policies",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "磁盘调度中的 FCFS、SSTF、SCAN 和 C-SCAN 有什么区别？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-os-io-disk-scheduling-policies"}
+  },
+  {
+    "id": "qa-expansion-physical-layer",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "计算机网络的曼彻斯特编码怎样利用电平跳变恢复时钟？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-net-phy-manchester"}
+  },
+  {
+    "id": "qa-expansion-data-link",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "数据链路层的 CRC 循环冗余校验是怎样用模二除法检查传输错误的？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-net-link-crc"}
+  },
+  {
+    "id": "qa-expansion-network-layer",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "IPv4 分片偏移按什么单位计数？DF 和 MF 各表示什么？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-net-ip-fragmentation"}
+  },
+  {
+    "id": "qa-expansion-application-layer",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "DNS 递归查询中，回复里的 RA 和 RD 怎么区分？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "expansion-net-app-dns-recursion"}
+  }
+]

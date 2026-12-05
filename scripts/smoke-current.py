@@ -114,9 +114,10 @@ def main():
             java_command = ['java', '-cp', classpath, 'com.kaoyan.FrameworkSmokeServer',
                 '--server.address=127.0.0.1', f'--server.port={java_port}',
                 '--spring.datasource.driver-class-name=org.h2.Driver',
-                f'--spring.datasource.url=jdbc:h2:file:{temporary}/smoke;MODE=MySQL;NON_KEYWORDS=USER;WRITE_DELAY=0',
+                f'--spring.datasource.url=jdbc:h2:file:{temporary}/smoke;MODE=MySQL;NON_KEYWORDS=USER,YEAR;WRITE_DELAY=0',
                 '--spring.datasource.username=sa', '--spring.datasource.password=',
-                '--spring.sql.init.mode=always', '--spring.sql.init.schema-locations=classpath:schema-test.sql']
+                '--spring.sql.init.mode=always', '--spring.sql.init.schema-locations=classpath:schema-test.sql,'
+                'classpath:schema-practice.sql,classpath:schema-school-test.sql']
             java = subprocess.Popen(java_command, cwd=temporary, env=env,
                                     stdout=log_handles[1], stderr=subprocess.STDOUT)
             wait_ready(java, java_base, '/api/tasks', 401)

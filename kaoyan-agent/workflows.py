@@ -1,17 +1,17 @@
 """Compatibility service delegating domain execution to HelloAgents experts."""
 
-from agents.knowledge import KnowledgeAgent
+from agents.knowledge import KnowledgeAgent, local_exam_focus
 from agents.results import finalize_result
 from agents.school import SchoolAgent
 from agents.school_input import school_needs_input
 from agents.summary import SummaryAgent
 from config import Settings
 from core.model import ModelClient
-from core.public_questions import public_subquestion
+from exam_priority import ExamChapter, ExamPoint
 from agents.resolver import PlanResolver
 from retrieval import Corpus, Retriever
 from schemas import ChatRequest, ConversationRequest
-from tools.knowledge import KnowledgeSearchTool
+from tools.knowledge import KnowledgeSearchTool, QuestionStemSearchTool
 from tools.registry import StrictToolRegistry, ValidatedTool
 from tools.schools import Admission, school_regions, score_programs
 
@@ -26,6 +26,8 @@ class Workflows:
         model: ModelClient,
         knowledge_search: ValidatedTool | None = None,
         admission_links: ValidatedTool | None = None,
+        *,
+        question_search: ValidatedTool | None = None,
     ) -> None:
         """Assemble immutable resources once; agents remain request-scoped."""
         self.settings, self.corpus, self.retriever, self.model = (
@@ -39,6 +41,9 @@ class Workflows:
             knowledge_search
             if knowledge_search is not None
             else KnowledgeSearchTool(retriever)
+        )
+        self.question_search = self.tools.add(
+            question_search if question_search is not None else QuestionStemSearchTool(retriever)
         )
         self.admission_links = (
             self.tools.add(admission_links) if admission_links is not None else None
@@ -59,9 +64,12 @@ class Workflows:
             ):
                 raise ValueError("招生目录缺少招考范围")
 
-    async def qa(self, req: ChatRequest, *, general_question: str | None = None) -> dict:
+    async def qa(
+        self, req: ChatRequest, *, general_question: str | None = None,
+        exam_focus: ExamChapter | ExamPoint | None = None,
+    ) -> dict:
         """Execute one knowledge expert."""
-        return await KnowledgeAgent(self, general_question).execute(req)
+        return await KnowledgeAgent(self, general_question, exam_focus).execute(req)
 
     async def tutor(self, req: ChatRequest) -> dict:
         """Use the same native knowledge expert as the main conversation."""
@@ -75,7 +83,10 @@ class Workflows:
         """Execute one summary specialization of the knowledge tutor."""
         return await SummaryAgent(self).execute(req)
 
-    async def run(self, req: ChatRequest, *, general_question: str | None = None) -> dict:
+    async def run(
+        self, req: ChatRequest, *, general_question: str | None = None,
+        exam_focus: ExamChapter | ExamPoint | None = None,
+    ) -> dict:
         """Dispatch one legacy task without changing its result envelope."""
         task_type = req.taskType
         if task_type == "CHAT":
@@ -86,12 +97,12 @@ class Workflows:
                 req, issues = await PlanResolver(self).independent_school(req)
             result = school_needs_input(issues) if issues else await self.schools(req)
         elif task_type == "KNOWLEDGE_QA":
-            if self.settings.knowledge_web_enabled and not isinstance(req, ConversationRequest):
-                public = public_subquestion(req.userInput or "")
-                if public is not None:
-                    general_question = public.text
-                    req = req.model_copy(update={"userInput": public.text})
-            result = await self.qa(req, general_question=general_question)
+            if not isinstance(req, ConversationRequest) and req.attempt is None:
+                exam_focus = local_exam_focus(req.userInput or "")
+            if exam_focus is not None:
+                result = await self.qa(req, exam_focus=exam_focus)
+            else:
+                result = await self.qa(req, general_question=general_question)
         elif task_type == "WRONG_QUESTION_TUTOR":
             result = await self.tutor(req)
         elif task_type == "PRACTICE_SUMMARY":

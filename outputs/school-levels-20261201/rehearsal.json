@@ -1,0 +1,25 @@
+{
+  "preview": {
+    "database": "kaoyan_dev",
+    "schoolLevelsToChange": 154,
+    "levels": {
+      "普通本科": 140,
+      "双一流": 14
+    }
+  },
+  "applied": false,
+  "restoreDatabase": "kaoyan_realdata_verify_ea070aae5124",
+  "backup": ".cache/school-levels-20261201/operations/tmp9z8po36c/before.sql",
+  "backupSha256": "2f7751486b9904d56a5a4a3bbe2a97b0c8a11979d80980455531c8821c0f5d05",
+  "backupRestoredTables": [
+    "school"
+  ],
+  "staleOldLevelRejected": true,
+  "failureRollbackVerified": true,
+  "schoolsReadBack": 276,
+  "levelsUpdated": 154,
+  "alreadyPopulatedRowsUnchanged": 121,
+  "schoolOtherFieldsUnchanged": true,
+  "dailySchoolUnchanged": true,
+  "manifestSha256": "8614b255f351db0f302247ff655b755c97409273a41446fdd809bc9622a6ec14"
+}

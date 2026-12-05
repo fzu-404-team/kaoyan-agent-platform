@@ -42,6 +42,7 @@ public class ConversationService {
     private final ReferenceSourcePolicy sourcePolicy;
     private final AssistantNavigation navigation;
     private final SchoolCatalogService schoolCatalog;
+    private final ResultResourceLinks resourceLinks;
     private final ExecutorService workers = new ThreadPoolExecutor(4,4,0,TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(16), new ThreadPoolExecutor.AbortPolicy());
     private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
@@ -348,6 +349,7 @@ public class ConversationService {
                 if(SchoolCatalogService.needsPublicSupplement(plan,output)) {
                     supplementPublicSchool(live,planRequest,query,output);
                 }
+                resourceLinks.attachTo(output);
                 authorizeGeneration(owner,context);
                 terminate(live,"SUCCESS",null,output);
                 return;
@@ -425,6 +427,7 @@ public class ConversationService {
                         output.put("standaloneQuery",context.get("userInput"));
                         output.remove("actions"); // Only Java can issue and execute business actions.
                         output.remove("navigation");
+                        resourceLinks.attachTo(output);
                         terminate(live,"SUCCESS",null,output); return;
                     }
                     if("error".equals(event.get("type"))) throw new IOException("upstream_failed");
@@ -475,6 +478,7 @@ public class ConversationService {
                 output.put("outcome","COMPLETED");
                 output.put("explanationMode",result.get("explanationMode"));
                 output.put("references",reply.getReferences());
+                if(result.containsKey("relatedQuestions")) output.put("relatedQuestions",result.get("relatedQuestions"));
                 if(result.get("notice") instanceof String notice && !notice.isBlank()) output.put("notice",notice);
                 else output.remove("notice");
             } else if(result.get("notice") instanceof String notice && !notice.isBlank()) {

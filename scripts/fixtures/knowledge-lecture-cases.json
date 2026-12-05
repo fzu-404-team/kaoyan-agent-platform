@@ -1,0 +1,188 @@
+[
+  {
+    "id": "qa-lecture-process-states",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "阻塞的进程等到磁盘读完成后，为什么先转为就绪？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-process-states"}
+  },
+  {
+    "id": "qa-lecture-fork-exec-wait",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "fork 的返回值怎么区分父子进程？子进程成功 exec 后还会执行原来的代码吗？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-fork-exec-wait"}
+  },
+  {
+    "id": "qa-lecture-semaphore",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "信号量用来控制执行顺序时，初值为什么可以设置为 0，wait 和 post 各做什么？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-semaphore"}
+  },
+  {
+    "id": "qa-lecture-readers-writers",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "读者写者问题为什么要等最后一个读者退出才释放共享资源锁？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-readers-writers"}
+  },
+  {
+    "id": "qa-lecture-deadlock",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "什么是死锁",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-conditions"}
+  },
+  {
+    "id": "qa-lecture-deadlock-prevention",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "统一的加锁顺序通过破坏什么条件来预防死锁？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-prevention"}
+  },
+  {
+    "id": "qa-lecture-deadlock-avoidance",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "死锁避免为什么需要事先知道资源需求？银行家算法属于哪类策略？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-avoidance"}
+  },
+  {
+    "id": "qa-lecture-deadlock-detection",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "死锁检测发现独占锁的等待环后如何解除死锁？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-detection"}
+  },
+  {
+    "id": "qa-lecture-mlfq",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统的多级反馈队列为什么要定期提升低优先级作业？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-mlfq"}
+  },
+  {
+    "id": "qa-lecture-dynamic-partition",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "动态分区分配里，首次适应和邻近适应从空闲表的哪里开始找？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-dynamic-partition"}
+  },
+  {
+    "id": "qa-lecture-fifo-belady",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "FIFO 页面置换为什么增加页框后缺页反而可能变多，Belady 异常指什么？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-fifo-belady"}
+  },
+  {
+    "id": "qa-lecture-symbolic-links",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "为什么目标路径失效后符号链接还会存在？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-symbolic-links"}
+  },
+  {
+    "id": "qa-lecture-dma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统用 DMA 传输设备数据时，处理器和 DMA 控制器各做什么？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-dma"}
+  },
+  {
+    "id": "qa-lecture-asymptotic-time",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "怎么从循环次数估算时间复杂度，为什么每轮把变量翻倍是对数阶？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-asymptotic-time"}
+  },
+  {
+    "id": "qa-lecture-singly-linked",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "为什么单链表插入时先把新节点指向旧后继？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-singly-linked"}
+  },
+  {
+    "id": "qa-lecture-circular-queue",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "循环队列的队首和队尾下标怎么取模，维护 size 时怎样判满和判空？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-circular-queue"}
+  },
+  {
+    "id": "qa-lecture-kmp",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "KMP 模式匹配失配时，如何用前缀和后缀决定 next 跳转？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-kmp"}
+  },
+  {
+    "id": "qa-lecture-tree-from-traversals",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "用前序和中序还原二叉树时，怎么确定前序中左子树的范围？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-tree-from-traversals"}
+  },
+  {
+    "id": "qa-lecture-huffman",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "哈夫曼树每轮挑什么节点合并？怎样从树上得到前缀编码？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-huffman"}
+  },
+  {
+    "id": "qa-lecture-graph-dfs",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "图的深度优先遍历怎么回溯，为什么进入顶点时就要标记访问？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-graph-dfs"}
+  },
+  {
+    "id": "qa-lecture-kruskal",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "Kruskal 构造最小生成树时，为什么要跳过端点已在同一连通分量的边？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-kruskal"}
+  },
+  {
+    "id": "qa-lecture-dijkstra",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "Dijkstra 算法确定最短路径时为什么要求边权非负？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-dijkstra"}
+  },
+  {
+    "id": "qa-lecture-topological-sort",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "有向无环图为什么能用 DFS 顶点完成顺序的逆序做拓扑排序？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-topological-sort"}
+  },
+  {
+    "id": "qa-lecture-hash-linear-probe",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "散列表用线性探测时，删除一个键后为什么不能把桶直接设为空？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-hash-linear-probe"}
+  },
+  {
+    "id": "qa-lecture-heap-sort",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "堆排序把大顶堆的堆顶换到末尾之后，为什么要先缩小有效区间再下沉？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-heap-sort"}
+  },
+  {
+    "id": "qa-lecture-dijkstra-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "Dijkstra 算法，为什么要求边权非负？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-dijkstra"}
+  },
+  {
+    "id": "qa-lecture-mlfq-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "操作系统的多级反馈队列，为什么要定期提升低优先级作业？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-mlfq"}
+  },
+  {
+    "id": "qa-lecture-readers-writers-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "读者写者问题中，为什么要等最后一个读者退出才释放锁？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-readers-writers"}
+  },
+  {
+    "id": "qa-lecture-singly-linked-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "单链表插入时，为什么先把新节点指向旧后继？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-ds-singly-linked"}
+  },
+  {
+    "id": "qa-lecture-deadlock-avoidance-comma",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "银行家算法，怎么判断安全状态？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-deadlock-avoidance"}
+  },
+  {
+    "id": "qa-lecture-mlfq-comma-no-subject",
+    "taskType": "KNOWLEDGE_QA",
+    "userInput": "多级反馈队列，为什么要定期提升低优先级作业？",
+    "expect": {"outcome": "COMPLETED", "referencePrefix": "lecture-os-mlfq"}
+  }
+]

@@ -13,11 +13,27 @@ ROOT = Path(__file__).resolve().parents[1]
 CONCEPTS = ROOT / "kaoyan-agent/knowledge/reviewed-concept-sources.json"
 
 
-def build(base: Path, output_dir: Path) -> Path:
-    """Create a content-addressed corpus while preserving the input release."""
+def build(base: Path, output_dir: Path, concept_paths: list[Path] | None = None) -> Path:
+    """Build from explicit additions, or refresh the built-in concepts in legacy mode."""
     original = json.loads(base.read_text(encoding="utf-8"))
-    concepts = json.loads(CONCEPTS.read_text(encoding="utf-8"))
-    concept_ids = {row["id"] for row in concepts}
+    base_ids = {row["id"] for row in original}
+    concepts = []
+    concept_ids = set()
+    for path in [CONCEPTS] if concept_paths is None else concept_paths:
+        source = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(source, list):
+            raise ValueError(f"{path.name}：概念资料须为 JSON 数组")
+        for index, row in enumerate(source, 1):
+            if (not isinstance(row, dict) or row.get("reviewStatus") != "verified"
+                    or row.get("domain") != "knowledge"):
+                raise ValueError(f"{path.name} 第 {index} 条须为 verified 的 knowledge 资料")
+            identifier = row.get("id")
+            if not isinstance(identifier, str) or not identifier.strip():
+                raise ValueError(f"{path.name} 第 {index} 条缺少有效 id")
+            if identifier in concept_ids or (concept_paths is not None and identifier in base_ids):
+                raise ValueError(f"{path.name}：资料 id 重复：{identifier}")
+            concept_ids.add(identifier)
+            concepts.append(row)
     records = []
     for row in original:
         host = (urlsplit(row["url"]).hostname or "").rstrip(".")
@@ -52,8 +68,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
+    parser.add_argument(
+        "--concepts", action="append", type=Path,
+        help="追加已批准的概念 JSON，可重复传入且禁止重复 id；省略时刷新内置概念",
+    )
     args = parser.parse_args()
-    print(build(args.base, args.out_dir).resolve())
+    try:
+        print(build(args.base, args.out_dir, args.concepts).resolve())
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

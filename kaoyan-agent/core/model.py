@@ -1,10 +1,14 @@
 """Asynchronous HelloAgentsLLM extension with no retries or provider logging."""
 
 import asyncio
+import hashlib
 import json
 import logging
+from collections import OrderedDict
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import aclosing
+from copy import deepcopy
+from time import monotonic
 from typing import Any, TypeVar
 
 from openai import AsyncOpenAI
@@ -31,10 +35,12 @@ from core.runtime import (
 from core.streaming import parse_result, partial_json, project
 from core.web_evidence import WebKnowledgeAnswer, verified_web_answer
 from prompts import get
+from retrieval import Corpus
 from schemas import GeneralKnowledgeAnswer
 from source_policy import ReferenceSourcePolicy
 
 T = TypeVar("T", bound=BaseModel)
+KNOWLEDGE_WEB_CACHE_CAPACITY = 256
 for logger_name in ("openai", "httpx", "httpcore"):
     logging.getLogger(logger_name).setLevel(logging.WARNING)
 
@@ -146,9 +152,13 @@ class ModelClient:
         self,
         settings: Settings,
         client_factory: Callable[..., AsyncOpenAI] | None = None,
+        *,
+        corpus: Corpus | None = None,
+        clock: Callable[[], float] = monotonic,
     ) -> None:
         """Keep configuration and lazy transport ownership at application scope."""
         self.settings = settings
+        self._corpus = corpus
         self.client = None
         self.client_factory = client_factory or AsyncOpenAI
         self.budget = ModelBudget()
@@ -156,6 +166,8 @@ class ModelClient:
             ReferenceSourcePolicy(settings.RAG_SOURCE_POLICY_FILE)
             if settings.knowledge_web_enabled else None
         )
+        self._clock = clock
+        self._knowledge_web_cache: OrderedDict[str, tuple[float, WebKnowledgeAnswer]] = OrderedDict()
 
     async def generate(
         self, instruction: str, payload: dict, schema: type[T], router: bool = False
@@ -174,11 +186,11 @@ class ModelClient:
         return await self._generate_result(model, prepared.messages, schema, router, options)
 
     async def generate_web_answer(self, question: PublicQuestion) -> WebKnowledgeAnswer:
-        """Make one non-thinking search-enabled request to the configured provider."""
+        """Return a checked cached answer or make one search-enabled request."""
         if (not self.settings.LLM_ENABLED or self.web_source_policy is None
                 or not step_model_allowed.get()):
             raise ModelUnavailable("web_search_disabled")
-        approved = project_web_question(question)
+        approved = project_web_question(question, corpus=self._corpus)
         if approved is None:
             raise ModelUnavailable("web_question_not_public")
         question = approved
@@ -200,6 +212,15 @@ class ModelClient:
             )
             if hosts:
                 instruction += "\n先把搜索限定在这些学校官网域名：" + "、".join(hosts)
+        cache_key = None
+        cache_ttl = self.settings.KNOWLEDGE_WEB_CACHE_TTL_SECONDS
+        if question.kind == "knowledge" and cache_ttl > 0:
+            cache_input = json.dumps((question.text, instruction, self.settings.LLM_MODEL_MAIN), ensure_ascii=False)
+            cache_key = hashlib.sha256(cache_input.encode()).hexdigest()
+            cached = self._knowledge_web_cache.pop(cache_key, None)
+            if cached is not None and self._clock() < cached[0]:
+                self._knowledge_web_cache[cache_key] = cached
+                return deepcopy(cached[1])
         prepared = AuthorizedContextBuilder(self.settings.MODEL_INPUT_TOKENS).prepare(
             instruction, {"input": question.text},
         )
@@ -213,7 +234,13 @@ class ModelClient:
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise InvalidModelOutput("web_answer_incomplete")
-        return verified_web_answer(choice.message.model_dump(), self.web_source_policy, question)
+        answer = verified_web_answer(choice.message.model_dump(), self.web_source_policy, question)
+        if cache_key is not None:
+            self._knowledge_web_cache[cache_key] = (self._clock() + cache_ttl, deepcopy(answer))
+            self._knowledge_web_cache.move_to_end(cache_key)
+            if len(self._knowledge_web_cache) > KNOWLEDGE_WEB_CACHE_CAPACITY:
+                self._knowledge_web_cache.popitem(last=False)
+        return answer
 
     def _begin_attempt(self, output_limit: int, router: bool = False) -> tuple[AsyncHelloAgentsLLM, float]:
         # Only after preflight, immediately before opening the SDK request, do

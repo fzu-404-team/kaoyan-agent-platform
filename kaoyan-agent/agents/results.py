@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.errors import FallbackReason
 from grounding import aggregate
-from schemas import ExpertName, Reference, StrictModel, StudyPlan, TaskType
+from schemas import RELATED_QUESTION_LIMIT, ExpertName, Reference, RelatedQuestion, StrictModel, StudyPlan, TaskType
 
 
 def check_fallback_reason(mode: str, reason: str | None) -> None:
@@ -28,6 +28,7 @@ class ExpertResult(BaseModel):
     references: list[Reference] = Field(max_length=20)
     resolvedTaskType: TaskType
     releaseId: str
+    relatedQuestions: list[RelatedQuestion] | None = Field(default=None, max_length=RELATED_QUESTION_LIMIT)
     clarificationOptions: list["ClarificationOption"] | None = Field(default=None, max_length=3)
 
     @model_validator(mode="after")
@@ -84,6 +85,7 @@ EXPERT_FIELDS: Mapping[ExpertName, tuple[str, ...]] = {
         "admissionLinks",
     ),
     "KNOWLEDGE": (
+        "relatedQuestions",
         "recordId",
         "standardAnswer",
         "userAnswer",

@@ -1,4 +1,4 @@
-"""Fixed stdio entrypoint exposing only the existing reviewed knowledge search."""
+"""Fixed stdio entrypoint exposing reviewed knowledge and question-stem search."""
 
 import asyncio
 import json
@@ -20,7 +20,7 @@ from core.mcp_contract import (
     output_schema,
 )
 from retrieval import Corpus, Retriever
-from tools.knowledge import KnowledgeSearchTool, SearchParameters
+from tools.knowledge import KnowledgeSearchTool, McpSearchParameters, QuestionStemSearchTool, SearchParameters
 
 
 async def serve(config: RetrievalConfig) -> None:
@@ -28,6 +28,7 @@ async def serve(config: RetrievalConfig) -> None:
     corpus = Corpus(config.RAG_DATA, config.RAG_SOURCE_POLICY_FILE)
     retriever = Retriever(config, corpus, local_files_only=True)
     tool = KnowledgeSearchTool(retriever)
+    tools = {"knowledge": tool, "question": QuestionStemSearchTool(retriever)}
     server = Server("kaoyan-reviewed-knowledge")
     workers = ThreadPoolExecutor(max_workers=2, thread_name_prefix="mcp-retrieval")
 
@@ -37,7 +38,7 @@ async def serve(config: RetrievalConfig) -> None:
         return [types.Tool(
             name=TOOL_NAME,
             description=tool.description,
-            inputSchema=input_schema(),
+            inputSchema=input_schema(allow_questions=corpus.has_question_stems),
             outputSchema=output_schema(),
             annotations=types.ToolAnnotations(
                 readOnlyHint=True,
@@ -53,14 +54,19 @@ async def serve(config: RetrievalConfig) -> None:
         if name != TOOL_NAME:
             raise ValueError("MCP_UNKNOWN_TOOL")
         try:
-            parameters = SearchParameters.model_validate(arguments)
+            if corpus.has_question_stems:
+                parameters = McpSearchParameters.model_validate(arguments)
+                selected_tool = tools[parameters.domain]
+            else:
+                parameters = SearchParameters.model_validate(arguments)
+                selected_tool = tool
         except ValidationError:
             raise ValueError("MCP_INVALID_ARGUMENTS") from None
         try:
             # Cancelling a queued Future stops it; an already-running read may
             # finish in its worker. The pool still caps live reads at two.
             encoded = await asyncio.get_running_loop().run_in_executor(
-                workers, tool.run, parameters.model_dump()
+                workers, selected_tool.run, parameters.model_dump(exclude={"domain"})
             )
             result = KnowledgeResult(
                 releaseId=corpus.release_id,

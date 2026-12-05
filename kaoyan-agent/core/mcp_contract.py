@@ -9,7 +9,7 @@ from config import Settings
 from core.payload import checked_size
 from retrieval import Document
 from schemas import StrictModel
-from tools.knowledge import SearchParameters
+from tools.knowledge import McpSearchParameters, SearchParameters
 
 TOOL_NAME = "retrieve_knowledge"
 CALL_TIMEOUT = 5.0
@@ -48,9 +48,10 @@ class KnowledgeResult(StrictModel):
     documents: list[Document] = Field(max_length=5)
 
 
-def input_schema() -> dict[str, object]:
-    """Return the existing Pydantic tool parameters as a complete JSON Schema."""
-    return SearchParameters.model_json_schema()
+def input_schema(*, allow_questions: bool = False) -> dict[str, object]:
+    """Describe the original scope or the question-enabled release's fixed scopes."""
+    parameters = McpSearchParameters if allow_questions else SearchParameters
+    return parameters.model_json_schema()
 
 
 def output_schema() -> dict[str, object]:

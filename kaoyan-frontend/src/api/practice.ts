@@ -1,6 +1,6 @@
 ﻿import request from './request'
 
-import type { PracticeRecord } from '@/types/api'
+import type { PracticeRecord, Task } from '@/types/api'
 
 export interface AnswerResult {
   recordId?: number
@@ -62,4 +62,4 @@ export const getReviewPage = (sessionId: string, params: { pageNum: number; page
   request.get<unknown, { total: number; list: ReviewRecord[] }>(`/practice/sessions/${sessionId}/review`, { params })
 
 export const triggerAiSummary = (sessionId: string) =>
-  request.post<unknown, any>(`/practice/sessions/${sessionId}/ai-summary`)
+  request.post<unknown, Task>(`/practice/sessions/${sessionId}/ai-summary`)

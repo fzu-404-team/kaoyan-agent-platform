@@ -178,6 +178,39 @@ def test_full_terms_and_explicit_subjects_win(text, subject):
     assert subject_terms(text)[0] == subject
 
 
+@pytest.mark.parametrize(("text", "subject", "anchors"), [
+    ("多级反馈队列为什么要定期提升低优先级作业？", "操作系统", ("多级反馈队列",)),
+    ("就绪队列中的作业", "操作系统", ("就绪队列",)),
+    ("资源分配图中存在环路", "操作系统", ("资源分配图",)),
+    ("位示图记录空闲块", "操作系统", ("位示图",)),
+    ("单级页表和缓存的访问时间", None, ("页表", "缓存")),
+    ("段页式系统的TLB缓存", None, ("段页式", "缓存")),
+    ("页式存储管理如何用位图", None, ("页式存储管理", "图")),
+    ("动态分区存储管理如何利用主存", None, ("动态分区存储管理", "主存")),
+    ("二级分页的主存按字节编址", None, ("二级分页", "主存")),
+    ("段表的作用", "操作系统", ("段表",)),
+    ("磁盘块读入主存缓冲区", None, ("磁盘块", "主存")),
+    ("指令如何从用户态进入内核态", None, ("用户态", "内核态", "指令")),
+    ("系统调用如何查找文件", None, ("系统调用", "查找")),
+    ("数据通路由哪些元件组成", "计算机组成原理", ("数据通路",)),
+    ("本地域名服务器无缓存", None, ("域名服务器", "缓存")),
+    ("协议栈", "计算机网络", ("协议栈",)),
+    ("队列", "数据结构", ("队列",)),
+    ("栈", "数据结构", ("栈",)),
+    ("图的排序与查找", "数据结构", ("排序", "查找", "图")),
+    ("散列", "数据结构", ("散列",)),
+    ("指令与缓存", "计算机组成原理", ("指令", "缓存")),
+    ("采用页式虚拟存储管理时，执行指令如何访问存储单元", "计算机组成原理", ("指令",)),
+    ("采用页式虚拟存储管理时，主存如何编址", "计算机组成原理", ("主存",)),
+    ("调度", "操作系统", ("调度",)),
+])
+def test_subject_terms_preserve_full_cross_subject_hints(
+    text: str, subject: str | None, anchors: tuple[str, ...],
+) -> None:
+    """Check specific hints, mixed subjects, and the original standalone hints."""
+    assert subject_terms(text) == (subject, anchors)
+
+
 @pytest.mark.asyncio
 async def test_chunks_sharing_only_weak_words_are_not_answers():
     # The demo corpus has a deque/stack chunk and a TCP chunk, neither about "协议栈".

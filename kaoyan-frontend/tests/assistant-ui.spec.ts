@@ -51,7 +51,7 @@ test('conversation rows stay equal, truncate titles and preserve accessible sele
   await page.screenshot({ path: info.outputPath('conversation-titles.png'), fullPage: true, animations: 'disabled' })
 })
 
-test('chat and saved history hide internal metadata while retaining attempts and hiding sources', async ({ page }, info) => {
+test('chat and saved history retain attempts and show collapsed sources without internal metadata', async ({ page }, info) => {
   const attempts = [
     { taskId: 'internal-failed-id', attemptNo: 1, status: 'FAILED', version: 1, errorMessage: '本次生成失败，请重试' },
     { taskId: 'internal-cancelled-id', attemptNo: 2, status: 'CANCELLED', version: 2 },
@@ -71,9 +71,11 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await expect(page.getByText('已停止生成', { exact: true })).toBeVisible()
   const messages = page.locator('.messages')
   await expect(messages.getByText(result.answer, { exact: true })).toBeVisible()
+  await expect(messages.getByRole('navigation', { name: '相关页面' })).toHaveCount(0)
   await expect(messages.getByRole('link', { name: source.title })).toHaveCount(0)
   await expect(messages).not.toContainText(source.version)
-  await expect(messages).not.toContainText(source.locator)
+  await expect(messages.getByText('依据来源（1）', { exact: true })).toBeVisible()
+  await expect(messages.getByText(source.locator, { exact: true })).not.toBeVisible()
   await expect(messages).not.toContainText(/尝试\s*\d|任务编号|rag-v1-|已完成|AI解释|规则 \/ 来源摘要|internal-.*-id/)
   await expect(messages.locator('.meta')).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('simplified-results.png'), fullPage: true, animations: 'disabled' })
@@ -81,8 +83,66 @@ test('chat and saved history hide internal metadata while retaining attempts and
   await page.getByRole('button', { name: '查看', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: '历史结果' })
   await expect(dialog).toContainText(result.answer)
+  await expect(dialog.getByRole('navigation', { name: '相关页面' })).toHaveCount(0)
+  await dialog.getByText('依据来源（1）', { exact: true }).click()
+  await expect(dialog.getByText(source.title, { exact: true })).toBeVisible()
+  await expect(dialog.getByText(source.locator, { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: source.title })).toHaveCount(0)
   await expect(dialog).not.toContainText(source.version)
   await expect(dialog).not.toContainText(/任务编号|rag-v1-|已完成|AI解释|internal-success-id/)
+})
+
+test('saved resource links use internal pages and exact candidate names', async ({ page }) => {
+  const candidate = {
+    programId: 'program-one', school: '南京审计大学', college: '计算机学院', major: '计算机科学与技术',
+    majorCode: '081200', year: 2027, degreeType: 'academic', region: '江苏', studyMode: 'full_time',
+    examSubjects: ['408'], matchedConditions: [], pendingChecks: [], sourceIds: [], explanation: '',
+  }
+  const resultPayload = {
+    ...result, resolvedTaskType: 'CHAT',
+    candidates: [candidate, { ...candidate, programId: 'program-two', school: '南京审计大学（分校）' }],
+    resourceLinks: [
+      { type: 'document', id: 18, title: '队列讲义' },
+      { type: 'question', id: '19', title: '循环队列' },
+      { type: 'school', id: '20', title: candidate.school },
+      { type: 'school', id: 0, title: '无效院校' },
+      { type: 'school', id: '../documents', title: '非法路径' },
+    ],
+  }
+  const question = {
+    id: 19, subject: '数据结构', content: '循环队列如何区分队空与队满？',
+    optionA: '选项一', optionB: '选项二', optionC: '选项三', optionD: '选项四',
+    answer: 'B', analysis: '这是一段不应显示的解析。',
+  }
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname
+    const data = path.endsWith('/users/me') ? user
+      : path === '/api/tasks' ? { total: 1, list: [{ id: 'linked-task', taskType: 'CHAT', status: 'SUCCESS', resultPayload }] }
+      : path === '/api/questions/19' ? question : { list: [], total: 0 }
+    await route.fulfill({ json: { code: 0, message: 'ok', data } })
+  })
+  await page.goto('/tasks/history')
+  await page.getByRole('button', { name: '查看', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: '历史结果' })
+  const links = dialog.getByRole('navigation', { name: '相关页面' })
+  await expect(links.getByRole('link')).toHaveCount(3)
+  await expect(links.getByRole('link', { name: '在备考资料中查看《队列讲义》', exact: true })).toHaveAttribute('href', '/documents?documentId=18')
+  const questionLink = links.getByRole('link', { name: '在题库中查看：循环队列', exact: true })
+  await expect(questionLink).toHaveAttribute('href', '/practice?questionId=19')
+  await expect(links.getByRole('link', { name: '查看院校详情：南京审计大学', exact: true })).toHaveAttribute('href', '/schools/20')
+  const cards = dialog.locator('.program')
+  await expect(cards.filter({ has: page.getByRole('heading', { name: candidate.school, exact: true }) })
+    .getByRole('link', { name: '院校详情', exact: true })).toHaveAttribute('href', '/schools/20')
+  await expect(cards.filter({ has: page.getByRole('heading', { name: '南京审计大学（分校）', exact: true }) })
+    .getByRole('link', { name: '院校详情', exact: true })).toHaveCount(0)
+  await expect(dialog.getByText(source.locator, { exact: true })).not.toBeVisible()
+  await questionLink.click()
+  await expect(page).toHaveURL('/practice?questionId=19')
+  const preview = page.getByRole('dialog', { name: '题目（未作答不展示答案）' })
+  await expect(preview).toContainText(question.content)
+  await expect(preview).toContainText(question.optionD)
+  await expect(preview).not.toContainText(question.analysis)
+  await expect(preview).not.toContainText(/答案\s*[：:]\s*B/)
 })
 
 for (const scenario of [
@@ -104,18 +164,22 @@ for (const scenario of [
   })
 }
 
-test('knowledge answers hide all evidence and keep the actual answer and fallback notice', async ({ page }) => {
+test('knowledge answers show deduplicated sources and link only valid HTTPS web sources', async ({ page }) => {
   const standard = {
     ...source, id: 'web-rfc', title: '【IETF 官方标准 · 联网来源】RFC 9293',
     url: 'https://www.rfc-editor.org/rfc/rfc9293.html', version: 'live-web', excerpt: '检索摘要明细'
   }
   const old = { ...source, id: 'stats408-example', title: '无关考情标题', url: 'https://www.408os.cn/analysis' }
+  const insecure = { ...standard, id: 'insecure', title: '仅 HTTP 的来源', url: 'http://www.rfc-editor.org/' }
+  const malformed = { ...standard, id: 'malformed', title: '无效地址的来源', url: 'https://' }
   const results = [
     { ...result, outcome: 'COMPLETED', resolvedTaskType: 'KNOWLEDGE_QA', explanationMode: 'fallback',
       answer: '以下为来源摘要：\n无关考情正文', references: [old], notice: '旧引用校验未通过，已保留来源摘要。' },
     { ...result, outcome: 'COMPLETED', resolvedTaskType: 'KNOWLEDGE_QA', explanationMode: 'fallback',
       answer: '本地资料覆盖不足，已降级为联网解答。\n\n客户端发送 SYN，服务端回复 SYN+ACK，客户端再回 ACK。',
-      references: [standard, old], citationSupport: { status: 'SUPPORTED', checked: 1, supported: 1, ratio: 1 } },
+      references: [standard, old],
+      sections: [{ agent: 'KNOWLEDGE', outcome: 'COMPLETED', explanationMode: 'fallback', references: [standard, insecure, malformed] }],
+      citationSupport: { status: 'SUPPORTED', checked: 1, supported: 1, ratio: 1 } },
     { ...result, outcome: 'COMPLETED', resolvedTaskType: 'CHAT', explanationMode: 'fallback',
       answer: '已联网补查。招生简章已发布。', references: [standard], notice: undefined }
   ]
@@ -134,8 +198,20 @@ test('knowledge answers hide all evidence and keep the actual answer and fallbac
   await expect(page.getByText('客户端发送 SYN，服务端回复 SYN+ACK，客户端再回 ACK。')).toBeVisible()
   await expect(page.getByText('已联网补查。招生简章已发布。')).toBeVisible()
   await expect(page.getByText('AI解释暂不可用，已保留资料与规则结果。')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: standard.title })).toHaveCount(0)
+  const sources = page.locator('details').filter({ has: page.getByText('依据来源（4）', { exact: true }) })
+  const webLink = sources.getByRole('link', { name: /RFC 9293/ })
+  await expect(webLink).toHaveCount(0)
+  await sources.locator('summary').click()
+  await expect(webLink).toBeVisible()
+  await expect(webLink).toHaveAttribute('href', standard.url)
+  await expect(webLink).toHaveAttribute('target', '_blank')
+  await expect(webLink).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(sources.getByText('联网来源', { exact: true })).toHaveCount(3)
+  for (const item of [old, insecure, malformed]) {
+    await expect(sources.getByText(item.title, { exact: true })).toBeVisible()
+    await expect(sources.getByRole('link', { name: item.title })).toHaveCount(0)
+  }
   await expect(page.getByText(/查看依据|学习依据|逐条结论/)).toHaveCount(0)
   await expect(page.locator('a[href*="408os.cn"]')).toHaveCount(0)
-  await expect(page.locator('.messages')).not.toContainText(/无关考情标题|无关考情正文|检索摘要明细|引用支持度/)
+  await expect(page.locator('.messages')).not.toContainText(/无关考情正文|检索摘要明细|引用支持度/)
 })

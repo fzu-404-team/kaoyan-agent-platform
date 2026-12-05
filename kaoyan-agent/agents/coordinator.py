@@ -9,6 +9,7 @@ from time import monotonic
 from agents.base import StructuredAgent
 from agents.clarification import clarification_options
 from agents.guidance import GENERIC_CLARIFICATION, bare_school, bare_school_message, clarification_with_example
+from agents.knowledge import contains_question_answer, local_exam_focus
 from agents.results import ExpertSection, StepContext, contribute, finalize_result
 from core.errors import MODEL_FAILURES, InvalidModelOutput, failure_reason
 from agents.resolver import PlanResolver, validate_plan
@@ -197,7 +198,6 @@ class ConversationCoordinator(StructuredAgent):
     ) -> dict:
         """Schedule ready experts while keeping display order and model priority stable."""
         original = req.userInput
-        public = public_subquestion(original) if self.settings.knowledge_web_enabled and req.attempt is None else None
         self.base(req, resolution)
         sink = stream_sink.get()
         allowance = CallBudget(EXPERT_MODEL_LIMIT)
@@ -229,11 +229,15 @@ class ConversationCoordinator(StructuredAgent):
         async def execute(step: ExpertStep, completed: dict[str, dict]) -> dict:
             if sink:
                 await sink({"type": "stage", "stage": "正在处理" + labels[step.agent]})
-            step_request = req.model_copy(update={"userInput": original}) if step.agent == "SCHOOL" else req
-            if step.agent == "KNOWLEDGE" and public:
-                step_request = req.model_copy(update={"userInput": public.text})
-                return await self._execute_step(step_request, resolution, step, completed, public.text)
-            return await self._execute_step(step_request, resolution, step, completed)
+            if step.agent == "SCHOOL":
+                return await self._execute_step(
+                    req.model_copy(update={"userInput": original}), resolution, step, completed,
+                )
+            # Local retrieval keeps the history-resolved standaloneQuery; only the
+            # literal current turn may be considered for a web search.
+            if step.agent == "KNOWLEDGE" and self.settings.knowledge_web_enabled:
+                return await self._execute_step(req, resolution, step, completed, original)
+            return await self._execute_step(req, resolution, step, completed)
 
         reasons: dict[str, str] = {}
         try:
@@ -331,6 +335,8 @@ class ConversationCoordinator(StructuredAgent):
                         ),
                         timeout=self.settings.CONVERSATION_SUMMARY_TIMEOUT,
                     )
+                if result.get("relatedQuestions") and contains_question_answer(answer.answer):
+                    raise InvalidModelOutput("question_answer_in_summary")
                 ids = set(answer.sourceIds)
                 if not ids <= set(references):
                     raise InvalidModelOutput("unknown_source")
@@ -373,7 +379,7 @@ class ConversationCoordinator(StructuredAgent):
         resolution: ConversationResolution,
         step: ExpertStep,
         completed: dict[str, dict],
-        public_text: str | None = None,
+        general_question: str | None = None,
     ) -> dict:
         """Pass a private request copy and only explicitly declared typed inputs."""
         token = stream_sink.set(None)
@@ -396,7 +402,7 @@ class ConversationCoordinator(StructuredAgent):
                     if child_req.attempt is not None
                     else "KNOWLEDGE_QA"
                 )
-                return await self.engine.run(child_req, general_question=public_text)
+                return await self.engine.run(child_req, general_question=general_question)
             if step.agent == "NOTE":
                 document_intent = local_document_plan(req.userInput, req.pageContext, req.document is not None)
                 child_plan.action = document_intent.action if document_intent is not None else (
@@ -468,9 +474,19 @@ class ConversationCoordinator(StructuredAgent):
         """Delegate the existing answer branch and preserve its result contract."""
         req, resolution = state
         original = req.userInput
+        if (resolution.action == "KNOWLEDGE_QA" and not resolution.clarification
+                and original == resolution.standaloneQuery and req.attempt is None
+                and (focus := local_exam_focus(original)) is not None):
+            conditions = self.base(req, resolution)
+            result = await self.engine.run(
+                req.model_copy(update={"taskType": "KNOWLEDGE_QA"}), exam_focus=focus,
+            )
+            result.update(conditions=conditions, standaloneQuery=resolution.standaloneQuery)
+            return self.finish(result, resolution)
         public = (
             public_subquestion(original)
-            if self.settings.knowledge_web_enabled and original == resolution.standaloneQuery else None
+            if (resolution.action == "SCHOOL_LOOKUP" and self.settings.knowledge_web_enabled
+                and original == resolution.standaloneQuery) else None
         )
         conditions = self.base(req, resolution)
         if (
@@ -516,10 +532,7 @@ class ConversationCoordinator(StructuredAgent):
                 else "CHAT"
             )
             if req.taskType == "KNOWLEDGE_QA" and original == resolution.standaloneQuery:
-                question = public.text if public else original
-                result = await self.engine.run(
-                    req.model_copy(update={"userInput": question}), general_question=question,
-                )
+                result = await self.engine.run(req, general_question=original)
             else:
                 result = await self.engine.run(req)
         result.update(conditions=conditions, standaloneQuery=resolution.standaloneQuery)

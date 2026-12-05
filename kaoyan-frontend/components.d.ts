@@ -73,6 +73,7 @@ declare module 'vue' {
     SchoolMetric: typeof import('./src/components/SchoolMetric.vue')['default']
     SchoolScoreTable: typeof import('./src/components/SchoolScoreTable.vue')['default']
     SubjectCards: typeof import('./src/components/learning-profile/SubjectCards.vue')['default']
+    TaskReferencesView: typeof import('./src/components/TaskReferencesView.vue')['default']
     TaskResultView: typeof import('./src/components/TaskResultView.vue')['default']
     WeakPointRanking: typeof import('./src/components/learning-profile/WeakPointRanking.vue')['default']
     WrongQuestionTutor: typeof import('./src/components/WrongQuestionTutor.vue')['default']

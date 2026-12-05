@@ -109,6 +109,13 @@ class AuthorizedContextBuilder(ContextBuilder):
 
         if fits():
             return wire_json(messages)
+        stems = payload.get("relatedQuestionStems", [])
+        while stems:
+            stems.pop()
+            if not stems:
+                payload.pop("relatedQuestionStems")
+            if fits():
+                return wire_json(messages)
         payload["contextNotice"] = "上下文为本轮授权节选；未展示明细不代表不存在，统计总量与样本口径保持原值。"
         history = payload.get("messages", [])
         while not fits() and history:

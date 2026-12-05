@@ -10,6 +10,7 @@ TaskType = Literal[
     "WRONG_QUESTION_TUTOR",
 ]
 PrivacyScope = Literal["wrong", "favorite", "stats", "profile", "document"]
+RELATED_QUESTION_LIMIT = 2
 
 
 class StrictModel(BaseModel):
@@ -190,6 +191,14 @@ class Reference(StrictModel):
     version: str
     retrievedAt: str
     excerpt: str
+
+
+class RelatedQuestion(StrictModel):
+    """Identify a retrieved question version for the business service to recheck."""
+
+    questionId: int = Field(gt=0, strict=True)
+    version: int = Field(gt=0, strict=True)
+    title: str = Field(min_length=1)
 
 
 class ChatResponse(StrictModel):

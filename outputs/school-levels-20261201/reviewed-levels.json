@@ -1,0 +1,5420 @@
+[
+  {
+    "schoolId": 128,
+    "name": "三峡大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：三峡大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：三峡大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：三峡大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142011075，办学层次为本科。逐校定位：三峡大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 129,
+    "name": "上海师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：上海师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "上海市主管，学校标识码4131010270，办学层次为本科。逐校定位：上海师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 130,
+    "name": "上海应用技术大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海应用技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海应用技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：上海应用技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "上海市主管，学校标识码4131010259，办学层次为本科。逐校定位：上海应用技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 131,
+    "name": "上海理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：上海理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：上海理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "上海市主管，学校标识码4131010252，办学层次为本科。逐校定位：上海理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 132,
+    "name": "东北电力大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：东北电力大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：东北电力大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：东北电力大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "吉林省主管，学校标识码4122010188，办学层次为本科。逐校定位：东北电力大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 133,
+    "name": "东北石油大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：东北石油大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：东北石油大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：东北石油大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "黑龙江省主管，学校标识码4123010220，办学层次为本科。逐校定位：东北石油大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 134,
+    "name": "中北大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山西省主管，学校标识码4114010110，办学层次为本科。逐校定位：中北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 135,
+    "name": "中南民族大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "国家民委主管，学校标识码4142010524，办学层次为本科。逐校定位：中南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 136,
+    "name": "中原工学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中原工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中原工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中原工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010465，办学层次为本科。逐校定位：中原工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 137,
+    "name": "中国民用航空飞行学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国民用航空飞行学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国民用航空飞行学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中国民用航空飞行学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "交通运输部（中国民用航空局）主管，学校标识码4151010624，办学层次为本科。逐校定位：中国民用航空飞行学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 138,
+    "name": "中国民航大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国民航大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国民航大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中国民航大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "交通运输部（中国民用航空局）主管，学校标识码4112010059，办学层次为本科。逐校定位：中国民航大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 139,
+    "name": "中国计量大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国计量大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：中国计量大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：中国计量大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010356，办学层次为本科。逐校定位：中国计量大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 140,
+    "name": "临沂大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：临沂大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：临沂大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：临沂大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010452，办学层次为本科。逐校定位：临沂大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 141,
+    "name": "云南师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：云南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "云南省主管，学校标识码4153010681，办学层次为本科。逐校定位：云南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 142,
+    "name": "云南警官学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南警官学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南警官学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：云南警官学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "云南省主管，学校标识码4153011392，办学层次为本科。逐校定位：云南警官学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 143,
+    "name": "云南财经大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：云南财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：云南财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "云南省主管，学校标识码4153010689，办学层次为本科。逐校定位：云南财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 144,
+    "name": "仲恺农业工程学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：仲恺农业工程学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：仲恺农业工程学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：仲恺农业工程学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144011347，办学层次为本科。逐校定位：仲恺农业工程学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 145,
+    "name": "佛山大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：佛山大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：佛山大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：佛山大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144011847，办学层次为本科。逐校定位：佛山大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 146,
+    "name": "信阳师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：信阳师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：信阳师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：信阳师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010477，办学层次为本科。逐校定位：信阳师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 147,
+    "name": "兰州理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：兰州理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：兰州理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：兰州理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "甘肃省主管，学校标识码4162010731，办学层次为本科。逐校定位：兰州理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 148,
+    "name": "内蒙古工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：内蒙古工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：内蒙古工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：内蒙古工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "内蒙古自治区主管，学校标识码4115010128，办学层次为本科。逐校定位：内蒙古工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 149,
+    "name": "内蒙古科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：内蒙古科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：内蒙古科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：内蒙古科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "内蒙古自治区主管，学校标识码4115010127，办学层次为本科。逐校定位：内蒙古科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 150,
+    "name": "北京信息科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京信息科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京信息科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北京信息科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "北京市主管，学校标识码4111011232，办学层次为本科。逐校定位：北京信息科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 151,
+    "name": "北京协和医学院",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。2022年国家双一流名单将北京协和医学院单列，按该招生主体核对层次。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第2页，逐校定位：北京协和医学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 152,
+    "name": "北京工商大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北京工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "北京市主管，学校标识码4111010011，办学层次为本科。逐校定位：北京工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 153,
+    "name": "北京建筑大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北京建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "北京市主管，学校标识码4111010016，办学层次为本科。逐校定位：北京建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 154,
+    "name": "北京电子科技学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京电子科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京电子科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北京电子科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "中央办公厅主管，学校标识码4111010018，办学层次为本科。逐校定位：北京电子科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 155,
+    "name": "北京语言大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京语言大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北京语言大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北京语言大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "教育部主管，学校标识码4111010032，办学层次为本科。逐校定位：北京语言大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 156,
+    "name": "北方工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北方工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北方工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北方工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "北京市主管，学校标识码4111010009，办学层次为本科。逐校定位：北方工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 157,
+    "name": "北方民族大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北方民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：北方民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：北方民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "国家民委主管，学校标识码4164011407，办学层次为本科。逐校定位：北方民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 158,
+    "name": "华东交通大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华东交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华东交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：华东交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江西省主管，学校标识码4136010404，办学层次为本科。逐校定位：华东交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 159,
+    "name": "华侨大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华侨大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华侨大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：华侨大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "中央统战部主管，学校标识码4135010385，办学层次为本科。逐校定位：华侨大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 160,
+    "name": "华北理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华北理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：华北理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：华北理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010081，办学层次为本科。逐校定位：华北理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 162,
+    "name": "华南农业大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第7页，逐校定位：华南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 163,
+    "name": "南京中医药大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第5页，逐校定位：南京中医药大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 164,
+    "name": "南京信息工程大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第5页，逐校定位：南京信息工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 165,
+    "name": "南京晓庄学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南京晓庄学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南京晓庄学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：南京晓庄学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132011460，办学层次为本科。逐校定位：南京晓庄学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 166,
+    "name": "南京林业大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第5页，逐校定位：南京林业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 167,
+    "name": "南京邮电大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第5页，逐校定位：南京邮电大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 168,
+    "name": "南华大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：南华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖南省主管，学校标识码4143010555，办学层次为本科。逐校定位：南华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 169,
+    "name": "南方科技大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第9页，逐校定位：南方科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 170,
+    "name": "南昌航空大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南昌航空大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南昌航空大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：南昌航空大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江西省主管，学校标识码4136010406，办学层次为本科。逐校定位：南昌航空大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 171,
+    "name": "南通大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：南通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010304，办学层次为本科。逐校定位：南通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 172,
+    "name": "南阳师范学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：南阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：南阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010481，办学层次为本科。逐校定位：南阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 173,
+    "name": "厦门理工学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：厦门理工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：厦门理工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：厦门理工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "福建省主管，学校标识码4135011062，办学层次为本科。逐校定位：厦门理工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 174,
+    "name": "吉首大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：吉首大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：吉首大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：吉首大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖南省主管，学校标识码4143010531，办学层次为本科。逐校定位：吉首大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 175,
+    "name": "哈尔滨师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：哈尔滨师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：哈尔滨师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：哈尔滨师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "黑龙江省主管，学校标识码4123010231，办学层次为本科。逐校定位：哈尔滨师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 176,
+    "name": "哈尔滨理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：哈尔滨理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：哈尔滨理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：哈尔滨理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "黑龙江省主管，学校标识码4123010214，办学层次为本科。逐校定位：哈尔滨理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 177,
+    "name": "嘉兴大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：嘉兴大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：嘉兴大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：嘉兴大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010354，办学层次为本科。逐校定位：嘉兴大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 178,
+    "name": "四川轻化工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：四川轻化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：四川轻化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：四川轻化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "四川省主管，学校标识码4151010622，办学层次为本科。逐校定位：四川轻化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 179,
+    "name": "大理大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大理大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大理大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：大理大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "云南省主管，学校标识码4153010679，办学层次为本科。逐校定位：大理大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 180,
+    "name": "大连交通大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：大连交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010150，办学层次为本科。逐校定位：大连交通大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 181,
+    "name": "大连大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：大连大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121011258，办学层次为本科。逐校定位：大连大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 182,
+    "name": "大连海洋大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：大连海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：大连海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010158，办学层次为本科。逐校定位：大连海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 183,
+    "name": "天津工业大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第3页，逐校定位：天津工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 184,
+    "name": "天津理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：天津理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：天津理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：天津理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "天津市主管，学校标识码4112010060，办学层次为本科。逐校定位：天津理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 185,
+    "name": "天津科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：天津科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：天津科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：天津科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "天津市主管，学校标识码4112010057，办学层次为本科。逐校定位：天津科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 186,
+    "name": "太原师范学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：太原师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：太原师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：太原师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山西省主管，学校标识码4114010119，办学层次为本科。逐校定位：太原师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 187,
+    "name": "宁波大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第9页，逐校定位：宁波大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 188,
+    "name": "安徽农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：安徽农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "安徽省主管，学校标识码4134010364，办学层次为本科。逐校定位：安徽农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 189,
+    "name": "安徽工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：安徽工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "安徽省主管，学校标识码4134010360，办学层次为本科。逐校定位：安徽工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 190,
+    "name": "安徽建筑大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安徽建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：安徽建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "安徽省主管，学校标识码4134010878，办学层次为本科。逐校定位：安徽建筑大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 191,
+    "name": "安阳师范学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：安阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：安阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010479，办学层次为本科。逐校定位：安阳师范学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 192,
+    "name": "山东工商学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东工商学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东工商学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：山东工商学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137011688，办学层次为本科。逐校定位：山东工商学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 193,
+    "name": "山东师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：山东师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010445，办学层次为本科。逐校定位：山东师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 194,
+    "name": "山东理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：山东理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010433，办学层次为本科。逐校定位：山东理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 195,
+    "name": "山东科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山东科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：山东科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010424，办学层次为本科。逐校定位：山东科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 196,
+    "name": "山西农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山西农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：山西农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：山西农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山西省主管，学校标识码4114010113，办学层次为本科。逐校定位：山西农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 197,
+    "name": "山西大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第3页，逐校定位：山西大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 198,
+    "name": "常州大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：常州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：常州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：常州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010292，办学层次为本科。逐校定位：常州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 199,
+    "name": "广东工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广东工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广东工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：广东工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144011845，办学层次为本科。逐校定位：广东工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 200,
+    "name": "广州大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：广州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144011078，办学层次为本科。逐校定位：广州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 201,
+    "name": "广西师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：广西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：广西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广西壮族自治区主管，学校标识码4145010602，办学层次为本科。逐校定位：广西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 202,
+    "name": "成都信息工程大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：成都信息工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：成都信息工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：成都信息工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "四川省主管，学校标识码4151010621，办学层次为本科。逐校定位：成都信息工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 203,
+    "name": "成都理工大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第8页，逐校定位：成都理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 204,
+    "name": "扬州大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：扬州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：扬州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：扬州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132011117，办学层次为本科。逐校定位：扬州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 205,
+    "name": "曲阜师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：曲阜师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：曲阜师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：曲阜师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010446，办学层次为本科。逐校定位：曲阜师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 206,
+    "name": "杭州师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：杭州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：杭州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：杭州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010346，办学层次为本科。逐校定位：杭州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 207,
+    "name": "杭州电子科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：杭州电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：杭州电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：杭州电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010336，办学层次为本科。逐校定位：杭州电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 208,
+    "name": "桂林理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：桂林理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：桂林理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：桂林理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广西壮族自治区主管，学校标识码4145010596，办学层次为本科。逐校定位：桂林理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 209,
+    "name": "桂林电子科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：桂林电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：桂林电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：桂林电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广西壮族自治区主管，学校标识码4145010595，办学层次为本科。逐校定位：桂林电子科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 210,
+    "name": "武汉科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：武汉科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：武汉科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：武汉科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142010488，办学层次为本科。逐校定位：武汉科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 211,
+    "name": "武汉纺织大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：武汉纺织大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：武汉纺织大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：武汉纺织大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142010495，办学层次为本科。逐校定位：武汉纺织大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 212,
+    "name": "汕头大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：汕头大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：汕头大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：汕头大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144010560，办学层次为本科。逐校定位：汕头大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 213,
+    "name": "江汉大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江汉大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江汉大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江汉大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142011072，办学层次为本科。逐校定位：江汉大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 214,
+    "name": "江苏大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江苏大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010299，办学层次为本科。逐校定位：江苏大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 215,
+    "name": "江苏师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江苏师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010320，办学层次为本科。逐校定位：江苏师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 216,
+    "name": "江苏海洋大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江苏海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132011641，办学层次为本科。逐校定位：江苏海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 217,
+    "name": "江苏科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江苏科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江苏科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010289，办学层次为本科。逐校定位：江苏科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 218,
+    "name": "江西师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江西省主管，学校标识码4136010414，办学层次为本科。逐校定位：江西师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 219,
+    "name": "江西理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江西理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江西省主管，学校标识码4136010407，办学层次为本科。逐校定位：江西理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 220,
+    "name": "江西财经大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：江西财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：江西财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江西省主管，学校标识码4136010421，办学层次为本科。逐校定位：江西财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 221,
+    "name": "沈阳化工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：沈阳化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010149，办学层次为本科。逐校定位：沈阳化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 222,
+    "name": "沈阳工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：沈阳工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010142，办学层次为本科。逐校定位：沈阳工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 223,
+    "name": "沈阳理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：沈阳理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010144，办学层次为本科。逐校定位：沈阳理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 224,
+    "name": "沈阳航空航天大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳航空航天大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：沈阳航空航天大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：沈阳航空航天大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010143，办学层次为本科。逐校定位：沈阳航空航天大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 225,
+    "name": "河北农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010086，办学层次为本科。逐校定位：河北农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 226,
+    "name": "河北地质大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北地质大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北地质大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北地质大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010077，办学层次为本科。逐校定位：河北地质大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 227,
+    "name": "河北大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010075，办学层次为本科。逐校定位：河北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 228,
+    "name": "河北工程大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010076，办学层次为本科。逐校定位：河北工程大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 229,
+    "name": "河北师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010094，办学层次为本科。逐校定位：河北师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 230,
+    "name": "河北科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010082，办学层次为本科。逐校定位：河北科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 231,
+    "name": "河北经贸大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北经贸大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河北经贸大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河北经贸大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113011832，办学层次为本科。逐校定位：河北经贸大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 232,
+    "name": "河南农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010466，办学层次为本科。逐校定位：河南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 233,
+    "name": "河南大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第6页，逐校定位：河南大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 234,
+    "name": "河南工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010463，办学层次为本科。逐校定位：河南工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 235,
+    "name": "河南师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010476，办学层次为本科。逐校定位：河南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 236,
+    "name": "河南理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010460，办学层次为本科。逐校定位：河南理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 237,
+    "name": "河南科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010464，办学层次为本科。逐校定位：河南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 238,
+    "name": "河南财经政法大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南财经政法大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：河南财经政法大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：河南财经政法大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010484，办学层次为本科。逐校定位：河南财经政法大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 239,
+    "name": "济南大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：济南大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：济南大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：济南大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010427，办学层次为本科。逐校定位：济南大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 240,
+    "name": "浙大城市学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙大城市学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙大城市学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙大城市学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133013021，办学层次为本科。逐校定位：浙大城市学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 241,
+    "name": "浙江万里学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江万里学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江万里学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江万里学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010876，办学层次为本科。逐校定位：浙江万里学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 242,
+    "name": "浙江工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010337，办学层次为本科。逐校定位：浙江工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 243,
+    "name": "浙江工商大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010353，办学层次为本科。逐校定位：浙江工商大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 244,
+    "name": "浙江师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010345，办学层次为本科。逐校定位：浙江师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 245,
+    "name": "浙江海洋大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010340，办学层次为本科。逐校定位：浙江海洋大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 246,
+    "name": "浙江理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：浙江理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：浙江理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010338，办学层次为本科。逐校定位：浙江理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 247,
+    "name": "海南师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：海南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：海南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：海南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "海南省主管，学校标识码4146011658，办学层次为本科。逐校定位：海南师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 248,
+    "name": "深圳大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：深圳大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：深圳大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：深圳大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "广东省主管，学校标识码4144010590，办学层次为本科。逐校定位：深圳大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 249,
+    "name": "渤海大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：渤海大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：渤海大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：渤海大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010167，办学层次为本科。逐校定位：渤海大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 250,
+    "name": "温州大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：温州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：温州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：温州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010351，办学层次为本科。逐校定位：温州大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 251,
+    "name": "湖北大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：湖北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142010512，办学层次为本科。逐校定位：湖北大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 252,
+    "name": "湖北工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖北工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖北工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：湖北工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142010500，办学层次为本科。逐校定位：湖北工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 253,
+    "name": "湖南农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：湖南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖南省主管，学校标识码4143010537，办学层次为本科。逐校定位：湖南农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 254,
+    "name": "湖南科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：湖南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖南省主管，学校标识码4143010534，办学层次为本科。逐校定位：湖南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 255,
+    "name": "湖州师范学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "教育部批复现名为湖州师范大学，按现名核对三份名单。未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：湖州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：湖州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "浙江省主管，学校标识码4133010347，办学层次为本科。逐校定位：湖州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部关于同意更名为湖州师范大学的函",
+        "url": "https://www.moe.gov.cn/srcsite/A03/s181/202603/t20260319_1431461.html",
+        "locator": "教发函〔2026〕34号，正文更名及学校标识码",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 256,
+    "name": "湘潭大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第7页，逐校定位：湘潭大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 257,
+    "name": "石家庄铁道大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：石家庄铁道大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：石家庄铁道大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：石家庄铁道大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河北省主管，学校标识码4113010107，办学层次为本科。逐校定位：石家庄铁道大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 258,
+    "name": "福建师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：福建师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：福建师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：福建师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "福建省主管，学校标识码4135010394，办学层次为本科。逐校定位：福建师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 259,
+    "name": "福建理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：福建理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：福建理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：福建理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "福建省主管，学校标识码4135010388，办学层次为本科。逐校定位：福建理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 260,
+    "name": "苏州工学院（常熟理工学院）",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "教育部批复现名为苏州工学院，按现名核对三份名单。未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：苏州工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：苏州工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：苏州工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010333，办学层次为本科。逐校定位：苏州工学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部关于同意更名为苏州工学院的函",
+        "url": "https://www.moe.gov.cn/srcsite/A03/s181/202503/t20250314_1182878.html",
+        "locator": "教发函〔2025〕26号，正文更名及学校标识码",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 261,
+    "name": "苏州科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：苏州科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：苏州科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：苏州科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132010332，办学层次为本科。逐校定位：苏州科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 262,
+    "name": "西华大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：西华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "四川省主管，学校标识码4151010623，办学层次为本科。逐校定位：西华大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 263,
+    "name": "西南民族大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：西南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "国家民委主管，学校标识码4151010656，办学层次为本科。逐校定位：西南民族大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 264,
+    "name": "西南石油大学",
+    "oldLevel": null,
+    "level": "双一流",
+    "evidenceNote": "按教育部完整名单核对当前学校招生主体；展示分类按985、211、国家双一流、普通本科顺序取值。",
+    "sources": [
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "附件1第8页，逐校定位：西南石油大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 265,
+    "name": "西南科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：西南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "四川省主管，学校标识码4151010619，办学层次为本科。逐校定位：西南科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 266,
+    "name": "西安财经大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西安财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：西安财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：西安财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "陕西省主管，学校标识码4161011560，办学层次为本科。逐校定位：西安财经大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 267,
+    "name": "贵州师范大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：贵州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：贵州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：贵州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "贵州省主管，学校标识码4152010663，办学层次为本科。逐校定位：贵州师范大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 268,
+    "name": "辽宁工程技术大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁工程技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁工程技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：辽宁工程技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010147，办学层次为本科。逐校定位：辽宁工程技术大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 269,
+    "name": "辽宁石油化工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁石油化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁石油化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：辽宁石油化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010148，办学层次为本科。逐校定位：辽宁石油化工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 270,
+    "name": "辽宁科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：辽宁科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：辽宁科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "辽宁省主管，学校标识码4121010146，办学层次为本科。逐校定位：辽宁科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 271,
+    "name": "郑州轻工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：郑州轻工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：郑州轻工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：郑州轻工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "河南省主管，学校标识码4141010462，办学层次为本科。逐校定位：郑州轻工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 272,
+    "name": "重庆科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：重庆科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：重庆科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：重庆科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "重庆市主管，学校标识码4150011551，办学层次为本科。逐校定位：重庆科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 273,
+    "name": "金陵科技学院",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：金陵科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：金陵科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：金陵科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "江苏省主管，学校标识码4132013573，办学层次为本科。逐校定位：金陵科技学院",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 274,
+    "name": "长江大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：长江大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：长江大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：长江大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖北省主管，学校标识码4142010489，办学层次为本科。逐校定位：长江大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 275,
+    "name": "长沙理工大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：长沙理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：长沙理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：长沙理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "湖南省主管，学校标识码4143010536，办学层次为本科。逐校定位：长沙理工大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 276,
+    "name": "陕西科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：陕西科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：陕西科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：陕西科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "陕西省主管，学校标识码4161010708，办学层次为本科。逐校定位：陕西科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 277,
+    "name": "集美大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：集美大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：集美大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：集美大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "福建省主管，学校标识码4135010390，办学层次为本科。逐校定位：集美大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 278,
+    "name": "青岛农业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：青岛农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010435，办学层次为本科。逐校定位：青岛农业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 279,
+    "name": "青岛大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：青岛大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137011065，办学层次为本科。逐校定位：青岛大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 280,
+    "name": "青岛科技大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：青岛科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：青岛科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010426，办学层次为本科。逐校定位：青岛科技大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 281,
+    "name": "鲁东大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：鲁东大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：鲁东大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：鲁东大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010451，办学层次为本科。逐校定位：鲁东大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  },
+  {
+    "schoolId": 282,
+    "name": "齐鲁工业大学",
+    "oldLevel": null,
+    "level": "普通本科",
+    "evidenceNote": "未列入所核对教育部985／211及2022年国家双一流高校名单；普通本科仅为本平台展示分类，不代表学科评价或省级建设项目。",
+    "sources": [
+      {
+        "title": "教育部985高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200612/t20061206_128833.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：齐鲁工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部211高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/200512/t20051223_82762.html",
+        "locator": "2008-04-25发布页正文全表，逐校核对未列：齐鲁工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部双一流高校名单",
+        "url": "https://www.moe.gov.cn/srcsite/A22/s7065/202202/W020220214318455516037.pdf",
+        "locator": "2022年第二轮名单附件1全表，逐校核对未列：齐鲁工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      },
+      {
+        "title": "教育部2026年全国普通高等学校名单",
+        "url": "https://www.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/W020260618416094865984.xls",
+        "locator": "山东省主管，学校标识码4137010431，办学层次为本科。逐校定位：齐鲁工业大学",
+        "retrievedAt": "2026-12-01",
+        "sourceType": "OFFICIAL"
+      }
+    ]
+  }
+]

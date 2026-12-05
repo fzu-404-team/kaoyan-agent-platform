@@ -24,6 +24,12 @@
       <p v-if="result.resolvedTaskType === 'WRONG_QUESTION_TUTOR'" class="answer">{{ displayAnswer }}</p>
       <p v-if="result.resolvedTaskType === 'WRONG_QUESTION_TUTOR'" class="saved-result">已保存作答 · 题目版本 {{ result.questionVersion }} · 你的选择 {{ result.userAnswer }} · 标准答案 {{ result.standardAnswer }}</p>
       <SafeMarkdown v-if="result.resolvedTaskType !== 'WRONG_QUESTION_TUTOR'" :navigation="navigation" :content="displayAnswer" :allowed-urls="registeredAdmissionUrls()" />
+      <TaskReferencesView :key="task.id" :result="result" />
+      <nav v-if="resourceLinks.length" class="resource-links" aria-label="相关页面">
+        <router-link v-for="item in resourceLinks" :key="`${item.type}:${item.id}`" :to="item.to">
+          {{ resourceLinkLabels[item.type] }}{{ item.type === 'document' ? `《${item.title}》` : item.title }}
+        </router-link>
+      </nav>
       <SchoolCatalogView v-if="!legacyAdmission && result.schoolCatalog" :catalog="result.schoolCatalog" />
       <AdmissionLinksView v-if="links" :links="links" />
       <section v-if="result.studyPlan" class="study-plan" aria-label="复习安排">
@@ -41,26 +47,26 @@
         <template v-if="scoreGroups.length">
           <section v-for="group in scoreGroups" :key="group.tier" class="recommendation-detail">
             <h3>{{ TIER_LABELS[group.tier] }} · 历史分数分层</h3>
-            <RecommendationCandidateList v-if="group.current.length" :programs="group.current" :scores="scoreReferences" :show-legacy-explanation="legacyAdmission" />
+            <RecommendationCandidateList v-if="group.current.length" :programs="group.current" :scores="scoreReferences" :school-links="schoolLinks" :show-legacy-explanation="legacyAdmission" />
             <details v-if="group.history.length">
               <summary>往年分数参考（{{ group.history.length }} 所）</summary>
-              <RecommendationCandidateList :programs="group.history" :scores="scoreReferences" :show-legacy-explanation="legacyAdmission" />
+              <RecommendationCandidateList :programs="group.history" :scores="scoreReferences" :school-links="schoolLinks" :show-legacy-explanation="legacyAdmission" />
             </details>
           </section>
         </template>
         <template v-else>
           <section v-if="currentCandidates.length" class="recommendation-detail">
             <h3>报考年候选（{{ currentCandidates.length }} 所）</h3>
-            <RecommendationCandidateList :programs="currentCandidates" :scores="scoreReferences" :show-legacy-explanation="legacyAdmission" />
+            <RecommendationCandidateList :programs="currentCandidates" :scores="scoreReferences" :school-links="schoolLinks" :show-legacy-explanation="legacyAdmission" />
           </section>
           <details v-if="historyCandidates.length" class="recommendation-detail">
             <summary>往年分数参考（{{ historyCandidates.length }} 所）</summary>
-            <RecommendationCandidateList :programs="historyCandidates" :scores="scoreReferences" :show-legacy-explanation="legacyAdmission" />
+            <RecommendationCandidateList :programs="historyCandidates" :scores="scoreReferences" :school-links="schoolLinks" :show-legacy-explanation="legacyAdmission" />
           </details>
         </template>
         <details v-if="result.unverifiedCandidates?.length" class="recommendation-detail">
           <summary>其他目录线索（{{ result.unverifiedCandidates.length }} 所）</summary>
-          <RecommendationCandidateList :programs="result.unverifiedCandidates" :scores="scoreReferences" />
+          <RecommendationCandidateList :programs="result.unverifiedCandidates" :scores="scoreReferences" :school-links="schoolLinks" />
         </details>
         <p v-if="result.scoreFilter?.notice">{{ result.scoreFilter.notice }}</p>
         <p>报考资格及最新调整请核对当年招生章程。</p>
@@ -82,6 +88,7 @@
     <template v-else-if="task.resultPayload">
       <el-alert type="info" :closable="false" title="此历史回答使用旧格式" />
       <SafeMarkdown v-if="typeof task.resultPayload.answer === 'string'" :content="answerWithoutSources(task.resultPayload.answer)" />
+      <TaskReferencesView :key="task.id" :result="task.resultPayload" />
     </template>
     <el-empty v-else description="处理中，请稍后刷新任务历史" />
   </section>
@@ -91,8 +98,10 @@ import ExportButton from './ExportButton.vue'
 import AdmissionLinksView from './AdmissionLinksView.vue'
 import SchoolCatalogView from './SchoolCatalogView.vue'
 import RecommendationCandidateList from './RecommendationCandidateList.vue'
+import TaskReferencesView from './TaskReferencesView.vue'
 import { computed } from 'vue'
 import { resultNavigation } from '@/utils/assistant-navigation'
+import { resourceRoute } from '@/utils/assistant-resource'
 import { useUserStore } from '@/stores/user'
 import type { SchoolCandidate, ScoreMatch, Task } from '@/types/api'
 import SafeMarkdown from '@/components/SafeMarkdown.vue'
@@ -105,6 +114,14 @@ const result = computed(() => {
   const value = props.task.resultPayload
   return value && ((value.outcome && value.explanationMode) || value.admissionLinks || value.admissionCheck) ? value : null
 })
+const resourceLinkLabels = { document: '在备考资料中查看', question: '在题库中查看：', school: '查看院校详情：' }
+const resourceLinks = computed(() => (result.value?.resourceLinks ?? []).flatMap(item => {
+  const to = resourceRoute(item)
+  return to ? [{ ...item, to }] : []
+}))
+const schoolLinks = computed(() => new Map(resourceLinks.value
+  .filter(item => item.type === 'school')
+  .map(item => [item.title, item.to])))
 const knowledge = computed(() => result.value?.resolvedTaskType === 'KNOWLEDGE_QA' || props.task.taskType === 'KNOWLEDGE_QA')
 const legacySummary = computed(() => knowledge.value && result.value?.answer?.startsWith('以下为来源摘要'))
 const notice = computed(() => {
@@ -166,6 +183,7 @@ const retrievalLabels = { READY: '', BUILDING: '题目索引准备中', BUSY: '�
 <style scoped>
 .export-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }.export-actions :deep(.el-button) { margin:0 }
 .navigation-links { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 }
+.resource-links { display:flex; flex-wrap:wrap; gap:4px 16px; margin:12px 0; font-size:.875rem }
 .navigation-link { border:1px solid var(--c-line); border-radius:6px; padding:4px 10px; text-decoration:none }
 .task-result { overflow-wrap: anywhere; }
 .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

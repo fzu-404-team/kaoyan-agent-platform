@@ -41,6 +41,15 @@ class AssistantNavigationTest {
         assertEquals(List.of(Map.of("target","EXAM_ANALYSIS")),navigation.targets(result,false));
     }
 
+    @Test void pageLinksAddNavigationWithoutAnswerAliasesOrCandidateFields() {
+        var result = Map.<String, Object>of("answer", "已完成回答", "resourceLinks", List.of(
+                Map.of("type", "document", "id", 1, "title", "来源"),
+                Map.of("type", "question", "id", 2, "title", "练习"),
+                Map.of("type", "school", "id", 3, "title", "某大学")));
+        assertEquals(Set.of("DOCUMENTS", "PRACTICE", "SCHOOLS"),
+                new HashSet<>(navigation.targets(result, false).stream().map(item -> item.get("target")).toList()));
+    }
+
     @Test void trustedResourcesAndActionsAddRelevantDestinationsWithoutDuplicates() {
         var result=Map.<String,Object>of("answer","刷题", "documentProposal",Map.of("title","笔记"),
             "candidates",List.of(Map.of("school","合成学校")),
